@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Node / build
+node_modules/
+frontend/dist/
+
+# Data: publisher PDFs (copyrighted, ~154 MB) and the local database
+data/
+*.db
+*.db-journal
+
+# Scratch / local settings
+scratch_*.txt
+.claude/settings.local.json
