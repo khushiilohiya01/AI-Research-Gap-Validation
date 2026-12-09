@@ -1,5 +1,5 @@
 from backend.app.schemas.paper import PaperListItem, PaperDetail, ChunkOut
-from backend.app.schemas.search import SearchRequest, SearchResponse, RelatedPaperRecord, SeedMatchCandidate, SeedPaperInfo
+from backend.app.schemas.search import SearchRequest, SearchResponse, PaperSearchResult, SearchFiltersResponse
 from backend.app.schemas.summary import SummaryResponse, StructuredSummary, SectionEvidence
 from backend.app.schemas.comparison import ComparisonRequest, ComparisonResponse, PaperComparisonColumn, CrossPaperSynthesis
 from backend.app.schemas.chat import ChatRequest, ChatResponse, CitationItem
@@ -11,9 +11,8 @@ __all__ = [
     "ChunkOut",
     "SearchRequest",
     "SearchResponse",
-    "RelatedPaperRecord",
-    "SeedMatchCandidate",
-    "SeedPaperInfo",
+    "PaperSearchResult",
+    "SearchFiltersResponse",
     "SummaryResponse",
     "StructuredSummary",
     "SectionEvidence",

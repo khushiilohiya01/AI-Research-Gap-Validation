@@ -1,102 +1,74 @@
 import logging
-from typing import Dict, Any, List
 from sqlalchemy.orm import Session
 
-from backend.app.services.vector_index import hybrid_index
-from backend.app.schemas.search import (
-    SearchResponse,
-    SeedPaperInfo,
-    SeedMatchCandidate,
-    RelatedPaperRecord
-)
 from backend.app.config import settings
+from backend.app.services.vector_index import hybrid_index
+from backend.app.schemas.search import SearchRequest, SearchResponse, PaperSearchResult, SearchFiltersResponse
 
 logger = logging.getLogger(__name__)
 
+NO_RESULTS_MESSAGE = "No relevant papers found in this collection."
+
+
 class RetrievalAgent:
     """
-    Agent 1 — Retrieval Agent
-    Identifies seed paper via exact/fuzzy matching, handles ambiguity,
-    and returns ranked related paper records with full-paper endpoints.
+    Agent 1 — Retrieval Agent.
+    Searches the user's topic (or a title, or an author) directly over every paper's
+    title, abstract and keywords, after applying the filters, and returns all papers
+    scoring at least settings.SEARCH_MIN_SCORE.
     """
-    def __init__(self):
-        pass
 
-    def run(self, db: Session, paper_title: str) -> SearchResponse:
-        # Ensure index is built
+    def _ensure_index(self, db: Session):
         if not hybrid_index.is_fitted:
             hybrid_index.build_index(db)
 
-        # 1. Match seed paper
-        seed_result = hybrid_index.find_seed_paper(paper_title)
-
-        if seed_result["status"] == "no_match":
-            return SearchResponse(
-                status="no_match",
-                query=paper_title,
-                message=f"No relevant papers found for '{paper_title}'. This topic isn't covered by the indexed dataset, which focuses on network intrusion detection research. Try a different title, or browse the available papers list."
-            )
-
-        if seed_result["status"] == "ambiguous":
-            candidates = [
-                SeedMatchCandidate(
-                    paper_id=c["paper_id"],
-                    title=c["title"],
-                    publication_year=c["publication_year"],
-                    similarity_score=c["similarity_score"]
-                )
-                for c in seed_result["candidates"]
-            ]
-            return SearchResponse(
-                status="ambiguous",
-                query=paper_title,
-                ambiguous_candidates=candidates,
-                message="Multiple candidate papers closely match your title query. Please select the specific paper you want to explore."
-            )
-
-        # Seed paper matched
-        seed_data = seed_result["seed"]
-        seed_info = SeedPaperInfo(
-            paper_id=seed_data["paper_id"],
-            title=seed_data["title"],
-            publication_year=seed_data["year"],
-            abstract=seed_data["abstract"],
-            methodology_summary=seed_data["methodology_summary"],
-            match_type=seed_result["match_type"]
+    def run(self, db: Session, req: SearchRequest) -> SearchResponse:
+        self._ensure_index(db)
+        query = (req.query or "").strip()
+        found = hybrid_index.search(
+            query=query,
+            year_from=req.year_from,
+            year_to=req.year_to,
+            author=req.author,
+            dataset=req.dataset,
+            paper_type=req.paper_type,
+            sort=req.sort,
+            min_score=settings.SEARCH_MIN_SCORE,
         )
+        results = []
+        for pid, score in found["results"]:
+            p = hybrid_index.papers_cache[pid]
+            results.append(PaperSearchResult(
+                paper_id=pid,
+                title=p["title"],
+                authors=p["authors"],
+                publication_year=p["year"],
+                venue=p["venue"],
+                methodology_summary=p["methodology_summary"],
+                datasets_used=p["datasets_used"],
+                paper_type=p["paper_type"],
+                relevance_score=score,
+                exact_title_match=pid in found["exact_ids"],
+                pdf_url=f"/api/papers/{pid}/pdf",
+            ))
 
-        # 2. Retrieve related papers
-        related_raw = hybrid_index.retrieve_related_papers(
-            seed_paper_id=seed_data["paper_id"],
-            threshold=settings.RELEVANCE_THRESHOLD,
-            top_k=15
-        )
+        if not results:
+            return SearchResponse(status="no_match", match_type="none", query=query, total=0,
+                                  min_score=settings.SEARCH_MIN_SCORE, message=NO_RESULTS_MESSAGE)
 
-        related_records = [
-            RelatedPaperRecord(
-                paper_id=r["paper_id"],
-                title=r["title"],
-                authors=r["authors"],
-                publication_year=r["publication_year"],
-                abstract=r["abstract"],
-                methodology_summary=r["methodology_summary"],
-                doi=r["doi"],
-                source_url=r["source_url"],
-                full_text_available=r["full_text_available"],
-                access_status=r["access_status"],
-                relevance_score=r["relevance_score"],
-                evidence_references=r["evidence_references"],
-                full_paper_url=r["full_paper_url"]
-            )
-            for r in related_raw
-        ]
+        messages = {
+            "exact": f"Exact title match, followed by {len(results) - len(found['exact_ids'])} related papers.",
+            "topic": f"{len(results)} papers match this topic.",
+            "author": f"{len(results)} papers by this author.",
+            "browse": f"{len(results)} papers match the filters.",
+        }
+        return SearchResponse(status="matched", match_type=found["match_type"], query=query, total=len(results),
+                              min_score=settings.SEARCH_MIN_SCORE, results=results,
+                              message=messages[found["match_type"]])
 
-        return SearchResponse(
-            status="matched",
-            query=paper_title,
-            seed_paper=seed_info,
-            related_papers=related_records,
-            message=f"Found seed paper '{seed_info.title}' ({seed_info.publication_year or 'Year N/A'}) and {len(related_records)} related papers meeting relevance threshold {settings.RELEVANCE_THRESHOLD}."
-        )
+    def filters(self, db: Session) -> SearchFiltersResponse:
+        self._ensure_index(db)
+        return SearchFiltersResponse(**hybrid_index.filter_options())
+
 
 retrieval_agent = RetrievalAgent()

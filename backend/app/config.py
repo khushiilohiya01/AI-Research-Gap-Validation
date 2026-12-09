@@ -24,6 +24,11 @@ class Settings:
     # Search & Selection Limits
     MIN_COMPARISON_PAPERS: int = int(os.getenv("MIN_COMPARISON_PAPERS", "2"))
     MAX_COMPARISON_PAPERS: int = int(os.getenv("MAX_COMPARISON_PAPERS", "4"))
-    RELEVANCE_THRESHOLD: float = float(os.getenv("RELEVANCE_THRESHOLD", "0.12"))
+    # Paper search: every paper scoring at least this (0..1, BM25 + embeddings combined) is
+    # returned. 0.40 keeps papers that share the query's distinctive topic and drops papers
+    # that only share domain-wide words ("intrusion", "attack", "deep learning").
+    SEARCH_MIN_SCORE: float = float(os.getenv("SEARCH_MIN_SCORE", "0.40"))
+    # Paper embeddings are computed once and reused across restarts while the text is unchanged
+    EMBEDDING_CACHE: Path = BASE_DIR / "backend" / "embedding_cache.npz"
 
 settings = Settings()

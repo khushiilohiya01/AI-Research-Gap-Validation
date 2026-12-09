@@ -16,6 +16,7 @@ data/*
 !data/manifest.csv
 *.db
 *.db-journal
+backend/embedding_cache.npz
 
 # Scratch / local settings
 scratch_*.txt

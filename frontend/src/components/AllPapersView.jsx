@@ -3,7 +3,7 @@ import { FileText, BookOpen, Search, ArrowRight, ShieldCheck } from 'lucide-reac
 
 export default function AllPapersView({
   papers,
-  onSelectAsSeed,
+  onSearchTitle,
   onOpenPdf,
   onOpenSummary
 }) {
@@ -24,7 +24,7 @@ export default function AllPapersView({
         <div>
           <h3 className="section-title">📚 The library</h3>
           <div className="section-sub">
-            All {papers.length} verified Intrusion Detection papers stored locally. Pick any one as your starting point.
+            All {papers.length} verified Intrusion Detection papers stored locally.
           </div>
         </div>
 
@@ -85,8 +85,8 @@ export default function AllPapersView({
                 <span className="spacer" />
                 <button
                   className="btn btn-primary btn-sm"
-                  onClick={() => onSelectAsSeed(paper.title)}
-                  title="Find related papers starting from this one"
+                  onClick={() => onSearchTitle(paper.title)}
+                  title="Show this paper and the papers related to it"
                 >
                   <span>Find related</span>
                   <ArrowRight size={13} />

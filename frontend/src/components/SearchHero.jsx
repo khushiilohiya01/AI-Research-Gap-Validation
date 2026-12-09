@@ -1,27 +1,32 @@
 import React, { useState } from 'react';
 import { Search, Loader2, ArrowRight, Shuffle } from 'lucide-react';
+import SearchFilters, { hasActiveFilters } from './SearchFilters';
 
-const SAMPLE_TITLES = [
-  "An Anomaly-Based Deep Learning Model for Detecting Known and Zero-Day Attacks in Network Traffic",
-  "Towards DDoS attack detection using deep learning approach",
-  "Network Anomaly Intrusion Detection Based on Deep Learning Approach",
-  "MLIDS22- IDS Design by Applying Hybrid CNN-LSTM Model on Mixed-Datasets",
-  "Hybrid CNN-LSTM Deep Learning Model for Security Risk Detection in Industrial Internet of Things (IIoT) Networks"
+const SAMPLE_TOPICS = [
+  "zero-day attack detection",
+  "federated learning",
+  "DDoS detection in SDN",
+  "explainable intrusion detection",
+  "IoT botnet",
 ];
 
 const JOURNEY = [
-  { emoji: '🔍', tint: 'var(--primary-soft)', title: 'Find a paper', text: 'Type any title from the dataset and we pull up its closest relatives.', tab: 'search' },
+  { emoji: '🔍', tint: 'var(--primary-soft)', title: 'Find papers', text: 'Search a topic, a title or an author, and narrow it down with filters.', tab: 'search' },
   { emoji: '⚖️', tint: 'var(--primary-soft)', title: 'Pick & compare', text: 'Tap 2–4 papers to line up methods, results and limits side by side.', tab: 'search' },
   { emoji: '🧪', tint: 'var(--primary-soft)', title: 'Validate a gap', text: 'Check whether a limitation was solved by later research.', tab: 'gap-validation' },
   { emoji: '🤖', tint: 'var(--primary-soft)', title: 'Ask the bot', text: 'Chat with every paper at once — answers come with citations.', tab: 'chat' },
 ];
 
-export default function SearchHero({ onSearch, isLoading, papers = [], hasResults, onGoTo, onOpenChat }) {
+export default function SearchHero({
+  onSearch, isLoading, papers = [], hasResults, onGoTo, onOpenChat,
+  filters, filterOptions, onFiltersChange
+}) {
   const [titleInput, setTitleInput] = useState("");
+  const canSearch = Boolean(titleInput.trim()) || hasActiveFilters(filters);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (titleInput.trim()) {
+    if (canSearch) {
       onSearch(titleInput.trim());
     }
   };
@@ -32,7 +37,7 @@ export default function SearchHero({ onSearch, isLoading, papers = [], hasResult
   };
 
   const handleSurprise = () => {
-    const pool = papers.length ? papers.map((p) => p.title) : SAMPLE_TITLES;
+    const pool = papers.length ? papers.map((p) => p.title) : SAMPLE_TOPICS;
     handleSelectSample(pool[Math.floor(Math.random() * pool.length)]);
   };
 
@@ -50,8 +55,8 @@ export default function SearchHero({ onSearch, isLoading, papers = [], hasResult
       </h2>
       {!hasResults && (
         <p className="hero-sub">
-          Drop in a paper title. We'll find related work, help you compare it, and check
-          whether its research gaps have been closed since.
+          Search a topic, a paper title or an author. Filter by year, dataset or paper type,
+          compare what you find, and check whether research gaps have been closed since.
         </p>
       )}
 
@@ -61,16 +66,16 @@ export default function SearchHero({ onSearch, isLoading, papers = [], hasResult
           type="text"
           id="hero-search"
           className="search-input"
-          placeholder="e.g. Towards DDoS attack detection using deep learning approach"
+          placeholder="Topic, title or author — e.g. zero-day attack detection"
           value={titleInput}
           onChange={(e) => setTitleInput(e.target.value)}
           disabled={isLoading}
-          aria-label="Research paper title search"
+          aria-label="Search papers by topic, title or author"
         />
         <button
           type="submit"
           className="btn btn-primary"
-          disabled={isLoading || !titleInput.trim()}
+          disabled={isLoading || !canSearch}
         >
           {isLoading ? (
             <>
@@ -86,9 +91,11 @@ export default function SearchHero({ onSearch, isLoading, papers = [], hasResult
         </button>
       </form>
 
+      <SearchFilters filters={filters} options={filterOptions} onChange={onFiltersChange} disabled={isLoading} />
+
       <div className="try-row">
         <span className="try-label">Try one:</span>
-        {SAMPLE_TITLES.slice(0, 3).map((sample) => (
+        {SAMPLE_TOPICS.slice(0, 4).map((sample) => (
           <button
             key={sample}
             className="try-chip"

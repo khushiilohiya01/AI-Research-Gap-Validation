@@ -39,32 +39,29 @@ def test_stream_pdf():
     assert len(response.content) > 1000
 
 def test_research_search_exact_match():
-    # Use exact title from paper_001
     list_res = client.get("/api/papers?limit=5")
     sample_paper = list_res.json()[0]
-    
-    response = client.post("/api/research/search", json={"paperTitle": sample_paper["title"]})
+
+    response = client.post("/api/research/search", json={"query": sample_paper["title"]})
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "matched"
-    assert data["seed_paper"]["paper_id"] == sample_paper["paper_id"]
-    assert "related_papers" in data
-    # Verify required table columns
-    if data["related_papers"]:
-        rel = data["related_papers"][0]
+    assert data["results"][0]["paper_id"] == sample_paper["paper_id"]
+    assert data["results"][0]["exact_title_match"] is True
+    for rel in data["results"]:
         assert "title" in rel
         assert "methodology_summary" in rel
         assert "publication_year" in rel
-        assert "full_paper_url" in rel
+        assert rel["pdf_url"] == f"/api/papers/{rel['paper_id']}/pdf"
 
-def test_research_search_ambiguous_handling():
-    # Generic short query that matches multiple papers closely
-    response = client.post("/api/research/search", json={"paperTitle": "Deep Learning Intrusion Detection System"})
+
+def test_research_search_topic_needs_no_seed_paper():
+    response = client.post("/api/research/search", json={"query": "Deep Learning Intrusion Detection System"})
     assert response.status_code == 200
     data = response.json()
-    assert data["status"] in ["matched", "ambiguous"]
-    if data["status"] == "ambiguous":
-        assert len(data["ambiguous_candidates"]) > 1
+    assert data["status"] == "matched"
+    assert "seed_paper" not in data and "ambiguous_candidates" not in data
+    assert len(data["results"]) > 1
 
 def test_paper_summary():
     list_res = client.get("/api/papers?limit=1")

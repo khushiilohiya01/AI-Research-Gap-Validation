@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import SearchHero from './components/SearchHero';
-import AmbiguityModal from './components/AmbiguityModal';
-import RelatedPapersTable from './components/RelatedPapersTable';
+import SearchResults from './components/SearchResults';
+import { EMPTY_FILTERS, hasActiveFilters } from './components/SearchFilters';
 import PdfViewerModal from './components/PdfViewerModal';
 import PaperSummaryModal from './components/PaperSummaryModal';
 import ComparisonView from './components/ComparisonView';
@@ -29,10 +29,13 @@ export default function App() {
 
   // Search state
   const [isSearching, setIsSearching] = useState(false);
-  const [seedPaper, setSeedPaper] = useState(null);
-  const [relatedPapers, setRelatedPapers] = useState([]);
-  const [ambiguousCandidates, setAmbiguousCandidates] = useState([]);
+  const [lastQuery, setLastQuery] = useState(null); // null = no search run yet
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filterOptions, setFilterOptions] = useState(null);
+  const [results, setResults] = useState([]);
+  const [resultsMeta, setResultsMeta] = useState(null);
   const [selectedPaperIds, setSelectedPaperIds] = useState([]);
+  const selectedPapersCache = useRef({});
   const [searchError, setSearchError] = useState(null);
   const [noMatchMessage, setNoMatchMessage] = useState(null);
 
@@ -72,9 +75,14 @@ export default function App() {
     return () => clearTimeout(t);
   }, [confettiKey]);
 
-  // Load papers on mount
+  // Load papers and filter menus on mount
   useEffect(() => {
-    fetch('/api/papers?limit=100')
+    fetch('/api/research/filters')
+      .then((res) => res.json())
+      .then(setFilterOptions)
+      .catch((err) => console.error("Failed to load search filters:", err));
+
+    fetch('/api/papers?limit=500')
       .then((res) => res.json())
       .then((data) => {
         setPapers(data);
@@ -83,48 +91,63 @@ export default function App() {
       .catch((err) => console.error("Failed to load papers:", err));
   }, []);
 
-  // Search handler
-  const handleSearch = (title) => {
+  // Search handler: topic, title or author, plus the filter bar
+  const requestId = useRef(0);
+  const runSearch = useCallback((query, activeFilters) => {
+    const id = ++requestId.current;
     setIsSearching(true);
     setSearchError(null);
     setNoMatchMessage(null);
-    setAmbiguousCandidates([]);
-    setSeedPaper(null);
-    setRelatedPapers([]);
-    setSelectedPaperIds([]);
+    setLastQuery(query);
 
     fetch('/api/research/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paperTitle: title })
+      body: JSON.stringify({
+        query,
+        year_from: activeFilters.year_from,
+        year_to: activeFilters.year_to,
+        author: activeFilters.author.trim() || null,
+        dataset: activeFilters.dataset || null,
+        paper_type: activeFilters.paper_type || null,
+        sort: activeFilters.sort,
+      })
     })
       .then((res) => {
         if (!res.ok) throw new Error("Search request failed.");
         return res.json();
       })
       .then((data) => {
+        if (id !== requestId.current) return; // a newer search has started
         setIsSearching(false);
-        if (data.status === 'ambiguous') {
-          setAmbiguousCandidates(data.ambiguous_candidates || []);
-        } else if (data.status === 'matched') {
-          setSeedPaper(data.seed_paper);
-          setRelatedPapers(data.related_papers || []);
-          showToast('🎯', `Found it! ${(data.related_papers || []).length} related papers lined up.`);
+        setResults(data.results || []);
+        setResultsMeta({ total: data.total, message: data.message, matchType: data.match_type });
+        if (data.status === 'matched') {
+          (data.results || []).forEach((p) => { selectedPapersCache.current[p.paper_id] = p; });
         } else {
-          setNoMatchMessage(data.message || `No relevant papers found for "${title}".`);
+          setNoMatchMessage(data.message || 'No relevant papers found in this collection.');
         }
       })
       .catch((err) => {
+        if (id !== requestId.current) return;
         setIsSearching(false);
         setSearchError(err.message);
       });
-  };
+  }, []);
 
-  // Ambiguity resolution handler
-  const handleSelectAmbiguousCandidate = (cand) => {
-    setAmbiguousCandidates([]);
-    handleSearch(cand.title);
-  };
+  const handleSearch = (query) => runSearch(query, filters);
+
+  // Changing a filter re-runs the current search (typing in the author box waits a moment)
+  const filtersRef = useRef(filters);
+  useEffect(() => {
+    const prev = filtersRef.current;
+    filtersRef.current = filters;
+    if (prev === filters) return;
+    if (lastQuery === null && !hasActiveFilters(filters)) return;
+    const delay = prev.author !== filters.author ? 400 : 0;
+    const t = setTimeout(() => runSearch(lastQuery ?? '', filters), delay);
+    return () => clearTimeout(t);
+  }, [filters, lastQuery, runSearch]);
 
   // Toggle for multi-paper comparison
   const handleToggleSelect = (paperId) => {
@@ -167,8 +190,9 @@ export default function App() {
     }
   };
 
+  // Picks survive a new search, so papers from different searches can be compared
   const selectedPapers = selectedPaperIds
-    .map((id) => relatedPapers.find((p) => p.paper_id === id))
+    .map((id) => selectedPapersCache.current[id])
     .filter(Boolean);
 
   const tabs = [
@@ -212,15 +236,12 @@ export default function App() {
               onSearch={handleSearch}
               isLoading={isSearching}
               papers={papers}
-              hasResults={Boolean(seedPaper || noMatchMessage || searchError || ambiguousCandidates.length)}
+              hasResults={Boolean(resultsMeta || noMatchMessage || searchError)}
               onGoTo={setActiveTab}
               onOpenChat={() => setIsChatOpen(true)}
-            />
-
-            <AmbiguityModal
-              candidates={ambiguousCandidates}
-              onSelectCandidate={handleSelectAmbiguousCandidate}
-              onCancel={() => setAmbiguousCandidates([])}
+              filters={filters}
+              filterOptions={filterOptions}
+              onFiltersChange={setFilters}
             />
 
             {noMatchMessage && (
@@ -229,6 +250,7 @@ export default function App() {
                 <div>
                   <div className="alert-title">No relevant papers found</div>
                   <p>{noMatchMessage}</p>
+                  {hasActiveFilters(filters) && <p>Try clearing some filters.</p>}
                   <button className="btn btn-secondary btn-sm" style={{ marginTop: '0.6rem' }} onClick={() => setActiveTab('browse')}>
                     Browse the library
                   </button>
@@ -246,10 +268,10 @@ export default function App() {
               </div>
             )}
 
-            {(seedPaper || relatedPapers.length > 0) && (
-              <RelatedPapersTable
-                seedPaper={seedPaper}
-                relatedPapers={relatedPapers}
+            {!noMatchMessage && !searchError && resultsMeta && results.length > 0 && (
+              <SearchResults
+                results={results}
+                meta={resultsMeta}
                 selectedPaperIds={selectedPaperIds}
                 onToggleSelect={handleToggleSelect}
                 onOpenPdf={handleOpenPdf}
@@ -280,7 +302,7 @@ export default function App() {
         {activeTab === 'browse' && (
           <AllPapersView
             papers={papers}
-            onSelectAsSeed={(title) => {
+            onSearchTitle={(title) => {
               setActiveTab('search');
               handleSearch(title);
             }}

@@ -1,9 +1,11 @@
 import React from 'react';
 import { FileText, BookOpen, Check, Plus } from 'lucide-react';
 
-export default function RelatedPapersTable({
-  seedPaper,
-  relatedPapers,
+const TYPE_LABELS = { experimental: 'Experimental', survey: 'Survey', dataset: 'Dataset paper' };
+
+export default function SearchResults({
+  results,
+  meta,
   selectedPaperIds,
   onToggleSelect,
   onOpenPdf,
@@ -16,37 +18,11 @@ export default function RelatedPapersTable({
   if (count >= 2) hint = `${count} picked — ready to compare!`;
 
   return (
-    <div>
-      {seedPaper && (
-        <div className="seed-card">
-          <div className="seed-tag">🌱 Your starting paper · {seedPaper.match_type} match</div>
-          <h3 className="seed-title">{seedPaper.title}</h3>
-          <div className="meta-row">
-            <span className="meta-pill year">📅 {seedPaper.publication_year || 'Year N/A'}</span>
-            <span className="meta-pill mono">#{seedPaper.paper_id}</span>
-          </div>
-          {seedPaper.abstract && (
-            <p className="seed-abstract">
-              {seedPaper.abstract.length > 320 ? seedPaper.abstract.slice(0, 320) + '…' : seedPaper.abstract}
-            </p>
-          )}
-          <div className="btn-row">
-            <button className="btn btn-secondary btn-sm" onClick={() => onOpenPdf(seedPaper.paper_id, seedPaper.title)}>
-              <FileText size={14} />
-              <span>Read the PDF</span>
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={() => onOpenSummary(seedPaper.paper_id)}>
-              <BookOpen size={14} />
-              <span>Quick summary</span>
-            </button>
-          </div>
-        </div>
-      )}
-
+    <div className="search-results">
       <div className="section-head">
         <div>
-          <h3 className="section-title">🧭 Related papers</h3>
-          <div className="section-sub">{relatedPapers.length} papers, ranked by how closely they relate</div>
+          <h3 className="section-title">🧭 {meta.total} {meta.total === 1 ? 'paper' : 'papers'}</h3>
+          <div className="section-sub">{meta.message}</div>
         </div>
 
         <div className="picker-hint" aria-live="polite">
@@ -59,22 +35,14 @@ export default function RelatedPapersTable({
         </div>
       </div>
 
-      {relatedPapers.length === 0 && (
-        <div className="card empty-state">
-          <span className="big-emoji">🏝️</span>
-          <h3>A lonely island</h3>
-          <p>No other papers in the dataset met the relevance bar for this one.</p>
-        </div>
-      )}
-
       <div className="paper-list">
-        {relatedPapers.map((paper, i) => {
+        {results.map((paper, i) => {
           const isSelected = selectedPaperIds.includes(paper.paper_id);
-          const pct = Math.round(paper.relevance_score * 100);
+          const pct = paper.relevance_score == null ? null : Math.round(paper.relevance_score * 100);
           return (
             <article
               key={paper.paper_id}
-              className={`paper-card ${isSelected ? 'selected' : ''}`}
+              className={`paper-card ${isSelected ? 'selected' : ''} ${paper.exact_title_match ? 'exact' : ''}`}
               style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}
             >
               <button
@@ -88,19 +56,31 @@ export default function RelatedPapersTable({
               </button>
 
               <div style={{ minWidth: 0 }}>
+                {paper.exact_title_match && <div className="exact-tag">🎯 Exact title match</div>}
                 <button className="paper-title" onClick={() => onOpenSummary(paper.paper_id)} title="Open quick summary">
                   {paper.title}
                 </button>
                 {paper.authors && <div className="paper-authors">{paper.authors}</div>}
-                <p className="paper-summary">{paper.methodology_summary}</p>
-                <div className="paper-meta">
-                  <span className="relevance" title={`Relevance ${pct}%`}>
-                    <span className="relevance-bar">
-                      <span className="relevance-fill" style={{ width: `${pct}%`, display: 'block' }} />
-                    </span>
-                    {pct}% match
-                  </span>
+                <div className="paper-venue">
                   <span className="meta-pill year">📅 {paper.publication_year || 'N/A'}</span>
+                  {paper.venue && <span className="venue-text" title={paper.venue}>{paper.venue}</span>}
+                </div>
+                {paper.methodology_summary && <p className="paper-summary">{paper.methodology_summary}</p>}
+                <div className="paper-meta">
+                  {pct != null && !paper.exact_title_match && (
+                    <span className="relevance" title={`Relevance score ${pct}%`}>
+                      <span className="relevance-bar">
+                        <span className="relevance-fill" style={{ width: `${pct}%`, display: 'block' }} />
+                      </span>
+                      {pct}% match
+                    </span>
+                  )}
+                  {paper.paper_type && paper.paper_type !== 'experimental' && (
+                    <span className={`type-pill ${paper.paper_type}`}>{TYPE_LABELS[paper.paper_type] || paper.paper_type}</span>
+                  )}
+                  {paper.datasets_used.map((d) => (
+                    <span key={d} className="dataset-chip">{d}</span>
+                  ))}
                 </div>
               </div>
 
