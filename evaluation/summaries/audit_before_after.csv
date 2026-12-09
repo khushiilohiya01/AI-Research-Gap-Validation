@@ -1,0 +1,9 @@
+field,n_before,n_after,not_found_before,not_found_after,not_found_but_stated_before,not_found_but_stated_after,flagged_before,flagged_after,structure_before,structure_after,results_in_methodology_before,results_in_methodology_after,background_before,background_after,citations_before,citations_after,mid_thought_before,mid_thought_after,table_or_reference_before,table_or_reference_after,any_bad_before,any_bad_after
+research_problem,164,164,0,0,0,0,6,2,1,0,0,0,0,0,5,6,1,0,0,0,7,6
+contribution,164,164,3,2,2,1,4,4,21,0,0,0,5,0,5,0,0,0,0,0,28,0
+methodology,149,150,1,0,0,0,58,61,24,0,0,0,0,0,1,0,0,0,14,6,36,6
+datasets,149,150,16,16,0,0,26,27,1,1,0,0,0,0,0,0,0,0,0,0,1,1
+experimental_setup,149,150,17,12,5,1,52,84,10,0,0,0,26,0,43,0,1,0,39,7,77,7
+results,149,150,10,7,0,0,74,74,7,0,0,0,0,0,8,0,10,0,9,9,26,9
+limitations,164,164,81,56,0,0,28,58,4,0,0,0,0,0,2,2,10,0,0,0,15,2
+future_work,164,164,39,33,4,1,23,24,1,0,0,0,0,0,0,1,4,0,1,1,6,2

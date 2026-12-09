@@ -1,0 +1,161 @@
+paper_id,year,title,field,grade_round1,grade_final,note_final
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,research_problem,partly,correct,
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,contribution,wrong,correct,
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,methodology,wrong,partly,title only; paper describes AE architecture and latent-space extraction (p3-4) not captured
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,datasets,correct,correct,
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,experimental_setup,partly,partly,"Procedure steps and metric definition only; omits 60/20/20 split, 16-d latent AE architecture (p6)"
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,results,partly,partly,"Right figures (95.53%, 0.9867) but 0.952 F1 comes from comparison table, inconsistent with 0.9551; padded with loss-curve and irrelevant sentences"
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,limitations,wrong,correct,
+paper_022,2026,Anomaly Based Network Intrusion Detection Using Autoencoders,future_work,partly,correct,
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,research_problem,correct,wrong,"p1: sentence on reconstruction-based approaches retrieving unseen anomalies is background, not the problem addressed"
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,contribution,partly,partly,correct content but duplicated sentences and background about heterogeneous devices
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,methodology,partly,partly,"abstract restatement of contribution; Sec II AE/VAE conv architecture, weighted BCE loss not described"
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,datasets,correct,correct,
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,experimental_setup,partly,partly,"only the 10% validation split; omits image size, 320k/70k images, grid search, pfa threshold"
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,results,partly,correct,
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,limitations,correct,correct,
+paper_023,2025,Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images,future_work,correct,correct,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,research_problem,correct,correct,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,contribution,correct,correct,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,methodology,na,na,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,datasets,na,na,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,experimental_setup,na,na,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,results,na,na,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,limitations,correctly_not_found,correctly_not_found,
+paper_038,2024,Deep Learning-Based Network Intrusion Detection Systems,future_work,partly,partly,abstract only; dedicated Section 4 future directions not used
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,research_problem,wrong,wrong,"Intro background on CNN-RNN benefits; paper's actual problem statement (class imbalance, low-volume attacks, p4) not used"
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,contribution,correct,correct,
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,methodology,partly,partly,"Abstract-level restatement of contribution; misses training details on p5 (1D conv, LSTM/GRU, Adam, SMOTE/weighted loss, early stopping)"
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,datasets,correctly_not_found,correctly_not_found,
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,experimental_setup,partly,partly,"p5: only split/k-fold; omits optimizer, epochs, etc. described elsewhere (Adam, early stopping)"
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,results,wrong,correct,
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,limitations,correctly_not_found,correctly_not_found,
+paper_048,2025,Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures,future_work,correctly_not_found,correctly_not_found,
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,research_problem,partly,partly,"p2: general background on signature IDS failing, not the paper's specific gap"
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,contribution,correct,correct,
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,methodology,partly,partly,Covers dataset and preprocessing only; omits RFE and CNN-LSTM architecture (p5-6)
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,datasets,correct,correct,
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,experimental_setup,partly,partly,"Mixes metrics/preprocessing sentences; Colab/GPU correct but omits TensorFlow/Keras, architecture hyperparameters"
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,results,wrong,correct,
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,limitations,correctly_not_found,wrongly_not_found,"p4 lists limitations of current IoT IDS research (static benchmark, compute cost, imbalance, interpretability); future work (p8) also implies own limits"
+paper_049,2025,Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM,future_work,partly,partly,"Only first sentence; omits lightweight variants, interpretability, augmentation, online learning (p8)"
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,research_problem,correct,correct,
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,contribution,correct,correct,
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,methodology,partly,partly,"abstract-level only; misses nProbe NetFlow v9 extraction, labelling, Extra Tree evaluation details (p4-5)"
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,datasets,partly,correct,
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,experimental_setup,partly,correct,
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,results,partly,partly,"own-dataset figures but long, fragmentary list with dangling sentences, mixed with prediction time; no clear overall conclusion"
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,limitations,wrongly_not_found,partly,first two ok (p9-10); third sentence about prediction time is not a stated limitation
+paper_071,2021,Towards a Standard Feature Set for Network Intrusion Detection System Datasets,future_work,wrongly_not_found,partly,only 'further analysis required' remark; no explicit future work
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,research_problem,wrong,correct,
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,contribution,partly,partly,only first of two contributions
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,methodology,partly,partly,"abstract p1 says GNN capturing edge features and topology, but gives no mechanics (edge embedding via modified GraphSAGE message passing, flows as edges, edge classification)"
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,datasets,correct,correct,
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,experimental_setup,partly,partly,"only 70/30 split; omits Adam lr 0.001, dropout 0.2, 128 units, K=2 (p6)"
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,results,partly,partly,own figures but omits NF-ToN-IoT and comparison to state-of-the-art
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,limitations,wrongly_not_found,partly,"observations of lower NetFlow-variant performance, not stated as limitations"
+paper_072,2022,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,future_work,partly,correct,
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,research_problem,partly,correct,
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,contribution,partly,partly,"truncated; announces contributions, cuts off at RQ"
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,methodology,wrong,partly,"Abstract sentence names 'pragmatic assessment' (p.1) but gives no method; the real design (5 datasets, 6 pipelines, 4 algorithms, 6 hardware, known/unknown/adversarial scenarios, repeated trials, Welch t-test) is in Sec 6.1 p.10-11."
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,datasets,wrong,wrong,"'KDD Cup 99, NID' is background (KDD99 criticized in intro p.2). Paper's own datasets: CTU13, NB15, UF-NB15, CICIDS17, GTCS (Table 4, p.11)."
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,experimental_setup,wrong,partly,"Describes only the small CPU-spec experiment (Sec 4.4, p.8; 80:20 sentence is from footnote 15, generic). Misses main setup in Sec 6.1 p.10-11 (configurations, 100/1000 repetitions, tpr/fpr/Acc/runtime, 6 platforms)."
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,results,wrong,partly,"Key figures (15% FPR, 80% recall, 100% accuracy) are arbitrary cells from appendix CTU13 tables 7, 8, 17 (own results but no context); other sentences are methodology/critique remarks (p.8 fn15, p.9), not results. Actual findings: CPU runtime 11.1s vs 34.7s (p.8), BMD 0.994 vs MD 0.982 p<0.0001, DT vs HGB runtime (p.12)."
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,limitations,wrong,wrong,p10 sentence is about other papers' lack of hardware specs; real limitations at questionnaire/Limitations text
+paper_075,2023,SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection,future_work,partly,partly,p14 includes rhetorical question fragment but endorses future work
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,research_problem,correct,partly,"abstract challenges and distributed need, but omits concept drift / zero-day issue"
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,contribution,partly,correct,
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,methodology,partly,correct,
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,datasets,correct,correct,
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,experimental_setup,partly,correct,
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,results,wrong,correct,
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,limitations,partly,correct,
+paper_076,2024,A multi-agent adaptive deep learning framework for online intrusion detection,future_work,correct,correct,
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,research_problem,wrong,partly,p1: only states one gap (no extensive topology with real IoT devices); fragmentary
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,contribution,correct,correct,
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,methodology,partly,partly,"abstract only: 33 attacks, 105 devices; no topology/collection/feature extraction detail"
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,datasets,correct,correct,
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,experimental_setup,wrongly_not_found,wrongly_not_found,"p17-18: 80/20 split, StandardScaler, five ML methods, metrics, 2/8/34-class setups"
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,results,partly,partly,"key figures mix Table 6 columns (0.9968 acc and 0.9652 F1 are RF binary, but 0.9656 precision is Adaboost); prose otherwise OK"
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,limitations,wrong,correctly_not_found,
+paper_077,2023,CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment,future_work,partly,correct,
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,research_problem,correct,partly,"p1 gives shallow-learning limitations only; omits the main NIDS challenge (data volume, granularity, protocol diversity)"
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,contribution,correct,correct,
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,methodology,partly,correct,
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,datasets,correct,correct,
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,experimental_setup,partly,partly,"p6 TensorFlow, 10-fold CV only; no layer sizes/epochs; sentences repetitive"
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,results,partly,partly,p8-9 figures are 5-class NSL-KDD but labelled 13-class; confusing; omits KDD99 97.85% and training-time savings
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,limitations,partly,partly,p9 generic 'not perfect' sentence; paper's actual weakness (poor U2R/R2L detection) not given
+paper_078,2018,A Deep Learning Approach to Network Intrusion Detection,future_work,partly,correct,
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,research_problem,correct,correct,
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,contribution,correct,correct,
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,methodology,partly,partly,"duplicate of contribution sentence; position paper, no real method"
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,datasets,correctly_not_found,correctly_not_found,
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,experimental_setup,wrong,correctly_not_found,
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,results,correctly_not_found,correctly_not_found,
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,limitations,partly,wrong,"p5-6 background about recommendations/DSHIELD, only last sentence loosely a limitation"
+paper_090,2016,Privacy Preserving Architectures for Collaborative Intrusion Detection,future_work,correct,correct,
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,research_problem,correct,partly,"p1-2 mixes feature-recovery claim, IoT background and unbalanced data; no clear problem statement"
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,contribution,partly,correct,
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,methodology,wrong,partly,"p4-5 generic VAE/ELBO explanation, little on ID-CVAE specifics (labels in decoder layers)"
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,datasets,correct,correct,
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,experimental_setup,partly,partly,"p7/14 only dropout, epochs, PC; omits train/test split sizes, architecture details"
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,results,partly,correct,
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,limitations,correct,correct,
+paper_097,2017,Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT,future_work,wrongly_not_found,correct,
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,research_problem,correct,wrong,"p1 5G/security background, not a specific problem"
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,contribution,correct,partly,vague; only says XGBoost suited for classification
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,methodology,partly,partly,p1 one-liner; XGBoost method/pipeline described in sections 4-6 not used
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,datasets,correct,correct,
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,experimental_setup,partly,partly,"p17-21 mostly generic XGBoost facts (OS, languages, speed claims); real params (test size 0.33, n_splits 10, lr 0.1, max_depth 5) missing"
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,results,partly,partly,"98.70% accuracy correct but omits ROC AUC 0.99, precision/recall, confusion matrix"
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,limitations,wrong,wrong,"p18 optimism about room for improvement, not a stated limitation"
+paper_112,2018,Effective Intrusion Detection System Using XGBoost,future_work,partly,partly,p20 sentence is a result claim; only weakly implies future research
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,research_problem,correct,correct,
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,contribution,correct,correct,
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,methodology,correct,correct,
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,datasets,correctly_not_found,correctly_not_found,
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,experimental_setup,partly,partly,"p4 testbed topology OK but omits hping3 attack scenarios, Snort rules, number of tests"
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,results,partly,partly,"p13 qualitative only; omits mitigation time 3.07s, RTT 0.541ms, 0% packet loss (p15 Table 7)"
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,limitations,partly,partly,"p15 includes raw Table 7 junk; only 'forget ex-malicious devices' item; omits simple UDP-only attacks, small testbed"
+paper_125,2019,SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks,future_work,wrongly_not_found,wrongly_not_found,"p15 conclusion: forget ex-malicious devices, ML-based detection, federated SDN controllers across providers"
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,research_problem,correct,partly,"p1-2 generic internet security background; actual problem (high-dimensional IDS data, classifier burden) not stated"
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,contribution,correct,correct,
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,methodology,correct,correct,
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,datasets,partly,partly,"Kaggle source only; omits 43 attributes/125,973 instances (p9) and uses intro sentence about dimensionality"
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,experimental_setup,partly,partly,"Colab GPU ok but scaler preprocessing repeated; omits Python 3.7, RAM/disk, metrics (p8-9)"
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,results,partly,partly,mostly baseline KNN/NB/RF/SVM figures; proposed XGBoost-PCA-firefly only at end
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,limitations,wrongly_not_found,correct,
+paper_129,2020,A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU,future_work,correct,correct,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",research_problem,correct,wrong,"p2 sentence describes a prior review (Alvarenga/Zarpelao) and taxonomy, not this paper's gap (unclear which datasets/ML techniques work best; time cost ignored)"
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",contribution,correct,correct,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",methodology,na,na,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",datasets,na,na,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",experimental_setup,na,na,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",results,na,na,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",limitations,correctly_not_found,correctly_not_found,
+paper_141,2021,"A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",future_work,wrong,wrongly_not_found,conclusion states future IoT IDS requirements and future research directions
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,research_problem,wrong,partly,p2 gives resource-constraint motivation but omits the stated gap (almost no AIDS for IoMT)
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,contribution,correct,correct,
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,methodology,partly,partly,intro-level description; section 6 architecture (CD/MDA components) not used
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,datasets,partly,partly,ToN-IoT only; paper also uses all_powertrace dataset (p22-23) and Train_Test edge network subset
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,experimental_setup,wrong,wrong,"describes LWSNDR testbed (p8), a dataset not used for evaluation; misses 80/20 split, 4-fold CV, Python 3.8.2/scikit-learn, hyperparameters (p20-21)"
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,results,partly,partly,Table 10 KNN figures ok but includes generic filler sentence; NB baseline discussion; incomplete
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,limitations,partly,wrong,LWSNDR dataset age (p8) is about a dataset not used; remaining sentences are other-work/future work
+paper_144,2021,An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks,future_work,correct,correct,
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,research_problem,correct,correct,
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,contribution,correct,correct,
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,methodology,wrong,wrong,"p14-18: results/evaluation sentences (ROC, comparison, generalization), not method description"
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,datasets,partly,partly,"just labels 'SDNIoT-focused, SDN IoT, DS1, DS2'; no actual dataset description (p7-8)"
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,experimental_setup,partly,correct,
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,results,partly,partly,0.971 accuracy plus training-accuracy curves and CNN-LSTM baseline precision; misses SVM/DNN comparison and test metrics
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,limitations,wrong,partly,"p18 sentence on DoS looking like port scan; actual limitation (large labeled data, long training) not captured"
+paper_160,2023,Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks,future_work,wrongly_not_found,correct,
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,research_problem,correct,correct,
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,contribution,partly,partly,First sentence good; includes future-work sentence and structure announcement about literature/GNN discussion
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,methodology,correct,correct,
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,datasets,correct,correct,
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,experimental_setup,partly,partly,"Has 60/25/15 split but includes future-work sentence, timestamp implementation detail and architecture sentence; hyperparameters/hardware missing"
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,results,correct,correct,
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,limitations,partly,correct,
+paper_181,2026,Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture,future_work,partly,correct,

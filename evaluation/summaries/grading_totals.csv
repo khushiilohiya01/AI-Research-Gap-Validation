@@ -1,0 +1,10 @@
+field,correct_round1,correct_final,partly_round1,partly_final,wrong_round1,wrong_final,wrongly_not_found_round1,wrongly_not_found_final,correctly_not_found_round1,correctly_not_found_final,na_round1,na_final
+research_problem,13,9,3,7,4,4,0,0,0,0,0,0
+contribution,13,15,6,5,1,0,0,0,0,0,0,0
+methodology,3,5,11,12,4,1,0,0,0,0,2,2
+datasets,10,11,4,3,1,1,0,0,3,3,2,2
+experimental_setup,0,3,14,12,3,1,1,1,0,1,2,2
+results,1,6,12,11,4,0,0,0,1,1,2,2
+limitations,2,6,6,5,5,4,3,1,4,4,0,0
+future_work,5,12,9,5,1,0,4,2,1,1,0,0
+TOTAL,47,67,65,60,23,11,8,4,9,10,8,8
