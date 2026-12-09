@@ -18,6 +18,5 @@ data/*
 *.db-journal
 backend/embedding_cache.npz
 
-# Scratch / local settings
+# Scratch files
 scratch_*.txt
-.claude/settings.local.json
