@@ -19,6 +19,7 @@ class PaperSearchResult(BaseModel):
     publication_year: Optional[int] = None
     venue: Optional[str] = None
     methodology_summary: Optional[str] = None
+    snippet: Optional[str] = None  # contribution or abstract opening, whole sentences
     datasets_used: List[str] = []
     paper_type: Optional[str] = None
     relevance_score: Optional[float] = None  # None when browsing or listing an author's papers

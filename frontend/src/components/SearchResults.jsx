@@ -21,7 +21,10 @@ export default function SearchResults({
     <div className="search-results">
       <div className="section-head">
         <div>
-          <h3 className="section-title">🧭 {meta.total} {meta.total === 1 ? 'paper' : 'papers'}</h3>
+          <h3 className="section-title">
+            🧭 {meta.total} {meta.total === 1 ? 'paper' : 'papers'}
+            {meta.query ? <span className="results-query"> for “{meta.query}”</span> : null}
+          </h3>
           <div className="section-sub">{meta.message}</div>
         </div>
 
@@ -65,7 +68,7 @@ export default function SearchResults({
                   <span className="meta-pill year">📅 {paper.publication_year || 'N/A'}</span>
                   {paper.venue && <span className="venue-text" title={paper.venue}>{paper.venue}</span>}
                 </div>
-                {paper.methodology_summary && <p className="paper-summary">{paper.methodology_summary}</p>}
+                {paper.snippet && <p className="paper-summary">{paper.snippet}</p>}
                 <div className="paper-meta">
                   {pct != null && !paper.exact_title_match && (
                     <span className="relevance" title={`Relevance score ${pct}%`}>

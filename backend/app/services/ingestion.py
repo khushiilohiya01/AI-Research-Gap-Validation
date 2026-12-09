@@ -494,7 +494,7 @@ VERIFIED_TITLES = {
 }
 
 # What a summary field says when the paper does not report it (also used by comparisons)
-NOT_FOUND = "Not reported in the paper."
+NOT_FOUND = "Not found in the paper."
 # Text that describes other people's work or isn't prose; never used for a paper's own fields
 _NOT_OWN_WORK = {"Related Work", "References"}
 

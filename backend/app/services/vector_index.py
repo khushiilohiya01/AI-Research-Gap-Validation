@@ -8,6 +8,7 @@ import numpy as np
 import math
 from collections import Counter
 from sqlalchemy import func
+from backend.app.services.summary_fields import card_snippet
 from sqlalchemy.orm import Session
 from rank_bm25 import BM25Okapi
 
@@ -150,6 +151,9 @@ LEXICAL_WEIGHT = 0.6
 # Embedding similarity is measured above the collection's median for the query (so the
 # similarity every IDS paper shares with an IDS query counts for nothing); this margin = 1.0.
 SEMANTIC_FULL_MARGIN = 0.15
+# A survey covers many topics; when the query's topic is not in its title and only one
+# sentence of its abstract mentions it, the topic is a side mention and the score is scaled
+SURVEY_SIDE_MENTION_FACTOR = 0.6
 
 # Topic synonyms: a query that names one variant also finds papers that use another.
 # Variants are written as BM25 terms (stopwords dropped, plurals folded: "internet of things"
@@ -197,6 +201,8 @@ class HybridVectorIndex:
     def __init__(self):
         self.paper_ids: List[str] = []
         self.papers_cache: Dict[str, Dict[str, Any]] = {}
+        self.title_terms: Dict[str, set] = {}
+        self.abstract_sentence_terms: Dict[str, List[set]] = {}
         self.is_fitted = False
         self.bm25: Optional[BM25Okapi] = None
         self.doc_term_sets: List[set] = []
@@ -254,6 +260,7 @@ class HybridVectorIndex:
             return
 
         self.paper_ids, self.papers_cache = [], {}
+        self.title_terms, self.abstract_sentence_terms = {}, {}
         texts, term_lists = [], []
         self.token_df = Counter()
         for p in papers:
@@ -271,6 +278,8 @@ class HybridVectorIndex:
                 "keywords": list(p.keywords or []),
                 "abstract": p.abstract or "",
                 "methodology_summary": p.methodology_summary or "",
+                "snippet": card_snippet(*((p.analysis.contribution, p.abstract, p.analysis.research_problem, p.analysis.methodology)
+                                           if p.analysis else (None, p.abstract))),
                 "file_name": p.file_name,
                 "full_text_available": p.full_text_available,
                 "access_status": p.access_status,
@@ -282,6 +291,9 @@ class HybridVectorIndex:
             # title and keywords count twice: they state the paper's own topic most directly
             term_lists.append(bm25_terms(f"{p.title or ''}. {' '.join(p.keywords or [])}. {text}"))
             self.token_df.update(content_tokens(text))
+            self.title_terms[p.paper_id] = set(bm25_terms(p.title or ""))
+            self.abstract_sentence_terms[p.paper_id] = [
+                set(bm25_terms(s)) for s in re.split(r'(?<=[.!?])\s+', p.abstract or "") if s.strip()]
 
         self.n_docs = len(papers)
         self.bm25 = BM25Okapi(term_lists)
@@ -400,7 +412,37 @@ class HybridVectorIndex:
         lexical = self._lexical_scores(query)
         semantic = self._semantic_scores(query)
         combined = lexical if semantic is None else LEXICAL_WEIGHT * lexical + (1 - LEXICAL_WEIGHT) * semantic
-        return {pid: float(s) for pid, s in zip(self.paper_ids, combined)}
+        scores = {pid: float(s) for pid, s in zip(self.paper_ids, combined)}
+        for pid in self.side_mention_surveys(query):
+            scores[pid] *= SURVEY_SIDE_MENTION_FACTOR
+        return scores
+
+    def _topic_terms(self, query: str) -> set:
+        """The query's specific terms (generic words left out) and all synonym variants."""
+        terms, concepts = self._query_concepts(query)
+        topic = {t for t in terms if " " not in t and self._term_weight(t) >= 1.0}
+        for _, variants in concepts:
+            topic |= set(variants)
+        return topic
+
+    def side_mention_surveys(self, query: str) -> List[str]:
+        """
+        Surveys that only touch the query's topic: not in the title, and at most one
+        abstract sentence mentions it (e.g. a general IDS survey with one line on federated learning).
+        """
+        topic = self._topic_terms(query)
+        if not topic:
+            return []
+        side = []
+        for pid in self.paper_ids:
+            if (self.papers_cache[pid]["paper_type"] or "").lower() != "survey":
+                continue
+            if self.title_terms.get(pid, set()) & topic:
+                continue
+            mentions = sum(1 for terms in self.abstract_sentence_terms.get(pid, []) if terms & topic)
+            if mentions <= 1:
+                side.append(pid)
+        return side
 
     # ------------------------------------------------------------------ search
     @staticmethod

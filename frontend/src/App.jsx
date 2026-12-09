@@ -29,11 +29,12 @@ export default function App() {
 
   // Search state
   const [isSearching, setIsSearching] = useState(false);
-  const [lastQuery, setLastQuery] = useState(null); // null = no search run yet
+  const [queryText, setQueryText] = useState(''); // what is in the search box right now
+  const [hasSearched, setHasSearched] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [filterOptions, setFilterOptions] = useState(null);
-  const [results, setResults] = useState([]);
-  const [resultsMeta, setResultsMeta] = useState(null);
+  // results and their count always come from the same response, so they change together
+  const [searchResult, setSearchResult] = useState(null); // { results, meta }
   const [selectedPaperIds, setSelectedPaperIds] = useState([]);
   const selectedPapersCache = useRef({});
   const [searchError, setSearchError] = useState(null);
@@ -98,7 +99,7 @@ export default function App() {
     setIsSearching(true);
     setSearchError(null);
     setNoMatchMessage(null);
-    setLastQuery(query);
+    setHasSearched(true);
 
     fetch('/api/research/search', {
       method: 'POST',
@@ -120,8 +121,10 @@ export default function App() {
       .then((data) => {
         if (id !== requestId.current) return; // a newer search has started
         setIsSearching(false);
-        setResults(data.results || []);
-        setResultsMeta({ total: data.total, message: data.message, matchType: data.match_type });
+        setSearchResult({
+          results: data.results || [],
+          meta: { total: data.total, message: data.message, matchType: data.match_type, query: data.query },
+        });
         if (data.status === 'matched') {
           (data.results || []).forEach((p) => { selectedPapersCache.current[p.paper_id] = p; });
         } else {
@@ -135,19 +138,22 @@ export default function App() {
       });
   }, []);
 
-  const handleSearch = (query) => runSearch(query, filters);
+  const handleSearch = (query) => runSearch(query.trim(), filters);
 
-  // Changing a filter re-runs the current search (typing in the author box waits a moment)
+  // Changing a filter searches for the text that is in the search box now (not the last
+  // submitted query); typing in the author box waits a moment
+  const queryTextRef = useRef(queryText);
+  queryTextRef.current = queryText;
   const filtersRef = useRef(filters);
   useEffect(() => {
     const prev = filtersRef.current;
     filtersRef.current = filters;
     if (prev === filters) return;
-    if (lastQuery === null && !hasActiveFilters(filters)) return;
+    if (!hasSearched && !queryTextRef.current.trim() && !hasActiveFilters(filters)) return;
     const delay = prev.author !== filters.author ? 400 : 0;
-    const t = setTimeout(() => runSearch(lastQuery ?? '', filters), delay);
+    const t = setTimeout(() => runSearch(queryTextRef.current.trim(), filters), delay);
     return () => clearTimeout(t);
-  }, [filters, lastQuery, runSearch]);
+  }, [filters, hasSearched, runSearch]);
 
   // Toggle for multi-paper comparison
   const handleToggleSelect = (paperId) => {
@@ -236,7 +242,9 @@ export default function App() {
               onSearch={handleSearch}
               isLoading={isSearching}
               papers={papers}
-              hasResults={Boolean(resultsMeta || noMatchMessage || searchError)}
+              hasResults={Boolean(searchResult || noMatchMessage || searchError)}
+              queryText={queryText}
+              onQueryTextChange={setQueryText}
               onGoTo={setActiveTab}
               onOpenChat={() => setIsChatOpen(true)}
               filters={filters}
@@ -268,10 +276,10 @@ export default function App() {
               </div>
             )}
 
-            {!noMatchMessage && !searchError && resultsMeta && results.length > 0 && (
+            {!noMatchMessage && !searchError && searchResult && searchResult.results.length > 0 && (
               <SearchResults
-                results={results}
-                meta={resultsMeta}
+                results={searchResult.results}
+                meta={searchResult.meta}
                 selectedPaperIds={selectedPaperIds}
                 onToggleSelect={handleToggleSelect}
                 onOpenPdf={handleOpenPdf}

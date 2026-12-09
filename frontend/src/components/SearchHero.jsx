@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Search, Loader2, ArrowRight, Shuffle } from 'lucide-react';
 import SearchFilters, { hasActiveFilters } from './SearchFilters';
 
@@ -19,9 +19,11 @@ const JOURNEY = [
 
 export default function SearchHero({
   onSearch, isLoading, papers = [], hasResults, onGoTo, onOpenChat,
-  filters, filterOptions, onFiltersChange
+  filters, filterOptions, onFiltersChange, queryText, onQueryTextChange
 }) {
-  const [titleInput, setTitleInput] = useState("");
+  // the search box text lives in App, so filter changes search for what is typed here
+  const titleInput = queryText;
+  const setTitleInput = onQueryTextChange;
   const canSearch = Boolean(titleInput.trim()) || hasActiveFilters(filters);
 
   const handleSubmit = (e) => {
@@ -69,7 +71,6 @@ export default function SearchHero({
           placeholder="Topic, title or author — e.g. zero-day attack detection"
           value={titleInput}
           onChange={(e) => setTitleInput(e.target.value)}
-          disabled={isLoading}
           aria-label="Search papers by topic, title or author"
         />
         <button

@@ -212,3 +212,72 @@ def test_summary_api_returns_fields_with_pages_and_flags():
             assert f["page_refs"] and "page_number" in f["page_refs"][0]
         if f["needs_review"]:
             assert f["review_reason"]
+
+
+# ---------------------------------------------------------------- table text, snippets, wider detection
+from backend.app.services.summary_fields import card_snippet, looks_like_table, looks_like_table_line, stands_alone
+
+
+def test_table_rows_and_column_headers_are_not_prose():
+    assert looks_like_table_line("Class TP Rate FP Rate F-Measure")
+    assert looks_like_table_line("Normal 0.852 0 0.920")
+    assert looks_like_table("Class TP Rate FP Rate F-Measure Normal 0.852 0 0.920 Intrusion 1 0.148 0.935")
+    assert not looks_like_table_line("achieved 99.2% and 98.1%")
+    assert not looks_like_table("The proposed model achieved 99.2% accuracy and 98.1% recall on NSL-KDD.")
+
+
+def test_table_text_never_reaches_a_field():
+    pages = list(PAPER)
+    pages[2] = pages[2].replace("5. Results\n", "5. Results\nClass TP Rate FP Rate F-Measure\nNormal 0.852 0 0.920\n"
+                                                "Intrusion 1 0.148 0.935\n")
+    for f in summary(pages=pages).values():
+        assert "0.852" not in f["text"] and "TP Rate" not in f["text"]
+
+
+def test_snippet_uses_contribution_then_abstract_and_never_opens_without_context():
+    assert card_snippet("We propose X for IoT intrusion detection using graphs.", "Ignored abstract sentence here.") \
+        .startswith("We propose X")
+    snip = card_snippet("Not found in the paper.",
+                        "The latter is particularly important for real-time detection systems. "
+                        "Intrusion detection in SDN controllers is hard to scale to large networks. "
+                        "We propose a lightweight detector for the controller.")
+    assert snip.startswith("Intrusion detection in SDN")
+    assert not stands_alone("It improves the detection rate of the classifier considerably.")
+    assert stands_alone("This paper proposes an autoencoder for zero-day detection.")
+
+
+def test_methodology_falls_back_to_proposed_method_when_section_reports_results():
+    pages = list(PAPER)
+    pages[1] = pages[1].replace(
+        "3. Methodology\nThe proposed model stacks two convolutional layers and one LSTM layer. "
+        "We train the network on normalised flow features extracted from each connection.",
+        "3. Methodology\nThe results show a similar detection trend across all attack classes. "
+        "Accuracy reached 97.1% on the held-out data in every run of the experiment.")
+    field = summary(pages=pages)["methodology"]
+    assert "We propose a hybrid CNN-LSTM model" in field["text"]
+    assert "similar detection trend" not in field["text"]
+    assert field["needs_review"]
+
+
+def test_missing_wording_is_not_found():
+    assert NOT_REPORTED == "Not found in the paper."
+
+
+def test_unlisted_dataset_named_in_the_paper_is_detected():
+    pages = [p.replace("CIC-IDS2017", "S7Comm-Plant") for p in PAPER]
+    pages[2] = pages[2].replace("4. Experimental Setup\n", "4. Experimental Setup\nWe use the S7Comm-Plant dataset captured from a real plant. ")
+    field = summary(pages=pages, abstract=ABSTRACT.replace("CIC-IDS2017", "our plant traffic"), datasets_used=[])["datasets"]
+    assert "S7Comm-Plant" in field["text"]
+    assert field["needs_review"]
+
+
+def test_loose_limitation_and_future_cues_in_conclusion_are_flagged():
+    pages = list(PAPER)
+    pages[3] = pages[3].replace(
+        "A limitation of this study is that it was evaluated on a single dataset only. "
+        "In future work, we plan to evaluate the model on encrypted traffic captures.",
+        "However, the detector was trained only on wired traffic from one network. "
+        "The model will be extended to wireless sensor networks and edge gateways.")
+    fields = summary(pages=pages)
+    assert "trained only on wired traffic" in fields["limitations"]["text"] and fields["limitations"]["needs_review"]
+    assert "will be extended" in fields["future_work"]["text"] and fields["future_work"]["needs_review"]

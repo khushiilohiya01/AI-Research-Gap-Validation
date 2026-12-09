@@ -45,6 +45,7 @@ class RetrievalAgent:
                 publication_year=p["year"],
                 venue=p["venue"],
                 methodology_summary=p["methodology_summary"],
+                snippet=p["snippet"],
                 datasets_used=p["datasets_used"],
                 paper_type=p["paper_type"],
                 relevance_score=score,

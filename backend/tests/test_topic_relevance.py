@@ -207,3 +207,19 @@ def test_iot_and_internet_of_things_are_the_same_topic():
 
 def test_sdn_and_software_defined_networking_are_the_same_topic():
     assert ids("DDoS detection in SDN") & ids("DDoS detection in software-defined networking")
+
+
+def test_survey_with_one_side_mention_ranks_below_papers_about_the_topic():
+    # a general IDS survey that mentions federated learning in one abstract sentence is not a federated paper
+    side = set(hybrid_index.side_mention_surveys("federated learning"))
+    ids = [r["paper_id"] for r in search("federated learning")["results"]]
+    assert "paper_032" in side and "paper_032" not in ids
+    assert "paper_073" not in side and "paper_073" in ids  # a survey *about* federated learning stays
+
+
+def test_result_snippets_never_open_with_a_dangling_reference():
+    from backend.app.services.summary_fields import stands_alone
+    for q in ["DDoS detection in SDN", "zero-day attack detection", "federated learning"]:
+        for r in search(q)["results"]:
+            assert r["snippet"], r["title"]
+            assert stands_alone(r["snippet"]), r["snippet"][:80]
