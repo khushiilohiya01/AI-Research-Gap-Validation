@@ -16,7 +16,13 @@ from backend.app.services.ingestion import (
     _OTHER_WORK,
     _THIS_WORK as _THIS_WORK_BASE,
     clean_ligatures,
+    _FIGURE_CAPTION,
+    _NUMBERED_LINE,
+    _REFERENCE_LIST_HEADING,
+    _TABLE_CAPTION,
     detect_section_heading,
+    section_heading,
+    split_into_sections,
     strip_running_headers,
 )
 
@@ -44,7 +50,6 @@ SURVEY_NOT_APPLICABLE = {"methodology", "datasets", "experimental_setup", "resul
 # Text about other people's work, never used for a paper's own fields
 NOT_OWN_SECTIONS = {"Related Work", "References"}
 # Only the reference list heading itself (not acknowledgements, funding, ...)
-_REFERENCE_LIST_HEADING = re.compile(r'^\s*(?:\d+\.?\s*|[IVX]+\.?\s*)?(?:references|bibliography|literature cited)\s*:?\s*$', re.IGNORECASE)
 
 _PROBLEM_CUE = re.compile(r'\b(?:problems?|challeng\w*|however|difficult\w*|lack\w*|limited|insufficient|struggl\w*|vulnerab\w*|threats?|need(?:s|ed)?|remains?|issues?|suffer\w*|fail\w*|costly|inefficien\w*|imbalanc\w*|increasing\w*|growing)\b', re.IGNORECASE)
 _CONTRIBUTION_STATEMENT = re.compile(r'\b(?:main |key |major |primary )?contributions?\b', re.IGNORECASE)
@@ -76,91 +81,16 @@ def summary_pages(pages: Sequence[str]) -> List[str]:
     return ["\n".join(l for l in p.split("\n") if not _STAMP_LINE.search(l)) for p in cleaned]
 
 
-# Extra headings for summaries only (passages and search keep ingestion's section names).
-# Multi-word headings match in any case; single words ("Evaluation", "Analysis") only when
-# numbered ("V. EVALUATION") or in capitals, so a wrapped word in running text never counts.
-_EXTRA_HEADINGS = [
-    ("Experiments", r'experiments?\s+(?:and|&)\s+discussions?|experimental\s+(?:study|analysis|work)|simulation\s+(?:environment|parameters)'),
-    ("Results", r'(?:evaluation|analysis)\s+of\s+(?:the\s+)?(?:results?|performance|experiments?)|experimental\s+evaluation|'
-                r'performance\s+(?:evaluation|analysis|comparison)s?(?:\s+(?:and|&)\s+.{0,30})?|evaluation\s+(?:and|&)\s+(?:discussion|results|analysis)|'
-                r'numerical\s+results|simulations?\s+(?:and|&)?\s*(?:results?|discussion|analysis)|results?\s+of\s+.{0,40}|'
-                r'(?!(?:the|our|these|their|its|and|of|in|all|both|such|similar|obtained|above)\b)[A-Za-z][\w\-]*(?:\s+[\w\-]+){0,4}\s+results|comparisons?\s+(?:with|to|against)\s+.{0,40}|comparisons?\s+of\s+(?:the\s+)?(?:results|performance|methods|models|approaches|proposed|classifiers)(?:\s+.{0,30})?|comparative\s+(?:study|evaluation|results)|'
-                r'(?:results?\s+)?analysis\s+(?:and|&)\s+discussions?'),
-    ("Methodology", r'model(?:l)?ing(?:\s+(?:and|&)\s+.{0,30})?|problem\s+(?:formulation|solving|definition)'),
-]
-_SINGLE_WORD_HEADINGS = [("Results", r'evaluation|analysis|comparisons?|simulations?|discussion'),
-                         ("Experiments", r'experiments?|implementation')]
-_EXTRA_RES = [(n, re.compile(rf'^{_HEADING_NUMBER}(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _EXTRA_HEADINGS]
-_SINGLE_RES = [(n, re.compile(rf'^(?P<num>{_HEADING_NUMBER})(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _SINGLE_WORD_HEADINGS]
-
-
-def summary_heading(line: str) -> Optional[str]:
-    """The section a line opens, with the extra result/experiment heading names used for summaries."""
-    # Some publishers put control characters and special spaces in headings ("5 \x07Conclusion and\xa0future work")
-    line = re.sub(r'[\x00-\x08\x0b-\x1f\x7f -​  ]+', ' ', line).strip()
-    found = detect_section_heading(line)
-    if found:
-        return found
-    text = re.sub(r'\s+', ' ', clean_ligatures(line)).strip()
-    if not text or len(text) > 70 or len(text.split()) > 9:
-        return None
-    if re.match(r'(?i)^(?:table|fig\.?|figure|algorithm|eq\.?|equation)\s*\d', text):
-        return None
-    numbered = bool(re.match(r'^(?:\d+(?:\.\d+)*\.?|[IVX]+[.):]|[A-H][.):])\s', text))
-    if not numbered and not text[0].isupper():
-        return None
-    for name, rx in _EXTRA_RES:
-        if rx.match(text):
-            return name
-    letters = re.sub(r'[^A-Za-z]', '', re.sub(r'^(?:\d+(?:\.\d+)*|[IVX]+|[A-H])[.):]\s', '', text))
-    for name, rx in _SINGLE_RES:
-        if rx.match(text) and (numbered or letters.isupper()):
-            return name
-    return None
+summary_heading = section_heading  # the same heading rules as the passages
 
 
 def own_sections(pages: Sequence[str]) -> List[Dict[str, Any]]:
     """
     Page segments [{section_name, page_number, text}] for summary extraction (pass pages
-    through summary_pages first). Everything from the paper's last reference-list heading
-    onward counts as References, so wrapped lines inside the reference list ("Approach",
-    "Evaluation") can't start a new section.
+    through summary_pages first). Same section labels as the passages: see
+    ingestion.split_into_sections.
     """
-    last_ref = None
-    for p_idx, text in enumerate(pages):
-        for l_idx, line in enumerate(text.split("\n")):
-            if _REFERENCE_LIST_HEADING.match(line):
-                last_ref = (p_idx, l_idx)
-
-    sections: List[Dict[str, Any]] = []
-    current = "General Content"
-    for p_idx, text in enumerate(pages):
-        buffer: List[str] = []
-        in_table = 0  # lines left inside a table, where a cell like "Method" is not a heading
-        after_number = False  # the previous line was a bare section number ("II.")
-        for l_idx, line in enumerate(text.split("\n")):
-            in_refs = last_ref is not None and (p_idx, l_idx) >= last_ref
-            if _TABLE_CAPTION.match(line):
-                in_table = 80
-            elif _FIGURE_CAPTION.match(line):
-                in_table = 0
-            heading = "References" if in_refs and (p_idx, l_idx) == last_ref else (None if in_refs else summary_heading(line))
-            if heading and in_table and not _NUMBERED_LINE.match(line.strip()) and not after_number:
-                heading = None
-            if len(line.split()) >= 8:
-                in_table = 0  # a line of prose: the table is over
-            in_table = max(in_table - 1, 0) if not heading else 0
-            after_number = bool(re.match(r'^\s*(?:[IVX]+|\d+)\.?\s*$', line))
-            if heading:
-                if buffer:
-                    sections.append({"section_name": current, "page_number": p_idx + 1, "text": "\n".join(buffer).strip()})
-                buffer = []
-                current = heading
-            else:
-                buffer.append(line)
-        if buffer:
-            sections.append({"section_name": current, "page_number": p_idx + 1, "text": "\n".join(buffer).strip()})
-    return sections
+    return split_into_sections(list(pages))
 
 
 def clean_text(text: str) -> str:
@@ -453,9 +383,6 @@ def is_background(sentence: str) -> bool:
 
 
 # ---------------------------------------------------------------- key figures from tables
-_TABLE_CAPTION = re.compile(r'^\s*table\s+([IVXL]+|\d+)\b\s*[.:\-–]?\s*(.*)$', re.IGNORECASE)
-_NUMBERED_LINE = re.compile(r'^(?:\d+(?:\.\d+)*\.?|[IVX]+\.|[A-H]\.)\s')  # only numbered headings end a table
-_FIGURE_CAPTION = re.compile(r'^\s*(?:fig\.?|figure)\s*\d', re.IGNORECASE)
 # Tables of other papers' scores (literature comparisons)
 _LITERATURE_TABLE = re.compile(r'\b(?:literature|related\s+works?|existing\s+(?:works|studies|approaches)|previous\s+(?:works|studies)|state[\s-]of[\s-]the[\s-]art|surveyed)\b', re.IGNORECASE)
 # Tables that describe data or settings rather than scores

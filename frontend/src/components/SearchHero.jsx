@@ -12,14 +12,15 @@ const SAMPLE_TOPICS = [
 
 const JOURNEY = [
   { emoji: '🔍', tint: 'var(--primary-soft)', title: 'Find papers', text: 'Search a topic, a title or an author, and narrow it down with filters.', tab: 'search' },
-  { emoji: '⚖️', tint: 'var(--primary-soft)', title: 'Pick & compare', text: 'Tap 2–4 papers to line up methods, results and limits side by side.', tab: 'search' },
+  { emoji: '⚖️', tint: 'var(--primary-soft)', title: 'Pick & compare', text: 'Tap {range} papers to line up methods, results and limits side by side.', tab: 'search' },
   { emoji: '🧪', tint: 'var(--primary-soft)', title: 'Validate a gap', text: 'Check whether a limitation was solved by later research.', tab: 'gap-validation' },
   { emoji: '🤖', tint: 'var(--primary-soft)', title: 'Ask the bot', text: 'Chat with every paper at once — answers come with citations.', tab: 'chat' },
 ];
 
 export default function SearchHero({
   onSearch, isLoading, papers = [], hasResults, onGoTo, onOpenChat,
-  filters, filterOptions, onFiltersChange, queryText, onQueryTextChange
+  filters, filterOptions, onFiltersChange, queryText, onQueryTextChange,
+  compareLimits = { min_papers: 2, max_papers: 4 }
 }) {
   // the search box text lives in App, so filter changes search for what is typed here
   const titleInput = queryText;
@@ -120,7 +121,7 @@ export default function SearchHero({
               <span className="journey-num">{i + 1}</span>
               <div className="journey-emoji" style={{ background: step.tint }}>{step.emoji}</div>
               <h4>{step.title}</h4>
-              <p>{step.text}</p>
+              <p>{step.text.replace('{range}', `${compareLimits.min_papers}–${compareLimits.max_papers}`)}</p>
             </button>
           ))}
         </div>

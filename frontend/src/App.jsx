@@ -36,6 +36,8 @@ export default function App() {
   // results and their count always come from the same response, so they change together
   const [searchResult, setSearchResult] = useState(null); // { results, meta }
   const [selectedPaperIds, setSelectedPaperIds] = useState([]);
+  // how many papers a comparison takes, from the backend config (MIN/MAX_COMPARISON_PAPERS)
+  const [compareLimits, setCompareLimits] = useState({ min_papers: 2, max_papers: 4 });
   const selectedPapersCache = useRef({});
   const [searchError, setSearchError] = useState(null);
   const [noMatchMessage, setNoMatchMessage] = useState(null);
@@ -78,6 +80,11 @@ export default function App() {
 
   // Load papers and filter menus on mount
   useEffect(() => {
+    fetch('/api/comparisons/limits')
+      .then((res) => res.json())
+      .then(setCompareLimits)
+      .catch((err) => console.error("Failed to load comparison limits:", err));
+
     fetch('/api/research/filters')
       .then((res) => res.json())
       .then(setFilterOptions)
@@ -157,13 +164,14 @@ export default function App() {
 
   // Toggle for multi-paper comparison
   const handleToggleSelect = (paperId) => {
-    if (!selectedPaperIds.includes(paperId) && selectedPaperIds.length >= 4) {
-      showToast('✋', 'Four is the max — unpick one to swap it out.');
+    const { max_papers: maxPapers } = compareLimits;
+    if (!selectedPaperIds.includes(paperId) && selectedPaperIds.length >= maxPapers) {
+      showToast('✋', `${maxPapers} is the max — unpick one to swap it out.`);
       return;
     }
     setSelectedPaperIds((prev) => {
       if (prev.includes(paperId)) return prev.filter((id) => id !== paperId);
-      if (prev.length >= 4) return prev;
+      if (prev.length >= maxPapers) return prev;
       return [...prev, paperId];
     });
   };
@@ -171,11 +179,13 @@ export default function App() {
   const selectedCount = selectedPaperIds.length;
   const prevSelectedCount = useRef(0);
   useEffect(() => {
-    if (selectedCount === 2 && prevSelectedCount.current < 2) {
-      showToast('⚖️', 'Ready to compare! Add up to 2 more or hit Compare.');
+    const { min_papers: minPapers, max_papers: maxPapers } = compareLimits;
+    if (selectedCount === minPapers && prevSelectedCount.current < minPapers) {
+      const more = maxPapers - minPapers;
+      showToast('⚖️', more > 0 ? `Ready to compare! Add up to ${more} more or hit Compare.` : 'Ready to compare!');
     }
     prevSelectedCount.current = selectedCount;
-  }, [selectedCount, showToast]);
+  }, [selectedCount, showToast, compareLimits]);
 
   const handleOpenPdf = (paperId, title) => {
     setPdfModal({ isOpen: true, paperId, title });
@@ -191,7 +201,7 @@ export default function App() {
   };
 
   const handleTriggerCompare = () => {
-    if (selectedPaperIds.length >= 2 && selectedPaperIds.length <= 4) {
+    if (selectedPaperIds.length >= compareLimits.min_papers && selectedPaperIds.length <= compareLimits.max_papers) {
       setActiveTab('comparison');
     }
   };
@@ -203,7 +213,7 @@ export default function App() {
 
   const tabs = [
     { id: 'search', emoji: '🔍', label: 'Discover', long: ' papers' },
-    { id: 'comparison', emoji: '⚖️', label: 'Compare', count: selectedPaperIds.length, disabled: selectedPaperIds.length < 2 },
+    { id: 'comparison', emoji: '⚖️', label: 'Compare', count: selectedPaperIds.length, disabled: selectedPaperIds.length < compareLimits.min_papers },
     { id: 'gap-validation', emoji: '🧪', label: 'Validate', long: ' a gap' },
     { id: 'browse', emoji: '📚', label: 'Library', count: indexedCount },
   ];
@@ -225,7 +235,7 @@ export default function App() {
             className={`tab ${activeTab === t.id ? 'active' : ''}`}
             onClick={() => setActiveTab(t.id)}
             disabled={t.disabled}
-            title={t.disabled ? 'Pick 2–4 papers from your search results first' : undefined}
+            title={t.disabled ? `Pick ${compareLimits.min_papers}–${compareLimits.max_papers} papers from your search results first` : undefined}
             aria-current={activeTab === t.id ? 'page' : undefined}
           >
             <span className="tab-emoji" aria-hidden="true">{t.emoji}</span>
@@ -250,6 +260,7 @@ export default function App() {
               filters={filters}
               filterOptions={filterOptions}
               onFiltersChange={setFilters}
+              compareLimits={compareLimits}
             />
 
             {noMatchMessage && (
@@ -281,6 +292,7 @@ export default function App() {
                 results={searchResult.results}
                 meta={searchResult.meta}
                 selectedPaperIds={selectedPaperIds}
+                compareLimits={compareLimits}
                 onToggleSelect={handleToggleSelect}
                 onOpenPdf={handleOpenPdf}
                 onOpenSummary={handleOpenSummary}
@@ -292,6 +304,7 @@ export default function App() {
         {activeTab === 'comparison' && (
           <ComparisonView
             selectedPaperIds={selectedPaperIds}
+            compareLimits={compareLimits}
             onBack={() => setActiveTab('search')}
             onOpenPdf={handleOpenPdf}
           />
@@ -323,7 +336,7 @@ export default function App() {
       {/* Floating compare tray */}
       {activeTab === 'search' && selectedPapers.length > 0 && (
         <div className="compare-tray" role="region" aria-label="Papers picked for comparison">
-          <span className="tray-label">{selectedPapers.length}/4 picked</span>
+          <span className="tray-label">{selectedPapers.length}/{compareLimits.max_papers} picked</span>
           <div className="tray-chips">
             {selectedPapers.map((p) => (
               <span className="tray-chip" key={p.paper_id} title={p.title}>
@@ -336,11 +349,12 @@ export default function App() {
           </div>
           <button
             className="btn btn-primary btn-sm"
-            disabled={selectedPapers.length < 2}
+            disabled={selectedPapers.length < compareLimits.min_papers}
             onClick={handleTriggerCompare}
-            title={selectedPapers.length < 2 ? 'Pick at least one more paper' : 'Compare side-by-side'}
+            title={selectedPapers.length < compareLimits.min_papers ? 'Pick at least one more paper' : 'Compare side-by-side'}
           >
-            <span>{selectedPapers.length < 2 ? 'Pick 1 more' : 'Compare'}</span>
+            <span>{selectedPapers.length < compareLimits.min_papers
+              ? `Pick ${compareLimits.min_papers - selectedPapers.length} more` : 'Compare'}</span>
             <ArrowRight size={14} />
           </button>
         </div>

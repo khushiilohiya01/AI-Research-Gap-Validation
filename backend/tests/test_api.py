@@ -90,12 +90,9 @@ def test_paper_comparison():
     assert response.status_code == 200
     data = response.json()
     assert len(data["matrix"]) == 3
-    assert "synthesis" in data
-    synth = data["synthesis"]
-    assert len(synth["similarities"]) > 0
-    assert len(synth["differences"]) > 0
-    assert len(synth["trade_offs"]) > 0
-    assert len(synth["potential_gaps"]) > 0
+    assert [g["key"] for g in data["findings"]] == ["datasets", "methods", "results", "limitations_future"]
+    for group in data["findings"]:
+        assert group["findings"] or group["empty_note"]  # every category says something
     assert len(data["comparability_notes"]) > 0
 
 def test_paper_comparison_two_papers():
@@ -108,8 +105,7 @@ def test_paper_comparison_two_papers():
     assert response.status_code == 200
     data = response.json()
     assert len(data["matrix"]) == 2
-    assert "synthesis" in data
-    assert len(data["synthesis"]["similarities"]) > 0
+    assert len(data["findings"]) == 4
 
 def test_chat_dataset_wide():
     response = client.post("/api/chat", json={

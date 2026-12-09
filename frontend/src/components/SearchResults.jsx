@@ -7,15 +7,17 @@ export default function SearchResults({
   results,
   meta,
   selectedPaperIds,
+  compareLimits = { min_papers: 2, max_papers: 4 },
   onToggleSelect,
   onOpenPdf,
   onOpenSummary
 }) {
   const count = selectedPaperIds.length;
 
-  let hint = 'Tap ＋ on 2–4 papers to compare them';
-  if (count === 1) hint = 'Nice! Pick at least one more';
-  if (count >= 2) hint = `${count} picked — ready to compare!`;
+  const { min_papers: minPapers, max_papers: maxPapers } = compareLimits;
+  let hint = `Tap ＋ on ${minPapers}–${maxPapers} papers to compare them`;
+  if (count > 0 && count < minPapers) hint = `Nice! Pick at least ${minPapers - count} more`;
+  if (count >= minPapers) hint = `${count} picked — ready to compare!`;
 
   return (
     <div className="search-results">

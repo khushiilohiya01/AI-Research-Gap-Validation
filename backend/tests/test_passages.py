@@ -231,3 +231,46 @@ def test_status_shows_current_corpus_version():
     assert version["paper_count"] == data["indexed_papers"]
     assert version["passage_count"] == data["indexed_chunks"]
     assert len(version["manifest_sha256"]) == 64
+
+
+# ---------------------------------------------------------------- section labels (shared with summaries)
+from backend.app.services.ingestion import PaperIngestionService, label_lines, section_heading
+
+
+def test_improved_headings_label_passages():
+    assert section_heading("III. EVALUATION OF THE RESULTS") == "Results"
+    assert section_heading("Experiments and discussion") == "Experiments"
+    assert section_heading("5 \x07Conclusion and\xa0future work") == "Future Scope"  # Springer control characters
+    pages = ["II.\nMODELING AND PROBLEM SOLVING\nWe apply two techniques to the data in this work.\n"
+             "V. EVALUATION\nThe model reaches 99% accuracy on the test data set.\n"
+             "References\n[1] A. Author, Some title, 2019.\nApproach\n[2] B. Author, A framework approach, 2020."]
+    labels = [label for label, _ in label_lines(pages)[0]]
+    assert labels[2] == "Methodology" and labels[4] == "Results"
+    # everything after the last reference-list heading is References, even a wrapped "Approach" line
+    assert labels[-3:] == ["References"] * 3
+
+
+def test_relabelling_keeps_passage_text_and_follows_the_new_labels():
+    pages = ["Intro text that is long enough to be a passage of its own here.\n"
+             "III. EVALUATION OF THE RESULTS\nThe detector reaches 99% accuracy on every test split we tried.\n"
+             "References\n[1] A. Author, A paper, 2019.\nApproach\n[2] B. Author, Another paper, 2020."]
+    texts = ["Intro text that is long enough to be a passage of its own here.",
+             "III. EVALUATION OF THE RESULTS\nThe detector reaches 99% accuracy on every test split we tried.",
+             "References\n[1] A. Author, A paper, 2019.\nApproach\n[2] B. Author, Another paper, 2020."]
+    assert PaperIngestionService.passage_labels(pages, texts) == ["General Content", "Results", "References"]
+
+
+def test_section_filtered_search_returns_no_reference_entries():
+    import re
+    entry = re.compile(r'(?:^|\n)\s*(?:\[\d{1,3}\]|\d{1,3}\.)\s+[A-Z][^\n]{0,120}?'
+                       r'(?:\b(?:19|20)\d\d\b|vol\.|pp\.|doi|Proc\.|Proceedings|Journal|Trans\.|arXiv)', re.M)
+    db = SessionLocal()
+    try:
+        for query in ["et al. IEEE Transactions vol pp", "approach", "proceedings conference journal 2019"]:
+            for sections in (["Methodology"], ["Results"]):
+                hits = hybrid_index.search_chunks_across_dataset(db, query, top_k=50, sections=sections)
+                for h in hits:
+                    text = h.get("chunk_text") or h.get("text") or ""
+                    assert len(entry.findall(text)) < 3, (query, sections, h.get("chunk_id"))
+    finally:
+        db.close()

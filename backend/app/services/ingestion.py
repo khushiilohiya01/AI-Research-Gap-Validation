@@ -6,7 +6,7 @@ import hashlib
 import logging
 from pathlib import Path
 from collections import Counter
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple, Sequence
 from sqlalchemy.orm import Session
 try:
     import pymupdf
@@ -274,6 +274,56 @@ def detect_section_heading(line: str) -> Optional[str]:
         if rx.match(text):
             return name
     return None
+
+
+_REFERENCE_LIST_HEADING = re.compile(r'^\s*(?:\d+\.?\s*|[IVX]+\.?\s*)?(?:references|bibliography|literature cited)\s*:?\s*$', re.IGNORECASE)
+_TABLE_CAPTION = re.compile(r'^\s*table\s+([IVXL]+|\d+)\b\s*[.:\-–]?\s*(.*)$', re.IGNORECASE)
+_NUMBERED_LINE = re.compile(r'^(?:\d+(?:\.\d+)*\.?|[IVX]+\.|[A-H]\.)\s')  # only numbered headings end a table
+_FIGURE_CAPTION = re.compile(r'^\s*(?:fig\.?|figure)\s*\d', re.IGNORECASE)
+
+
+# Extra headings beyond SECTION_HEADINGS (results / experiment names, numbered or capitalised single words).
+# Multi-word headings match in any case; single words ("Evaluation", "Analysis") only when
+# numbered ("V. EVALUATION") or in capitals, so a wrapped word in running text never counts.
+_EXTRA_HEADINGS = [
+    ("Experiments", r'experiments?\s+(?:and|&)\s+discussions?|experimental\s+(?:study|analysis|work)|simulation\s+(?:environment|parameters)'),
+    ("Results", r'(?:evaluation|analysis)\s+of\s+(?:the\s+)?(?:results?|performance|experiments?)|experimental\s+evaluation|'
+                r'performance\s+(?:evaluation|analysis|comparison)s?(?:\s+(?:and|&)\s+.{0,30})?|evaluation\s+(?:and|&)\s+(?:discussion|results|analysis)|'
+                r'numerical\s+results|simulations?\s+(?:and|&)?\s*(?:results?|discussion|analysis)|results?\s+of\s+.{0,40}|'
+                r'(?!(?:the|our|these|their|its|and|of|in|all|both|such|similar|obtained|above)\b)[A-Za-z][\w\-]*(?:\s+[\w\-]+){0,4}\s+results|comparisons?\s+(?:with|to|against)\s+.{0,40}|comparisons?\s+of\s+(?:the\s+)?(?:results|performance|methods|models|approaches|proposed|classifiers)(?:\s+.{0,30})?|comparative\s+(?:study|evaluation|results)|'
+                r'(?:results?\s+)?analysis\s+(?:and|&)\s+discussions?'),
+    ("Methodology", r'model(?:l)?ing(?:\s+(?:and|&)\s+.{0,30})?|problem\s+(?:formulation|solving|definition)'),
+]
+_SINGLE_WORD_HEADINGS = [("Results", r'evaluation|analysis|comparisons?|simulations?|discussion'),
+                         ("Experiments", r'experiments?|implementation')]
+_EXTRA_RES = [(n, re.compile(rf'^{_HEADING_NUMBER}(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _EXTRA_HEADINGS]
+_SINGLE_RES = [(n, re.compile(rf'^(?P<num>{_HEADING_NUMBER})(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _SINGLE_WORD_HEADINGS]
+
+
+def section_heading(line: str) -> Optional[str]:
+    """The section a line opens (detect_section_heading plus the extra result / experiment headings)."""
+    # Some publishers put control characters and special spaces in headings ("5 \x07Conclusion and\xa0future work")
+    line = re.sub(r'[\x00-\x08\x0b-\x1f\x7f -​  ]+', ' ', line).strip()
+    found = detect_section_heading(line)
+    if found:
+        return found
+    text = re.sub(r'\s+', ' ', clean_ligatures(line)).strip()
+    if not text or len(text) > 70 or len(text.split()) > 9:
+        return None
+    if re.match(r'(?i)^(?:table|fig\.?|figure|algorithm|eq\.?|equation)\s*\d', text):
+        return None
+    numbered = bool(re.match(r'^(?:\d+(?:\.\d+)*\.?|[IVX]+[.):]|[A-H][.):])\s', text))
+    if not numbered and not text[0].isupper():
+        return None
+    for name, rx in _EXTRA_RES:
+        if rx.match(text):
+            return name
+    letters = re.sub(r'[^A-Za-z]', '', re.sub(r'^(?:\d+(?:\.\d+)*|[IVX]+|[A-H])[.):]\s', '', text))
+    for name, rx in _SINGLE_RES:
+        if rx.match(text) and (numbered or letters.isupper()):
+            return name
+    return None
+
 
 
 # ---------------------------------------------------------------------------
@@ -601,24 +651,64 @@ def strip_running_headers(pages: List[str], keep_first_page: bool = True) -> Tup
     return cleaned, removed
 
 
+def label_lines(pages: Sequence[str]) -> List[List[Tuple[str, bool]]]:
+    """
+    For every line of every page: (section it belongs to, whether it is that section's heading).
+    - Everything from the paper's last reference-list heading onward is References, so wrapped
+      lines inside the reference list ("Approach", "Evaluation") can't start a section.
+    - Inside a table (from its caption until a figure caption, a line of prose or a numbered
+      heading) a cell such as "Method" is not a heading.
+    - A heading split over two lines ("II." then "MODELING AND PROBLEM SOLVING") counts as numbered.
+    """
+    last_ref = None
+    for p_idx, text in enumerate(pages):
+        for l_idx, line in enumerate(text.split("\n")):
+            if _REFERENCE_LIST_HEADING.match(line):
+                last_ref = (p_idx, l_idx)
+
+    labels: List[List[Tuple[str, bool]]] = []
+    current = "General Content"
+    for p_idx, text in enumerate(pages):
+        page_labels: List[Tuple[str, bool]] = []
+        in_table = 0  # lines left inside a table, where a cell like "Method" is not a heading
+        after_number = False  # the previous line was a bare section number ("II.")
+        for l_idx, line in enumerate(text.split("\n")):
+            in_refs = last_ref is not None and (p_idx, l_idx) >= last_ref
+            if _TABLE_CAPTION.match(line):
+                in_table = 80
+            elif _FIGURE_CAPTION.match(line):
+                in_table = 0
+            heading = "References" if in_refs and (p_idx, l_idx) == last_ref else (None if in_refs else section_heading(line))
+            if heading and in_table and not _NUMBERED_LINE.match(line.strip()) and not after_number:
+                heading = None
+            if len(line.split()) >= 8:
+                in_table = 0  # a line of prose: the table is over
+            in_table = max(in_table - 1, 0) if not heading else 0
+            after_number = bool(re.match(r'^\s*(?:[IVX]+|\d+)\.?\s*$', line))
+            if heading:
+                current = heading
+            page_labels.append((current, bool(heading)))
+        labels.append(page_labels)
+    return labels
+
+
 def split_into_sections(pages: List[str], keep_headings: bool = False) -> List[Dict[str, Any]]:
     """
-    Page-by-page section segments: [{"section_name", "page_number", "text"}].
-    The section carries over page breaks. With keep_headings the heading line stays at
-    the start of its section's text (so no text is dropped from passages).
+    Page-by-page section segments: [{"section_name", "page_number", "text"}], labelled by
+    label_lines. The section carries over page breaks. With keep_headings the heading line
+    stays at the start of its section's text (so no text is dropped from passages).
     """
     sections: List[Dict[str, Any]] = []
     current_sec = "General Content"
-    for p_idx, p_text in enumerate(pages):
+    for p_idx, (p_text, page_labels) in enumerate(zip(pages, label_lines(pages))):
         page_num = p_idx + 1
         buffer: List[str] = []
-        for line in p_text.split("\n"):
-            matched = detect_section_heading(line)
-            if matched:
+        for line, (label, is_heading) in zip(p_text.split("\n"), page_labels):
+            if is_heading:
                 if buffer:
                     sections.append({"section_name": current_sec, "page_number": page_num, "text": "\n".join(buffer).strip()})
                 buffer = [line] if keep_headings else []
-                current_sec = matched
+                current_sec = label
             else:
                 buffer.append(line)
         if buffer:
@@ -1017,6 +1107,69 @@ class PaperIngestionService:
                 logger.error(f"Error rebuilding summary for {paper.file_name}: {str(e)}")
                 results["failed"] += 1
                 results["failures"].append({"file": paper.file_name, "error": str(e)})
+        return results
+
+    @staticmethod
+    def passage_labels(pages: List[str], passage_texts: List[str]) -> List[Optional[str]]:
+        """
+        The section label of each stored passage (in reading order) under the current heading
+        rules, without re-splitting: each passage is found in the paper's cleaned text
+        (ignoring whitespace) and gets the label most of its characters carry.
+        None for a passage that can't be found.
+        """
+        cleaned, _ = strip_running_headers(pages)
+        chars: List[str] = []
+        char_labels: List[str] = []
+        for p_text, page_labels in zip(cleaned, label_lines(cleaned)):
+            for line, (label, _) in zip(p_text.split("\n"), page_labels):
+                for ch in line:
+                    if not ch.isspace():
+                        chars.append(ch)
+                        char_labels.append(label)
+        flat = "".join(chars)
+        out: List[Optional[str]] = []
+        cursor = 0
+        for text in passage_texts:
+            key = re.sub(r"\s+", "", text)
+            at = flat.find(key, cursor) if key else -1
+            if at < 0 and key:
+                at = flat.find(key)  # out of order (should not happen)
+            if at < 0:
+                out.append(None)
+                continue
+            counts = Counter(char_labels[at:at + len(key)])
+            out.append(counts.most_common(1)[0][0])
+            cursor = at  # passages overlap by a sentence, so the next one starts at or after this one
+        return out
+
+    def relabel_passages(self, db: Session, dry_run: bool = False) -> Dict[str, Any]:
+        """
+        Re-label every stored passage with the current section rules. Only section_name
+        changes: passage text, ids, pages and count stay as they are.
+        """
+        results = {"papers": 0, "passages": 0, "changed": 0, "not_found": [], "transitions": Counter()}
+        for paper in db.query(Paper).order_by(Paper.paper_id).all():
+            path = Path(paper.local_file_path)
+            if not path.exists():
+                path = self.data_dir / paper.file_name
+            with pymupdf.open(path.as_posix()) as doc:
+                pages = [page.get_text() for page in doc]
+            chunks = (db.query(PaperSectionChunk).filter(PaperSectionChunk.paper_id == paper.paper_id)
+                      .order_by(PaperSectionChunk.chunk_id).all())
+            labels = self.passage_labels(pages, [c.chunk_text for c in chunks])
+            results["papers"] += 1
+            for chunk, label in zip(chunks, labels):
+                results["passages"] += 1
+                if label is None:
+                    results["not_found"].append(chunk.chunk_id)
+                    continue
+                if label != chunk.section_name:
+                    results["changed"] += 1
+                    results["transitions"][(chunk.section_name, label)] += 1
+                    if not dry_run:
+                        chunk.section_name = label
+        if not dry_run:
+            db.commit()
         return results
 
     def reextract_text(self, db: Session) -> Dict[str, Any]:
