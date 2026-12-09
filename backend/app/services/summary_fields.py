@@ -12,6 +12,7 @@ from backend.app.services.ingestion import (
     KNOWN_DATASETS,
     _ABBREVIATIONS,
     _CUES,
+    _HEADING_NUMBER,
     _OTHER_WORK,
     _THIS_WORK as _THIS_WORK_BASE,
     clean_ligatures,
@@ -75,6 +76,49 @@ def summary_pages(pages: Sequence[str]) -> List[str]:
     return ["\n".join(l for l in p.split("\n") if not _STAMP_LINE.search(l)) for p in cleaned]
 
 
+# Extra headings for summaries only (passages and search keep ingestion's section names).
+# Multi-word headings match in any case; single words ("Evaluation", "Analysis") only when
+# numbered ("V. EVALUATION") or in capitals, so a wrapped word in running text never counts.
+_EXTRA_HEADINGS = [
+    ("Experiments", r'experiments?\s+(?:and|&)\s+discussions?|experimental\s+(?:study|analysis|work)|simulation\s+(?:environment|parameters)'),
+    ("Results", r'(?:evaluation|analysis)\s+of\s+(?:the\s+)?(?:results?|performance|experiments?)|experimental\s+evaluation|'
+                r'performance\s+(?:evaluation|analysis|comparison)s?(?:\s+(?:and|&)\s+.{0,30})?|evaluation\s+(?:and|&)\s+(?:discussion|results|analysis)|'
+                r'numerical\s+results|simulations?\s+(?:and|&)?\s*(?:results?|discussion|analysis)|results?\s+of\s+.{0,40}|'
+                r'(?!(?:the|our|these|their|its|and|of|in|all|both|such|similar|obtained|above)\b)[A-Za-z][\w\-]*(?:\s+[\w\-]+){0,4}\s+results|comparisons?\s+(?:with|to|against)\s+.{0,40}|comparisons?\s+of\s+(?:the\s+)?(?:results|performance|methods|models|approaches|proposed|classifiers)(?:\s+.{0,30})?|comparative\s+(?:study|evaluation|results)|'
+                r'(?:results?\s+)?analysis\s+(?:and|&)\s+discussions?'),
+    ("Methodology", r'model(?:l)?ing(?:\s+(?:and|&)\s+.{0,30})?|problem\s+(?:formulation|solving|definition)'),
+]
+_SINGLE_WORD_HEADINGS = [("Results", r'evaluation|analysis|comparisons?|simulations?|discussion'),
+                         ("Experiments", r'experiments?|implementation')]
+_EXTRA_RES = [(n, re.compile(rf'^{_HEADING_NUMBER}(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _EXTRA_HEADINGS]
+_SINGLE_RES = [(n, re.compile(rf'^(?P<num>{_HEADING_NUMBER})(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _SINGLE_WORD_HEADINGS]
+
+
+def summary_heading(line: str) -> Optional[str]:
+    """The section a line opens, with the extra result/experiment heading names used for summaries."""
+    # Some publishers put control characters and special spaces in headings ("5 \x07Conclusion and\xa0future work")
+    line = re.sub(r'[\x00-\x08\x0b-\x1f\x7f -​  ]+', ' ', line).strip()
+    found = detect_section_heading(line)
+    if found:
+        return found
+    text = re.sub(r'\s+', ' ', clean_ligatures(line)).strip()
+    if not text or len(text) > 70 or len(text.split()) > 9:
+        return None
+    if re.match(r'(?i)^(?:table|fig\.?|figure|algorithm|eq\.?|equation)\s*\d', text):
+        return None
+    numbered = bool(re.match(r'^(?:\d+(?:\.\d+)*\.?|[IVX]+[.):]|[A-H][.):])\s', text))
+    if not numbered and not text[0].isupper():
+        return None
+    for name, rx in _EXTRA_RES:
+        if rx.match(text):
+            return name
+    letters = re.sub(r'[^A-Za-z]', '', re.sub(r'^(?:\d+(?:\.\d+)*|[IVX]+|[A-H])[.):]\s', '', text))
+    for name, rx in _SINGLE_RES:
+        if rx.match(text) and (numbered or letters.isupper()):
+            return name
+    return None
+
+
 def own_sections(pages: Sequence[str]) -> List[Dict[str, Any]]:
     """
     Page segments [{section_name, page_number, text}] for summary extraction (pass pages
@@ -92,9 +136,21 @@ def own_sections(pages: Sequence[str]) -> List[Dict[str, Any]]:
     current = "General Content"
     for p_idx, text in enumerate(pages):
         buffer: List[str] = []
+        in_table = 0  # lines left inside a table, where a cell like "Method" is not a heading
+        after_number = False  # the previous line was a bare section number ("II.")
         for l_idx, line in enumerate(text.split("\n")):
             in_refs = last_ref is not None and (p_idx, l_idx) >= last_ref
-            heading = "References" if in_refs and (p_idx, l_idx) == last_ref else (None if in_refs else detect_section_heading(line))
+            if _TABLE_CAPTION.match(line):
+                in_table = 80
+            elif _FIGURE_CAPTION.match(line):
+                in_table = 0
+            heading = "References" if in_refs and (p_idx, l_idx) == last_ref else (None if in_refs else summary_heading(line))
+            if heading and in_table and not _NUMBERED_LINE.match(line.strip()) and not after_number:
+                heading = None
+            if len(line.split()) >= 8:
+                in_table = 0  # a line of prose: the table is over
+            in_table = max(in_table - 1, 0) if not heading else 0
+            after_number = bool(re.match(r'^\s*(?:[IVX]+|\d+)\.?\s*$', line))
             if heading:
                 if buffer:
                     sections.append({"section_name": current, "page_number": p_idx + 1, "text": "\n".join(buffer).strip()})
@@ -341,7 +397,9 @@ _NOT_A_DATASET_NAME = {
 _OWN_DATA = re.compile(
     r'\bwe (?:collected|generated|created|captured|built|constructed|recorded|gathered|simulated|produced)\b[^.]{0,160}?\b(?:data|dataset|traffic|traces?|packets|logs?|captures?)\b|'
     r'\b(?:traffic|data|packets|logs?|traces?) (?:was |were |is |are )?(?:captured|collected|recorded|generated|gathered|obtained) (?:from|in|on|using|at|over)\b|'
-    r'\b(?:data ?set|dataset) (?:of|consisting of|containing|comprising|collected from)\b',
+    r'\b(?:data ?set|dataset) (?:of|consisting of|containing|comprising|collected from)\b|'
+    r'\bdata ?sets? (?:used (?:to|for|in)|with [^.]{0,40}traffic)\b|'
+    r'\bwe (?:use|used|evaluate\w*|test\w*)\b[^.]{0,80}\bdata ?sets?\b',
     re.IGNORECASE)
 
 # Looser limitation and future-work sentences (used with a "check" flag)
@@ -351,11 +409,229 @@ _MORE_LIMITATION = re.compile(
     r'\b(?:was|were|has|have|is|are) not (?:yet )?(?:been )?(?:evaluated|tested|considered|addressed|explored|investigated|validated|studied|examined)\b|'
     r'\b(?:limited|restricted) to\b|\bdoes not (?:yet )?(?:consider|address|handle|support|account)\b|\bremains? (?:an )?open\b',
     re.IGNORECASE)
+_OUTCOME = re.compile(
+    r'\b(?:results? (?:show|shows|showed|indicate|demonstrate|reveal|confirm)|(?:it is|it was|we) (?:observed|found|noted|seen)|'
+    r'outperform\w*|(?:is|are|was|were|been|be) improved|improves|(?:higher|lower|better|superior) (?:accuracy|performance|'
+    r'detection|precision|recall|results?|rate|than))\b', re.IGNORECASE)
+_STRONG_FUTURE = re.compile(r'\bwe plan to\b|\bin (?:the )?future\b|\bfuture (?:work|research|studies)\b|\bwill be extended\b|\bfuture (?:extensions?|versions?|directions?)\b|\bnext step (?:could|would|will|is to)\b|\brequires? further (?:investigation|research|study|studies|work)\b', re.IGNORECASE)
 _MORE_FUTURE = re.compile(
     r'\bwe plan to\b|\bin future\b|\bin the future\b|\bwill be (?:extended|explored|investigated|studied|addressed)\b|'
     r'\b(?:can|could|may) be extended\b|\bwe (?:will|intend to|aim to|hope to|would like to|plan)\b|'
-    r'\bfurther (?:work|research|investigation|study|studies)\b|\bnext steps?\b|\bfuture (?:versions?|extensions?)\b',
+    r'\bfurther (?:work|research|investigation|study|studies)\b|\bfuture (?:versions?|extensions?)\b|\bnext steps?\b',
     re.IGNORECASE)
+
+
+_PROTOCOL_WORDS = {
+    "modbus", "modbus/tcp", "rtu", "tcp", "udp", "ip", "ipv4", "ipv6", "icmp", "arp", "http", "https", "http/2", "dns",
+    "mqtt", "coap", "amqp", "xmpp", "s7", "s7comm", "s7comm-plus", "dnp3", "iec", "104", "61850", "60870-5-104", "goose",
+    "mms", "bacnet", "opc", "ua", "opc-ua", "profinet", "profibus", "ethercat", "ethernet/ip", "cip", "can", "canbus",
+    "zigbee", "z-wave", "ble", "bluetooth", "lora", "lorawan", "6lowpan", "rpl", "ftp", "sftp", "ssh", "smtp", "pop3",
+    "imap", "snmp", "tls", "ssl", "quic", "ospf", "bgp", "rip", "dhcp", "ntp", "sip", "rtp", "smb", "rdp", "telnet",
+    "ldap", "kerberos", "netflow", "sflow", "ipfix", "wi-fi", "wifi", "802.11", "lte", "5g", "nb-iot", "openflow",
+}
+
+
+_OWN_WORK_CUE = re.compile(
+    r'\b(?:we|our|us)\b|\bthe proposed\b|\bin (?:this|the present) (?:paper|study|work|article|research)\b|'
+    r'\bthis (?:paper|study|work|article|research)\b', re.IGNORECASE)
+# Textbook definitions and cited background: "The Gini index is a ...", "This algorithm was designed for ..."
+_DEFINITION = re.compile(
+    r'^(?:the\s+|a\s+|an\s+)?[\w\-()/ ]{1,50}?\s+(?:is|are)\s+(?:a|an|one of|the|defined|known|considered|called|'
+    r'used (?:to|for|in)|suitable|very|widely|commonly|based on|an? (?:\w+ ){0,3}(?:method|algorithm|technique|model|approach))\b|'
+    r'\b(?:algorithm|method|technique|model|classifier|tree|index|network)s? (?:was|were|is|are) (?:originally )?(?:designed|developed|introduced|invented|proposed) (?:for|by|in)\b|'
+    r'\[\d+(?:[,–-]\s*\d+)*\]|\bet al\b',
+    re.IGNORECASE)
+
+
+def is_own_work(sentence: str) -> bool:
+    return bool(_OWN_WORK_CUE.search(sentence)) and not _OTHER_WORK.search(sentence)
+
+
+def is_background(sentence: str) -> bool:
+    """A general definition or cited description, not this paper's own method."""
+    return not is_own_work(sentence) and bool(_DEFINITION.search(sentence))
+
+
+# ---------------------------------------------------------------- key figures from tables
+_TABLE_CAPTION = re.compile(r'^\s*table\s+([IVXL]+|\d+)\b\s*[.:\-–]?\s*(.*)$', re.IGNORECASE)
+_NUMBERED_LINE = re.compile(r'^(?:\d+(?:\.\d+)*\.?|[IVX]+\.|[A-H]\.)\s')  # only numbered headings end a table
+_FIGURE_CAPTION = re.compile(r'^\s*(?:fig\.?|figure)\s*\d', re.IGNORECASE)
+# Tables of other papers' scores (literature comparisons)
+_LITERATURE_TABLE = re.compile(r'\b(?:literature|related\s+works?|existing\s+(?:works|studies|approaches)|previous\s+(?:works|studies)|state[\s-]of[\s-]the[\s-]art|surveyed)\b', re.IGNORECASE)
+# Tables that describe data or settings rather than scores
+_NOT_A_SCORE_TABLE = re.compile(
+    r'\b(?:datasets?|distribution|description|statistics|hyper-?parameters?|parameters?|settings?|configuration|'
+    r'notations?|symbols|abbreviations|samples|records|instances|class(?:es)? (?:counts?|labels?)|labels|'
+    r'confusion|list of features|feature (?:list|names|description))\b', re.IGNORECASE)
+# ... unless the caption says it reports scores
+_SCORE_CAPTION = re.compile(r'\b(?:results?|performance|evaluation|criteria|comparison|metrics?|scores?)\b', re.IGNORECASE)
+# (name, pattern, higher is better); longer names first so "accuracy of detection" is a detection rate
+_TABLE_METRICS = [
+    ("detection rate", r'detection\s+rate|accuracy\s+of\s+detection|\bDR\b', True),
+    ("FAR", r'false\s+(?:alarm|alert)\s+rate|\bFAR\b', False),
+    ("FPR", r'false\s+positive\s+rate|\bFPR\b', False),
+    ("F1-score", r'\bf1(?:[\s\-]?score)?\b|f[\s\-]?measure|f[\s\-]?score', True),
+    ("AUC", r'\bAUC\b|\bROC[\s\-]AUC\b|area\s+under', True),
+    ("precision", r'\bprecision\b', True),
+    ("recall", r'\brecall\b|\bsensitivity\b|\bTPR\b|true\s+positive\s+rate', True),
+    ("specificity", r'\bspecificity\b', True),
+    ("MCC", r'\bMCC\b|matthews', True),
+    ("accuracy", r'\baccuracy\b|\bacc\b', True),
+]
+_TABLE_METRIC_RES = [(n, re.compile(p, re.IGNORECASE), hi) for n, p, hi in _TABLE_METRICS]
+_CELL_NUMBER = re.compile(r'^[-+]?\d+(?:[.,]\d+)?\s*%?$')
+_NOT_SCORE_ROW = re.compile(r'\btime\b|\bseconds?\b|\bms\b|\berror\b|\bloss\b|\bsize\b|\bepochs?\b|\bnumber\b|#', re.IGNORECASE)
+
+
+def _metric_of(text: str) -> Optional[Tuple[str, bool]]:
+    for name, rx, hi in _TABLE_METRIC_RES:
+        if rx.search(text):
+            return name, hi
+    return None
+
+
+def _on_percent_scale(metric: str, raw: str, value: float) -> Optional[float]:
+    """The value as a percentage (0.9988 -> 99.88), so tables in either scale compare; None if impossible."""
+    if metric == "MCC":
+        return value if -1 <= value <= 1 else None
+    if value < 0 or value > 100:
+        return None
+    return value * 100 if value <= 1 and "%" not in raw and "." in raw else value
+
+
+def _plausible(metric: str, norm: float) -> bool:
+    """A best value that can be a reported score: low error rates, high detection scores."""
+    if metric in ("FAR", "FPR"):
+        return 0 <= norm <= 20
+    if metric == "MCC":
+        return 0.5 <= norm <= 1
+    return 60 <= norm <= 100
+
+
+def _fmt(metric: str, raw: str, value: float) -> str:
+    raw = raw.replace(",", ".").replace(" ", "")
+    if raw.endswith("%") or metric in ("MCC",) or value <= 1:
+        return raw
+    return raw + "%"
+
+
+def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
+    """
+    The best value per metric found in the paper's score tables:
+    [{metric, value, table, page}], e.g. {"accuracy", "99.88%", "Table V", 4}.
+    A table runs from its caption to the next caption, figure or section heading. Rows are
+    read as "<label> <numbers>" (numbers may sit on their own lines, one cell per line), with
+    the label's metric, or the caption's metric when the label names a method. Header rows
+    that list several metrics assign the following rows' numbers by position.
+    """
+    best: Dict[str, Dict[str, Any]] = {}
+    cands: Dict[Tuple[str, bool], List[Tuple[str, float]]] = {}  # this table's values per metric
+
+    def offer(metric, hi, raw, page, label):
+        try:
+            value = float(raw.replace(",", ".").rstrip("%").strip())
+        except ValueError:
+            return
+        if re.fullmatch(r'\d+', raw.strip()) and value <= 1:
+            return  # a bare "1" or "0" is a count, rank or flag, not a score
+        cands.setdefault((metric, hi), []).append((raw, value))
+
+    def settle(page, label):
+        """Keep a metric only if the table gives it as a row or column of scores (2+ values)."""
+        for (metric, hi), values in cands.items():
+            scored = [(raw, v, _on_percent_scale(metric, raw, v)) for raw, v in values]
+            scored = [x for x in scored if x[2] is not None]
+            if len(scored) < 2:
+                continue
+            raw, v, norm = (max if hi else min)(scored, key=lambda x: x[2])
+            if not _plausible(metric, norm):
+                continue
+            cur = best.get(metric)
+            if cur is None or (norm > cur["_v"] if hi else norm < cur["_v"]):
+                best[metric] = {"metric": metric, "value": _fmt(metric, raw, v), "table": label, "page": page, "_v": norm}
+        cands.clear()
+
+    for p_idx, text in enumerate(pages):
+        lines = [l.strip() for l in (text or "").split("\n")]
+        i = 0
+        while i < len(lines):
+            m = _TABLE_CAPTION.match(lines[i])
+            if not m:
+                i += 1
+                continue
+            label = f"Table {m.group(1).upper() if not m.group(1).isdigit() else m.group(1)}"
+            # caption text: the rest of the line plus following upper-case / short lines
+            caption, j = m.group(2), i + 1
+            while j < len(lines) and len(caption) < 160 and lines[j] and not _CELL_NUMBER.match(lines[j]) \
+                    and (lines[j].isupper() or not caption):
+                caption += " " + lines[j]
+                j += 1
+            end = j
+            while end < len(lines) and end - j < 150 and not _TABLE_CAPTION.match(lines[end]) \
+                    and not _FIGURE_CAPTION.match(lines[end]) \
+                    and not (_NUMBERED_LINE.match(lines[end]) and summary_heading(lines[end])):
+                end += 1
+            i = end
+            if _LITERATURE_TABLE.search(caption):
+                continue  # other papers' scores
+            if _NOT_A_SCORE_TABLE.search(caption) and not _metric_of(caption) and not _SCORE_CAPTION.search(caption):
+                continue  # dataset, feature or parameter descriptions
+            caption_metric = _metric_of(caption)
+            current: Optional[Tuple[str, bool]] = None
+            header: List[Tuple[str, bool]] = []
+            label_open = False  # the previous line was a row label with no numbers yet
+            for line in lines[j:end]:
+                if not line:
+                    continue
+                numbers = [t.strip() for t in re.findall(r'(?<![\w.\[])[-+]?\d+(?:[.,]\d+)?\s?%?(?![\w\]])', line)]
+                words = re.sub(r'(?<![\w.\[])[-+]?\d+(?:[.,]\d+)?\s?%?(?![\w\]])|\[\d+\]', ' ', line)
+                words = re.sub(r'[^\w%\-/ ]', ' ', words).strip()
+                if not words:  # a line of numbers only (one cell per line, or a row of cells)
+                    if current:
+                        for raw in numbers:
+                            offer(current[0], current[1], raw, p_idx + 1, label)
+                    label_open = False
+                    continue
+                metrics_here = [x for x in (_metric_of(w) for w in re.split(r'\s{2,}|\t|\|', words)) if x]
+                if not numbers and len({m_[0] for m_ in metrics_here}) >= 2:
+                    header, current, label_open = metrics_here, None, False  # Accuracy  Precision  Recall ...
+                    continue
+                found = _metric_of(words)
+                if found:
+                    current = found
+                elif _NOT_SCORE_ROW.search(words):
+                    current = None
+                elif not label_open:
+                    # a new row named after a method: its numbers are the caption's metric
+                    current = caption_metric if not header else None
+                if numbers and header and not found and len(numbers) == len(header):
+                    for (name, hi), raw in zip(header, numbers):
+                        offer(name, hi, raw, p_idx + 1, label)
+                elif numbers and current:
+                    for raw in numbers:
+                        offer(current[0], current[1], raw, p_idx + 1, label)
+                label_open = not numbers
+            settle(p_idx + 1, label)
+    return [{k: v for k, v in f.items() if k != "_v"} for f in best.values()]
+
+
+_FIGURE_ORDER = ["accuracy", "precision", "recall", "F1-score", "detection rate", "specificity", "AUC", "MCC", "FAR", "FPR"]
+
+
+def format_table_figures(figs: List[Dict[str, Any]]) -> str:
+    """"99.88% accuracy (Table IV, p. 4); 99.9% precision, 0.0031 FAR (Table V, p. 4)"."""
+    groups: Dict[Tuple[str, int], List[Dict[str, Any]]] = {}
+    for f in sorted(figs, key=lambda f: _FIGURE_ORDER.index(f["metric"]) if f["metric"] in _FIGURE_ORDER else 99):
+        groups.setdefault((f["table"], f["page"]), []).append(f)
+    parts = [", ".join(f"{f['value']} {f['metric']}" for f in fs) + f" ({table}, p. {page})"
+             for (table, page), fs in sorted(groups.items(), key=lambda kv: (kv[0][1], kv[0][0]))]
+    return "; ".join(parts)
+
+
+def is_protocol_name(name: str) -> bool:
+    """True when every word of a name is a network protocol (Modbus-RTU, S7, HTTP, IEC 104 ...)."""
+    words = [w for w in re.split(r'[\s\-]+', name.lower().strip()) if w]
+    return bool(words) and (name.lower().strip() in _PROTOCOL_WORDS or all(w in _PROTOCOL_WORDS for w in words))
 
 
 def detect_unlisted_datasets(own: List[Dict[str, Any]], abstract_recs: List[Dict[str, Any]]) -> Tuple[List[str], List[Dict[str, Any]]]:
@@ -375,6 +651,8 @@ def detect_unlisted_datasets(own: List[Dict[str, Any]], abstract_recs: List[Dict
                 continue
             if any(re.search(pat, name, re.IGNORECASE) for _, pat in KNOWN_DATASETS):
                 continue
+            if is_protocol_name(name):
+                continue  # "the S7 dataset", "HTTP dataset": a protocol's traffic, not a named dataset
             counts.setdefault(name, []).append(r)
     names, hits = [], []
     for name, recs in counts.items():
@@ -446,7 +724,8 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
                 and (not skip_other or not _OTHER_WORK.search(r["text"]))]
 
     method_rx = re.compile(_CUES["method"], re.IGNORECASE)
-    setup_rx = re.compile(_CUES["setup"], re.IGNORECASE)
+    setup_rx = re.compile(_CUES["setup"] + r'|\b(?:weka|rapidminer|knime|spark|hadoop|ns-?[23]|mininet|omnet\+*|\d+[\s-]?fold)\b',
+                          re.IGNORECASE)
     results_rx = _RESULT_SENTENCE
     limit_rx = re.compile(_CUES["limitations"], re.IGNORECASE)
     future_rx = re.compile(_CUES["future"], re.IGNORECASE)
@@ -495,8 +774,21 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
         own_method = [r for r in abstract_recs + in_sections(["Introduction", "General Content"])
                       if (_OWN_METHOD.search(r["text"]) or method_rx.search(r["text"]))
                       and not _OTHER_WORK.search(r["text"]) and not results_rx.search(r["text"])]
+        # prefer the paper's own work: start at its first "we / our / the proposed / in this paper"
+        # sentence and leave out textbook definitions and cited background ("X is a ...", "[19]")
+        own_idx = [i for i, r in enumerate(method_section) if is_own_work(r["text"])]
+        start = 0 if own_idx and own_idx[0] <= 2 else (own_idx[0] if own_idx else 0)
+        own_first = [r for r in method_section[start:] if not is_background(r["text"])] if own_idx else []
+        background_only = describes_method and not own_idx
         fields["methodology"] = (
-            (_from(method_section) if describes_method else None)
+            _from(own_first)
+            or (_from([r for r in method_section if not is_background(r["text"])] if not background_only else [])
+                if describes_method else None)
+            or _from(own_method[:5], True,
+                     "The methodology section is missing or does not describe the paper's own method; "
+                     "sentences about the proposed method from the abstract and introduction used.")
+            or (_from(method_section, True, "Only general background found in the methodology section; check it.")
+                if describes_method else None)
             or _from(own_method[:5], True,
                      "The methodology section is missing or does not describe the paper's own method; "
                      "sentences about the proposed method from the abstract and introduction used.")
@@ -572,7 +864,9 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
         chosen, needs_review, reason = [], False, ""
         if section_recs:
             metric = [r for r in section_recs if results_rx.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
-            chosen = metric if len(metric) >= 2 else _unique(metric + section_recs)
+            # without metric values, sentences that state an outcome come before setup and data description
+            outcome = [r for r in section_recs if _OUTCOME.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
+            chosen = metric if len(metric) >= 2 else _unique(metric + (outcome or section_recs))
             chosen = sorted(_unique(chosen), key=lambda r: own.index(r))
             if not metric:
                 needs_review, reason = True, "The results section reports no metric values."
@@ -584,8 +878,20 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
                 chosen = [r for r in abstract_recs if results_rx.search(r["text"])]
         figs = key_figures(chosen + [r for r in abstract_recs if results_rx.search(r["text"])], dataset_names)
         prefix = f"Key figures: {'; '.join(figs)}. " if figs else ""
+        table_refs: List[Dict[str, Any]] = []
+        if not figs:
+            # the numbers may only be in tables: best value per metric, with the table and page
+            tfigs = table_key_figures(pages)
+            if tfigs:
+                prefix = f"Key figures: {format_table_figures(tfigs)}. "
+                table_refs = [{"page": t["page"], "section": t["table"]} for t in tfigs]
+                needs_review = True
+                reason = " ".join(x for x in ["Key figures were read from the paper's tables; check them.",
+                                              reason if reason != "The results section reports no metric values." else ""] if x)
         kept = _join(_unique(chosen), MAX_FIELD_CHARS - len(prefix))
-        fields["results"] = _field(prefix + _text(kept), _refs(kept), needs_review, reason) if kept else _missing()
+        fields["results"] = (_field((prefix + _text(kept)).strip(), _refs(kept + table_refs), needs_review, reason)
+                             if kept or table_refs
+                             else _missing())
 
     # Limitations
     def not_others(recs):  # "overcoming the limitations of existing IDS" is about other work
@@ -619,7 +925,10 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
         _from(_unique(fut_section + fut_explicit)[:6])
         or _from(fut_loose[:3], True, "Inferred from sentences about planned work; no explicit future-work statement.")
         or (_from(in_sections(["Future Scope"])[:5], True, "First sentences of the future-directions section used.") if survey else None)
-        or _from(in_sections(closing + ["Results", "Experiments"], _MORE_FUTURE, skip_other=True)[:3], True,
+        # in results and experiments "we will ..." usually describes the paper's own next step, so only
+        # plain future-work wording counts there
+        or _from((in_sections(closing, _MORE_FUTURE, skip_other=True)
+                  + in_sections(["Results", "Experiments"], _STRONG_FUTURE, skip_other=True))[:3], True,
                  "Sentences in the conclusion or discussion about planned work; check them.")
         or _missing()
     )

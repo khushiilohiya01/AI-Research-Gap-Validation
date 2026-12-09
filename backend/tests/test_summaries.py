@@ -281,3 +281,67 @@ def test_loose_limitation_and_future_cues_in_conclusion_are_flagged():
     fields = summary(pages=pages)
     assert "trained only on wired traffic" in fields["limitations"]["text"] and fields["limitations"]["needs_review"]
     assert "will be extended" in fields["future_work"]["text"] and fields["future_work"]["needs_review"]
+
+
+# ---------------------------------------------------------------- tables, headings, background, protocols
+from backend.app.services.summary_fields import is_background, is_protocol_name, summary_heading, table_key_figures
+
+TABLE_PAGE = ("TABLE V.\nEVALUATION CRITERIA DERIVED FROM METHODS APPLIED\nmethod\nRandom\nforest\nNeural\nnetwork\n"
+              "CA Accuracy\n99.65\n99.88\nPrecision\n99.6\n99.9\nEA error classifier\n0.35\n0.12\n"
+              "DR Accuracy of\ndetection\n96.93\n97.91\nFAR, False alert rate\n0.0042\n0.0031\nAUC\n99.8\n99.99\n"
+              "Time of building\nmodel\n0.78\n0.74\nFig. 3. Accuracy obtained.\n")
+
+
+def test_table_key_figures_take_the_best_value_per_metric():
+    figs = {f["metric"]: f for f in table_key_figures(["intro", TABLE_PAGE])}
+    assert figs["accuracy"]["value"] == "99.88%" and figs["accuracy"]["table"] == "Table V" and figs["accuracy"]["page"] == 2
+    assert figs["precision"]["value"] == "99.9%"
+    assert figs["detection rate"]["value"] == "97.91%"
+    assert figs["FAR"]["value"] == "0.0031"  # lower is better
+    assert figs["AUC"]["value"] == "99.99%"
+    assert "error" not in figs and all(f["value"] != "0.74" for f in figs.values())  # error and time rows skipped
+
+
+def test_results_found_only_in_tables_are_key_figures_flagged_for_checking():
+    pages = list(PAPER)
+    pages[2] = ("4. Experimental Setup\nThe experiments use Python with TensorFlow on a single NVIDIA GPU.\n"
+                "5. Evaluation\nThe proposed model is compared with three classifiers on every attack class.\n" + TABLE_PAGE)
+    field = summary(pages=pages, abstract="Intrusion detection systems struggle to detect attacks in encrypted IoT traffic. "
+                                         "We propose a hybrid CNN-LSTM model for IoT intrusion detection.")["results"]
+    assert field["text"].startswith("Key figures: 99.88% accuracy, 99.9% precision")
+    assert "(Table V, p. 3)" in field["text"]
+    assert "Normal" not in field["text"] and "0.0042" not in field["text"]  # no raw table text
+    assert field["needs_review"] and {"page": 3, "section": "Table V"} in field["refs"]
+
+
+def test_more_heading_names_open_results_and_experiment_sections():
+    for line in ["III. EVALUATION OF THE RESULTS", "V. EVALUATION", "Performance evaluation", "4 Simulation",
+                 "6.2 Comparison with existing methods", "B. Results of classifier algorithms", "EVALUATION"]:
+        assert summary_heading(line) == "Results", line
+    assert summary_heading("Experiments and discussion") == "Experiments"
+    for line in ["The results", "Analysis", "and the results", "COMPARISON OF NUMERICAL ACCURACY OF OBTAINED"]:
+        assert summary_heading(line) is None, line
+
+
+def test_methodology_prefers_own_work_over_textbook_background():
+    assert is_background("The Gini index is a suitable selection criterion for decision trees.")
+    assert is_background("This algorithm was designed for qualitative variables in the original work.")
+    assert not is_background("In this paper, we applied Pearson correlation and mutual information.")
+    pages = list(PAPER)
+    pages[1] = pages[1].replace(
+        "3. Methodology\n",
+        "3. Methodology\nThe random forest is an ensemble of decision trees built on bootstrap samples. "
+        "The Gini index is a common splitting criterion for such trees [12]. ")
+    text = summary(pages=pages)["methodology"]["text"]
+    assert text.startswith("The proposed model stacks two convolutional layers")
+    assert "Gini index" not in text
+
+
+def test_protocol_names_are_not_datasets():
+    for name in ["Modbus-RTU", "S7", "HTTP", "TCP", "MQTT", "Modbus TCP", "DNS"]:
+        assert is_protocol_name(name), name
+    assert not is_protocol_name("S7Comm-Plant") and not is_protocol_name("CIC-IDS2017")
+    pages = [p.replace("CIC-IDS2017", "Modbus-RTU") for p in PAPER]
+    pages[2] = pages[2].replace("4. Experimental Setup\n", "4. Experimental Setup\nWe use the Modbus-RTU dataset and the HTTP dataset. ")
+    field = summary(pages=pages, abstract=ABSTRACT.replace("CIC-IDS2017", "industrial traffic"), datasets_used=[])["datasets"]
+    assert "Modbus-RTU," not in field["text"] and field["text"] != "Modbus-RTU, HTTP"
