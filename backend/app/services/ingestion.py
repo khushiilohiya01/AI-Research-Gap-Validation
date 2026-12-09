@@ -493,7 +493,8 @@ VERIFIED_TITLES = {
     'v1_covered_a562f4ce-d94d-45ea-902d-caf3a5e8b9e4.pdf': "IDS Based on Deep Learning Algorithms: Design, Implementation, and Performance Evaluation"
 }
 
-NOT_FOUND = "Not found in the paper's text."
+# What a summary field says when the paper does not report it (also used by comparisons)
+NOT_FOUND = "Not reported in the paper."
 # Text that describes other people's work or isn't prose; never used for a paper's own fields
 _NOT_OWN_WORK = {"Related Work", "References"}
 
@@ -532,78 +533,6 @@ def _sentences(text: str) -> List[str]:
     return [s.strip() for s in re.split(r'(?<=[.!?])\s+(?=[A-Z(\[])', _clean(text)) if 40 <= len(s.strip()) <= 450]
 
 
-def build_analysis_fields(full_sections: List[Dict[str, Any]], abstract: str) -> Dict[str, str]:
-    """
-    Fill each summary field from the paper's matching section; when the paper has no such
-    section, use its own sentences that carry the field's signals. Never invents text.
-    """
-    own = [s for s in full_sections if s["section_name"] not in _NOT_OWN_WORK and len(s["text"].strip()) > 30]
-
-    def section(names: List[str], max_len: int) -> str:
-        text = " ".join(_clean(s["text"]) for s in own if s["section_name"] in names)
-        return text[:max_len].rsplit(" ", 1)[0] + "..." if len(text) > max_len else text
-
-    def cue(kind: str, names: Optional[List[str]] = None, limit: int = 3, max_len: int = 900,
-            about_this_work: bool = False, skip_other_work: bool = False) -> str:
-        rx = re.compile(_CUES[kind], re.IGNORECASE)
-        picked: List[str] = []
-        for s in own:
-            if names and s["section_name"] not in names:
-                continue
-            for sent in _sentences(s["text"]):
-                if about_this_work and not _THIS_WORK.search(sent):
-                    continue
-                if skip_other_work and _OTHER_WORK.search(sent):
-                    continue
-                if rx.search(sent) and sent not in picked:
-                    picked.append(sent)
-                    if len(picked) >= limit:
-                        return " ".join(picked)[:max_len]
-        return " ".join(picked)[:max_len]
-
-    def first(*options: str) -> str:
-        return next((o for o in options if o and len(o) >= 40), NOT_FOUND)
-
-    abstract_sents = _sentences(abstract)
-    method_from_abstract = " ".join(x for x in abstract_sents if re.search(_CUES["method"], x, re.IGNORECASE))[:600]
-    method = first(section(["Methodology"], 1200), cue("method", limit=3), method_from_abstract)
-
-    # Datasets the paper itself uses: mentioned outside related work and references
-    # (in the abstract, or mentioned at least twice), not ones named once in passing
-    own_text = " ".join(_clean(s["text"]) for s in own)
-    abstract_text = _clean(abstract)
-    datasets = []
-    for name, pat in KNOWN_DATASETS:
-        rx = re.compile(rf'(?<![a-z0-9]){pat}(?![a-z0-9])', re.IGNORECASE)
-        if rx.search(abstract_text) or len(rx.findall(own_text)) >= 2:
-            datasets.append(name)
-    dataset = ", ".join(datasets) if datasets else first(section(["Dataset"], 600))
-
-    closing = ["Conclusion", "Future Scope", "Limitations"]
-    late = closing + ["Results", "Experiments"]
-    summary_sents = _sentences(section(["Methodology"], 1500)) or [x for x in abstract_sents if re.search(_CUES["method"], x, re.IGNORECASE)] or abstract_sents
-    methodology_summary = " ".join(summary_sents[:2])[:400]
-
-    return {
-        "methodology_summary": methodology_summary or NOT_FOUND,
-        "research_problem": first(_clean(abstract)[:800], section(["Introduction"], 800)),
-        "methodology": method,
-        "dataset": dataset,
-        "experimental_setup": first(section(["Experiments"], 900), cue("setup", limit=4)),
-        "findings_results": first(
-            section(["Results"], 1200),
-            cue("results", late + ["General Content", "Methodology"], limit=4, about_this_work=True),
-            " ".join(x for x in abstract_sents if re.search(_CUES["results"], x, re.IGNORECASE)),
-        ),
-        "limitations": first(
-            section(["Limitations"], 900),
-            cue("limitations", closing, limit=3, skip_other_work=True),
-            cue("limitations", ["Results", "Experiments"], limit=2, about_this_work=True, skip_other_work=True),
-        ),
-        "future_scope": first(cue("future", closing, limit=3, skip_other_work=True), section(["Future Scope"], 1000)),
-    }
-
-
 # ---------------------------------------------------------------------------
 # Passage text: running headers / footers, sections, passage splitting
 # ---------------------------------------------------------------------------
@@ -625,7 +554,7 @@ def _header_key(line: str) -> str:
     return re.sub(r'\d', '#', re.sub(r'\s+', ' ', clean_ligatures(line).strip().lower()))
 
 
-def strip_running_headers(pages: List[str]) -> Tuple[List[str], List[str]]:
+def strip_running_headers(pages: List[str], keep_first_page: bool = True) -> Tuple[List[str], List[str]]:
     """
     Remove running headers, footers and page numbers from each page's text.
 
@@ -666,7 +595,7 @@ def strip_running_headers(pages: List[str]) -> Tuple[List[str], List[str]]:
     for p_idx, lines in enumerate(split):
         # on the first page a repeated line is usually the real title, so only page numbers go
         drop = {i for i in _edge_positions(lines)
-                if (p_idx, i) in page_number_lines or (p_idx > 0 and _header_key(lines[i]) in repeated)}
+                if (p_idx, i) in page_number_lines or ((p_idx > 0 or not keep_first_page) and _header_key(lines[i]) in repeated)}
         removed.extend(lines[i].strip() for i in sorted(drop))
         cleaned.append("\n".join(l for i, l in enumerate(lines) if i not in drop))
     return cleaned, removed
@@ -986,28 +915,8 @@ class PaperIngestionService:
             abs_chunks = [s["text"] for s in full_sections if s["section_name"] == "Abstract"]
             abstract = " ".join(abs_chunks)[:3000]
 
-        # 7-8. Structured analysis fields, taken only from the paper's own text
-        analysis_fields = build_analysis_fields(full_sections, abstract)
-        methodology_summary = analysis_fields.pop("methodology_summary")
-        problem = analysis_fields["research_problem"]
-        method = analysis_fields["methodology"]
-        dataset_str = analysis_fields["dataset"]
-        setup_str = analysis_fields["experimental_setup"]
-        results_str = analysis_fields["findings_results"]
-        limitations_str = analysis_fields["limitations"]
-        future_str = analysis_fields["future_scope"]
-
-        # Citations / evidence references
-        evidence_list = []
-        for s in full_sections:
-            if s["section_name"] in ["Methodology", "Results", "Limitations", "Future Scope"] and len(s["text"].strip()) > 50:
-                first_sentence = s["text"].strip().split(".")[0]
-                evidence_list.append({
-                    "section_name": s["section_name"],
-                    "page_number": s["page_number"],
-                    "quote": first_sentence[:200]
-                })
-
+        # 7-8. The structured summary is built in save_summary, once the manifest's
+        # paper type and datasets are known
         return {
             "title": title,
             "normalized_title": normalize_text(title),
@@ -1025,7 +934,7 @@ class PaperIngestionService:
             "file_name": filename,
             "full_text_available": True,
             "access_status": "verified_local_pdf",
-            "methodology_summary": methodology_summary,
+            "methodology_summary": None,
             "metadata_provenance": {
                 "pages": total_pages,
                 "sections_extracted": len(full_sections),
@@ -1034,16 +943,7 @@ class PaperIngestionService:
             },
             "sections": full_sections,
             "passages": passages,
-            "analysis": {
-                "research_problem": problem,
-                "methodology": method,
-                "dataset": dataset_str,
-                "experimental_setup": setup_str,
-                "findings_results": results_str,
-                "limitations": limitations_str,
-                "future_scope": future_str,
-                "citations_evidence": evidence_list[:10]
-            }
+            "pages": page_texts,
         }
 
     def _save_text(self, db: Session, paper_id: str, data: Dict[str, Any]) -> None:
@@ -1061,21 +961,63 @@ class PaperIngestionService:
                 extraction_status="success"
             ))
 
+        self.save_summary(db, paper_id, data["pages"])
+
+    def save_summary(self, db: Session, paper_id: str, pages: List[str]) -> None:
+        """
+        (Re)build a paper's structured summary from its page texts, using the paper's
+        abstract, type and manifest datasets. Passages are not touched.
+        """
+        from backend.app.services.summary_fields import SUMMARY_VERSION, build_summary, methodology_summary
+
+        paper = db.query(Paper).filter(Paper.paper_id == paper_id).one()
+        fields = build_summary(pages, paper.abstract or "", paper.paper_type, paper.datasets_used or [])
+        paper.methodology_summary = methodology_summary(fields)
+
+        evidence = []
+        for key, value in fields.items():
+            if value["refs"] and value["text"]:
+                first = value["text"].split(". ")[0]
+                evidence.append({"section_name": value["refs"][0]["section"], "page_number": value["refs"][0]["page"],
+                                 "quote": first[:200], "field": key})
+
         db.query(PaperAnalysis).filter(PaperAnalysis.paper_id == paper_id).delete()
-        a = data["analysis"]
         db.add(PaperAnalysis(
             analysis_id=f"ana_{paper_id}",
             paper_id=paper_id,
-            model_version="grounded-v2",
-            research_problem=a["research_problem"],
-            methodology=a["methodology"],
-            dataset=a["dataset"],
-            experimental_setup=a["experimental_setup"],
-            findings_results=a["findings_results"],
-            limitations=a["limitations"],
-            future_scope=a["future_scope"],
-            citations_evidence=a["citations_evidence"]
+            model_version=SUMMARY_VERSION,
+            research_problem=fields["research_problem"]["text"],
+            contribution=fields["contribution"]["text"],
+            methodology=fields["methodology"]["text"],
+            dataset=fields["datasets"]["text"],
+            experimental_setup=fields["experimental_setup"]["text"],
+            findings_results=fields["results"]["text"],
+            limitations=fields["limitations"]["text"],
+            future_scope=fields["future_work"]["text"],
+            field_sources={k: {"refs": v["refs"], "needs_review": v["needs_review"], "review_reason": v["review_reason"]}
+                           for k, v in fields.items()},
+            citations_evidence=evidence,
         ))
+
+    def rebuild_summaries(self, db: Session) -> Dict[str, Any]:
+        """Re-create every paper's summary from its PDF. Metadata, paper_ids and passages stay as they are."""
+        results = {"updated": 0, "failed": 0, "failures": []}
+        for paper in db.query(Paper).order_by(Paper.paper_id).all():
+            try:
+                path = Path(paper.local_file_path)
+                if not path.exists():
+                    path = self.data_dir / paper.file_name
+                with pymupdf.open(path.as_posix()) as doc:
+                    pages = [page.get_text() for page in doc]
+                self.save_summary(db, paper.paper_id, pages)
+                db.commit()
+                results["updated"] += 1
+            except Exception as e:
+                db.rollback()
+                logger.error(f"Error rebuilding summary for {paper.file_name}: {str(e)}")
+                results["failed"] += 1
+                results["failures"].append({"file": paper.file_name, "error": str(e)})
+        return results
 
     def reextract_text(self, db: Session) -> Dict[str, Any]:
         """
@@ -1086,7 +1028,6 @@ class PaperIngestionService:
         for paper in db.query(Paper).order_by(Paper.paper_id).all():
             try:
                 data = self.extract_paper(Path(paper.local_file_path))
-                paper.methodology_summary = data["methodology_summary"]
                 self._save_text(db, paper.paper_id, data)
                 db.commit()
                 results["updated"] += 1

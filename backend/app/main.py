@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.config import settings
-from backend.app.database import engine, Base, SessionLocal
+from backend.app.database import engine, Base, SessionLocal, add_missing_columns
 from backend.app.models import *
 from backend.app.services.vector_index import hybrid_index
 from backend.app.services.ingestion import PaperIngestionService, record_corpus_version
@@ -24,6 +24,8 @@ async def lifespan(app: FastAPI):
     # Initialize DB tables
     logger.info("Initializing database tables...")
     Base.metadata.create_all(bind=engine)
+    for column in add_missing_columns(engine):
+        logger.info(f"Added column {column}")
     logger.info("Database tables initialized.")
     
     # Pre-warm hybrid vector index

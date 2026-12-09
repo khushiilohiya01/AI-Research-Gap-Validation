@@ -1,28 +1,40 @@
 import logging
-from typing import Dict, Any, List
+from typing import List
 from sqlalchemy.orm import Session
 
-from backend.app.services.ingestion import NOT_FOUND
 from backend.app.models.paper import Paper
 from backend.app.models.analysis import PaperAnalysis
-from backend.app.models.chunk import PaperSectionChunk
 from backend.app.schemas.summary import (
     SummaryResponse,
     StructuredSummary,
-    SectionEvidence
+    SectionEvidence,
+    SummaryField,
+    PageReference,
 )
+from backend.app.services.summary_fields import FIELDS, NOT_APPLICABLE_SURVEY, NOT_REPORTED
 
 logger = logging.getLogger(__name__)
+
+# summary field key -> PaperAnalysis column
+_COLUMNS = {
+    "research_problem": "research_problem",
+    "contribution": "contribution",
+    "methodology": "methodology",
+    "datasets": "dataset",
+    "experimental_setup": "experimental_setup",
+    "results": "findings_results",
+    "limitations": "limitations",
+    "future_work": "future_scope",
+}
+
 
 class SummarizationAgent:
     """
     Agent 2 — Summarization Agent
-    Summarizes individual papers from extracted source chunks.
-    Distinguishes author-reported results from interpretations,
-    preserves page/section references, and says plainly when a section isn't in the paper.
+    Returns a paper's structured summary, built at ingestion from the paper's own text
+    (never its related work or reference list). Every field carries the pages and sections
+    it came from, and a review flag when the extraction is uncertain.
     """
-    def __init__(self):
-        pass
 
     def run(self, db: Session, paper_id: str) -> SummaryResponse:
         paper = db.query(Paper).filter(Paper.paper_id == paper_id).first()
@@ -30,57 +42,51 @@ class SummarizationAgent:
             raise ValueError(f"Paper '{paper_id}' not found.")
 
         analysis = db.query(PaperAnalysis).filter(PaperAnalysis.paper_id == paper_id).first()
-        
-        # Fetch key chunks for evidence references
-        chunks = db.query(PaperSectionChunk).filter(PaperSectionChunk.paper_id == paper_id).all()
-        
-        evidence_items: List[SectionEvidence] = []
-        if analysis and analysis.citations_evidence:
-            for item in analysis.citations_evidence:
-                evidence_items.append(SectionEvidence(
-                    section_name=item.get("section_name", "General"),
-                    page_number=item.get("page_number", 1),
-                    quote=item.get("quote", "")
-                ))
-        
-        # If evidence items are empty, populate from chunks
-        if not evidence_items:
-            for c in chunks:
-                if c.section_name in ["Methodology", "Results", "Limitations", "Future Scope", "Dataset"] and len(c.chunk_text) > 40:
-                    sentence = c.chunk_text.strip().split(".")[0] + "."
-                    evidence_items.append(SectionEvidence(
-                        section_name=c.section_name,
-                        page_number=c.page_number,
-                        quote=sentence[:250]
-                    ))
-                    if len(evidence_items) >= 6:
-                        break
+        sources = (analysis.field_sources if analysis else None) or {}
 
-        # Fallback values if analysis record is empty
-        prob = (analysis.research_problem if analysis and analysis.research_problem else paper.abstract) or NOT_FOUND
-        meth = (analysis.methodology if analysis and analysis.methodology else paper.methodology_summary) or NOT_FOUND
-        data = (analysis.dataset if analysis and analysis.dataset else NOT_FOUND)
-        setup = (analysis.experimental_setup if analysis and analysis.experimental_setup else NOT_FOUND)
-        res = (analysis.findings_results if analysis and analysis.findings_results else NOT_FOUND)
-        limits = (analysis.limitations if analysis and analysis.limitations else NOT_FOUND)
-        future = (analysis.future_scope if analysis and analysis.future_scope else NOT_FOUND)
+        fields: List[SummaryField] = []
+        for key, label in FIELDS:
+            text = (getattr(analysis, _COLUMNS[key]) if analysis else None) or NOT_REPORTED
+            src = sources.get(key, {})
+            status = ("not_applicable" if text == NOT_APPLICABLE_SURVEY
+                      else "not_reported" if text == NOT_REPORTED else "reported")
+            fields.append(SummaryField(
+                key=key,
+                label=label,
+                text=text,
+                status=status,
+                page_refs=[PageReference(page_number=r["page"], section_name=r["section"]) for r in src.get("refs", [])],
+                needs_review=bool(src.get("needs_review")),
+                review_reason=src.get("review_reason", ""),
+            ))
+        by_key = {f.key: f.text for f in fields}
+
+        evidence = [
+            SectionEvidence(section_name=item.get("section_name", "General"), page_number=item.get("page_number", 1),
+                            quote=item.get("quote", ""))
+            for item in ((analysis.citations_evidence if analysis else None) or [])
+        ]
 
         return SummaryResponse(
             paper_id=paper.paper_id,
             title=paper.title,
             publication_year=paper.publication_year,
+            paper_type=paper.paper_type,
             summary=StructuredSummary(
-                research_problem=prob,
-                methodology=meth,
-                dataset=data,
-                experimental_setup=setup,
-                reported_results=res,
-                limitations=limits,
-                future_scope=future
+                research_problem=by_key["research_problem"],
+                contribution=by_key["contribution"],
+                methodology=by_key["methodology"],
+                dataset=by_key["datasets"],
+                experimental_setup=by_key["experimental_setup"],
+                reported_results=by_key["results"],
+                limitations=by_key["limitations"],
+                future_scope=by_key["future_work"],
             ),
-            evidence_references=evidence_items,
+            fields=fields,
+            evidence_references=evidence,
             extraction_source="verified_paper_text",
-            model_version=analysis.model_version if analysis else "grounded-v1"
+            model_version=analysis.model_version if analysis else "none",
         )
+
 
 summarization_agent = SummarizationAgent()

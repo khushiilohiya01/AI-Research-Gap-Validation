@@ -53,14 +53,16 @@ def test_section_headings_are_whole_lines_not_mentions():
 
 
 def test_analysis_fields_never_invent_text_or_borrow_other_work():
-    from backend.app.services.ingestion import build_analysis_fields, NOT_FOUND
-    sections = [
-        {"section_name": "Related Work", "page_number": 2, "text": "Smith et al. [4] reached 99.1% accuracy on NSL-KDD. A limitation of their model is overfitting."},
-        {"section_name": "Conclusion", "page_number": 9, "text": "Traditional IDS systems fail to detect novel attacks in practice. In future work, we plan to evaluate the model on encrypted traffic."},
+    from backend.app.services.ingestion import NOT_FOUND
+    from backend.app.services.summary_fields import build_summary
+    pages = [
+        "Some opening text about networks that is long enough to count.",
+        "2. Related Work\nSmith et al. [4] reached 99.1% accuracy on NSL-KDD. A limitation of their model is overfitting.",
+        "6. Conclusion\nTraditional IDS systems fail to detect novel attacks in practice. In future work, we plan to evaluate the model on encrypted traffic.",
     ]
-    fields = build_analysis_fields(sections, abstract="")
-    assert fields["experimental_setup"] == NOT_FOUND
-    assert fields["limitations"] == NOT_FOUND  # only other work's drawbacks are mentioned
-    assert "encrypted traffic" in fields["future_scope"]
-    assert "NSL-KDD" not in fields["dataset"]  # named only in related work
-    assert "99.1" not in fields["findings_results"]
+    fields = build_summary(pages, abstract="", paper_type="experimental", datasets_used=[])
+    assert fields["experimental_setup"]["text"] == NOT_FOUND
+    assert fields["limitations"]["text"] == NOT_FOUND  # only other work's drawbacks are mentioned
+    assert "encrypted traffic" in fields["future_work"]["text"]
+    assert "NSL-KDD" not in fields["datasets"]["text"]  # named only in related work
+    assert "99.1" not in fields["results"]["text"]

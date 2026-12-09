@@ -1329,6 +1329,35 @@ button { font-family: inherit; }
 .summary-tile p { font-size: 0.88rem; color: var(--ink-2); line-height: 1.55; }
 
 .summary-tile .btn { background: var(--surface); }
+.summary-tile.is-missing p { color: var(--ink-3); font-style: italic; }
+.summary-tile .page-ref { margin-top: 0.5rem; font-size: 0.75rem; color: var(--ink-3); }
+.summary-tile .review-reason { margin-top: 0.25rem; font-size: 0.75rem; color: var(--warn); }
+.summary-more {
+  margin-top: 0.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+}
+.summary-more:hover { text-decoration: underline; }
+
+.check-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--warn);
+  background: var(--warn-bg);
+  cursor: help;
+}
 
 .evidence-refs {
   margin-top: 1.25rem;

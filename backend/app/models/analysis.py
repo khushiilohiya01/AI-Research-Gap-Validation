@@ -10,6 +10,7 @@ class PaperAnalysis(Base):
     paper_id = Column(String(64), ForeignKey("papers.paper_id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
     model_version = Column(String(64), default="grounded-v1")
     research_problem = Column(Text, nullable=True)
+    contribution = Column(Text, nullable=True)
     methodology = Column(Text, nullable=True)
     dataset = Column(Text, nullable=True)
     experimental_setup = Column(Text, nullable=True)
@@ -17,6 +18,8 @@ class PaperAnalysis(Base):
     limitations = Column(Text, nullable=True)
     future_scope = Column(Text, nullable=True)
     citations_evidence = Column(JSON, nullable=True)  # References with page/chunk links
+    # per field: {"refs": [{"page", "section"}], "needs_review": bool, "review_reason": str}
+    field_sources = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships
