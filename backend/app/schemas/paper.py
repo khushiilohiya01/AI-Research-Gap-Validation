@@ -33,7 +33,6 @@ class PaperListItem(PaperBase):
 class PaperDetail(PaperBase):
     normalized_title: str
     file_name: str
-    local_file_path: str
     metadata_provenance: Optional[Any] = None
     chunks: List[ChunkOut] = []
 

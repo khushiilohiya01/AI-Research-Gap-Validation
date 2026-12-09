@@ -16,11 +16,7 @@ class Settings:
     
     # Database URL
     DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH.as_posix()}")
-    
-    # Model & Retrieval Configuration
-    GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY", None)
-    OPENAI_API_KEY: str | None = os.getenv("OPENAI_API_KEY", None)
-    DEFAULT_LLM_PROVIDER: str = os.getenv("DEFAULT_LLM_PROVIDER", "auto")    
+
     # Search & Selection Limits
     MIN_COMPARISON_PAPERS: int = int(os.getenv("MIN_COMPARISON_PAPERS", "2"))
     MAX_COMPARISON_PAPERS: int = int(os.getenv("MAX_COMPARISON_PAPERS", "4"))

@@ -1,7 +1,6 @@
 """
 Copy the verified values in data/manifest.csv onto the papers already in the database.
 
-    python scripts/migrate_add_paper_metadata.py   # once, adds the new columns
     python scripts/load_manifest.py
 
 Rows are matched by file name and keep their paper_ids; passages and summaries are not

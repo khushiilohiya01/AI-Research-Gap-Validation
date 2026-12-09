@@ -58,13 +58,12 @@ def write_manifest(path, rows):
             w.writerow({k: row.get(k, "") for k in MANIFEST_FIELDS})
 
 
-def test_manifest_values_win_over_pdf_and_verified_titles(db, data_dir, monkeypatch):
+def test_manifest_values_win_over_pdf_extraction(db, data_dir, monkeypatch):
     pdf = make_pdf(data_dir / "paper.pdf", [
         "An Extracted Heading That Is Not The Real Title",
         "Published: 2019",
         "DOI: 10.1234/extracted.1",
     ] + BODY)
-    monkeypatch.setitem(ingestion.VERIFIED_TITLES, "paper.pdf", "Curated Title From The Code")
     write_manifest(data_dir.parent / "manifest.csv", [{
         "file_name": "paper.pdf", "title": "Verified Manifest Title", "authors": "Ada Author; Bo Author",
         "doi": "10.9999/manifest.1", "venue": "Test Journal", "publication_year": "2024",

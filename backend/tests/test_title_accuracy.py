@@ -2,7 +2,7 @@ import pytest
 import re
 from backend.app.database import SessionLocal
 from backend.app.models.paper import Paper
-from backend.app.services.ingestion import VERIFIED_TITLES, clean_extracted_title, to_smart_title_case
+from backend.app.services.ingestion import clean_extracted_title, to_smart_title_case
 
 def test_all_dataset_titles_accurate():
     db = SessionLocal()

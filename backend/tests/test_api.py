@@ -26,7 +26,7 @@ def test_get_paper_detail():
     assert response.status_code == 200
     data = response.json()
     assert data["paper_id"] == paper_id
-    assert "local_file_path" in data
+    assert "local_file_path" not in data  # the PDF is served by /api/papers/{id}/pdf
 
 def test_stream_pdf():
     list_res = client.get("/api/papers?limit=1")

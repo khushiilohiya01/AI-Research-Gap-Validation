@@ -483,66 +483,6 @@ def is_valid_meta_title(meta_title: str) -> bool:
         return False
     return True
 
-# Curated ground-truth titles for PDFs with non-standard layout (e.g. cover pages, multi-column banners, stamps)
-VERIFIED_TITLES = {
-    '05_DD_An+Anomaly-Based+Deep+Learning+Model+for+Detecting+Known+and+Zero-Day+Attacks+in+Network+Traffic-1.pdf': "An Anomaly-Based Deep Learning Model for Detecting Known and Zero-Day Attacks in Network Traffic",
-    '1-s2.0-S016740482300161X-main.pdf': "Towards DDoS attack detection using deep learning approach",
-    '2509.07208v1.pdf': "A Hybrid CNN-LSTM Deep Learning Model for Intrusion Detection in Smart Grid",
-    '40-50FormattedHybridCNNLSTMDeepLearningModel_Modified_2.0.edited.pdf': "Hybrid CNN-LSTM Deep Learning Model for Security Risk Detection in Industrial Internet of Things (IIoT) Networks",
-    '4348-10915.pdf': "MLIDS22- IDS Design by Applying Hybrid CNN-LSTM Model on Mixed-Datasets",
-    '5Vol103No1.pdf': "Hybrid Deep Learning Framework for Intrusion Detection: Integrating CNN, LSTM, and Attention Mechanisms to Enhance Cybersecurity",
-    'A Hybrid CNN-LSTM Intrusion Detection.pdf': "A Hybrid CNN-LSTM Intrusion Detection Framework for Cybersecurity in Smart Renewable Energy Grids",
-    'A-Hybrid-Random-Forest-and-LSTM-Based-Intrusion-Detection-System-Using-CICIDS2017-Network-Traffic-Data.pdf': "A Hybrid Random Forest and LSTM-Based Intrusion Detection System Using CICIDS2017 Network Traffic Data",
-    'ACNN-BasedNetworkProfilingSystemforIntrusionDetectionAddressingEvolvingCyberThreats.pdf': "A CNN-Based Network Profiling System for Intrusion Detection: Addressing Evolving Cyber Threats",
-    'AhmedIssa_Albayrak_131.pdf': "DDoS Attack Intrusion Detection System Based on Hybridization of CNN and LSTM",
-    'AHybridCNN-LSTMModelWithAttentionMechanismforImprovedIntrusionDetectioninWirelessIoTSensorNetworks.pdf': "A Hybrid CNN-LSTM Model With Attention Mechanism for Improved Intrusion Detection in Wireless IoT Sensor Networks",
-    'An Improved CNN-LSTM Based Intrusion Detection System for IoT Networks.pdf': "An Improved CNN-LSTM Based Intrusion Detection System for IoT Networks",
-    'Anamoly based intrusion detection.pdf': "Anomaly-Based Intrusion Detection Model Using Deep Learning for IoT Networks",
-    'Anamoly based intrusion detection2.pdf': "An anomaly-based intrusion detection system using recursive feature elimination technique for improved attack detection",
-    'Anomaly-Based_Intrusion_Detection_From_Network_Flow_Features_Using_Variational_Autoencoder.pdf': "Anomaly-Based Intrusion Detection From Network Flow Features Using Variational Autoencoder",
-    'An_Enhanced_Intrusion_Detection_System_Using_Atten.pdf': "An Enhanced Intrusion Detection System Using Attention-Based Stacked Sparse Autoencoder Feature Extraction",
-    'Autoencoder + CNN +CSTM.pdf': "Autoencoder-based Unsupervised Intrusion Detection using Multi-Scale Convolutional Recurrent Networks",
-    'Autoencoder based anomaly detection for netwrok intrusion detection 3.pdf': "Anomaly Based Network Intrusion Detection Using Autoencoders",
-    'Autoencoder based anomaly detection for netwrok intrusion detection.pdf': "Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images",
-    'A_Deep_Learning_Approach_to_Network_Intrusion_Detection_FINAL.pdf': "A Deep Learning Approach to Network Intrusion Detection",
-    'A_REVIEW_STUDY_ON_THE_DEVELOPMENT_OF_LSTM-BASED_IN.pdf': "A Review Study on the Development of LSTM-Based Intrusion Detection System in Cloud Computing Environments",
-    'CNN Based IDS Network Traffic.pdf': "Development of a CNN-Based IDS Model for Network Traffic Classification",
-    'Deep Learning Algorithms Used in Intrusion Detection Systems - A Review.pdf': "Deep Learning Algorithms Used in Intrusion Detection Systems - A Review",
-    'Deep learning anomaly detection and log analysis for computer networks.pdf': "Deep Learning-based Anomaly Detection and Log Analysis for Computer Networks",
-    'Deep learning based intrusion detection system 4.pdf': "Deep Learning-Based Intrusion Detection in Computer Systems and Networks: Advances, Hybrids, and Challenges 2022-2026",
-    'Deep learning based intrusion detection system.pdf': "Deep Learning Based Network Intrusion Detection",
-    'Deep learning based intrusion detection system3.pdf': "A Deep learning based Network Intrusion Detection System",
-    'Deep Learning-Based Fog-Cloud Approach Intrusion Detection System.pdf': "Deep Learning-Based Fog-Cloud Approach Intrusion Detection System in IoMT",
-    'Deep Learning-based Intrusion Detection Systems- A Survey.pdf': "Deep Learning-based Intrusion Detection Systems: A Survey",
-    'Deep Neural Network-Based IDS.pdf': "Early Detection of Network Attacks Using Deep Learning",
-    'Deep_Learning-Based_Network_Intrusion_Detection_Sy.pdf': "Deep Learning-Based Network Intrusion Detection Systems",
-    'Enhancing IoT Security with CNN and LSTM-Based Intrusion Detection Systems.pdf': "Enhancing IoT Security with CNN and LSTM-Based Intrusion Detection Systems",
-    'ETASR_11173.pdf': "Deep Learning-Based Anomaly and Intrusion Detection Using the CSE-CIC-IDS2018 Dataset",
-    'ETASR_11499.pdf': "A Deep Learning-Based Intrusion Detection System using Refined LSTM for DoS Attack Detection",
-    'ETASR_13566.pdf': "Federated Intrusion Detection Using TabTransformer-TCN-BiGRU-Attention: A High-Accuracy Hybrid Deep Learning Approach",
-    'ETASR_9417.pdf': "Improving Intrusion Detection Systems by Using Deep Learning Methods on Time Series Data",
-    'frai-8-1625891.pdf': "A deep learning/machine learning approach for anomaly based network intrusion detection",
-    'hkkr_09142203.pdf': "Hybrid Deep Learning: An Efficient Reconnaissance and Surveillance Detection Mechanism in SDN",
-    'IJECE-V12I7P114.pdf': "Hybrid Ensemble Deep Neural Network for Intrusion Detection (HEDNN-ID)",
-    'IJSRSET2513900.pdf': "Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures",
-    'IJSRST25125248.pdf': "Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM",
-    'InfocomJournal_2024_1_1.pdf': "Deep Learning based DDoS Attack Detection in Internet of Things: An Optimized CNN-BiLSTM Architecture with Transfer Learning and Regularization Techniques",
-    'Innovative_Defense_Deep_Learning-Powered_Intrusion_Detection_for_IoT_Networks.pdf': "Innovative Defense: Deep Learning-Powered Intrusion Detection for IoT Networks",
-    'Intrusion Detection in Internet of Things using Convolutional Neural Networks.pdf': "Intrusion Detection in Internet of Things using Convolutional Neural Networks",
-    'irjmets80500198349.pdf': "AI-Based Intrusion Detection Using Hybrid Deep Learning Models",
-    'JAIT-V15N2-219.pdf': "Hybrid Deep Learning Network Intrusion Detection System Based on Convolutional Neural Network and Bidirectional Long Short-Term Memory",
-    'Large Language Models for Network Intrusion Detection Systems.pdf': "Large Language Models for Network Intrusion Detection Systems: Foundations, Implementations, and Future Directions",
-    'Lightweight CNN-Based DDoS Detection for Resource-Constrained Edge Networks.pdf': "Lightweight CNN-Based DDoS Detection for Resource-Constrained Edge Networks",
-    'LSTM-Based Intrusion detection system for detecting network attacks.pdf': "A Hybrid CNN-LSTM-Based Intrusion Detection System Trained on UNSW- NB15 for Accurate Cyber Threat Detection",
-    'Manuscript_IRJMS_03768_WS.pdf': "Deep Learning for Anomaly Detection in IoT Healthcare Systems",
-    'network anamoly intusion detection system.pdf': "Network Anomaly Intrusion Detection Based on Deep Learning Approach",
-    'network based intrusion detection system.pdf': "Network-based intrusion detection using deep learning technique",
-    's41598-025-13754-1.pdf': "DDoS classification of network traffic in software defined networking SDN using a hybrid convolutional and gated recurrent neural network",
-    'TL-CNN-IDS_transfer_learning-.pdf': "TL-CNN-IDS: transfer learning-based intrusion detection system using convolutional neural network",
-    'Transformer-Based Intrusion Detection.pdf': "Adaptive Intrusion Detection System using Transformer-Based Neural Networks and Continual Learning Approach with Adversarial Investigation",
-    'v1_covered_a562f4ce-d94d-45ea-902d-caf3a5e8b9e4.pdf': "IDS Based on Deep Learning Algorithms: Design, Implementation, and Performance Evaluation"
-}
-
 # What a summary field says when the paper does not report it (also used by comparisons)
 NOT_FOUND = "Not found in the paper."
 # Text that describes other people's work or isn't prose; never used for a paper's own fields
@@ -880,13 +820,9 @@ class PaperIngestionService:
         else:
             raise RuntimeError("No PDF library available (neither pymupdf nor pypdf could be loaded).")
 
-        # 1. Title Extraction via Verified Mapping, Metadata, or Text Analysis
+        # 1. Title extraction from fonts, metadata or text (data/manifest.csv overrides it)
         title = ""
-        
-        # Check verified mapping first
-        if filename in VERIFIED_TITLES:
-            title = VERIFIED_TITLES[filename]
-            
+
         # Check fonts on page 0 if blocks available
         if not title and blocks:
             spans = []
@@ -1202,7 +1138,7 @@ class PaperIngestionService:
         - New files get the next unused paper id; already-ingested files are skipped
           unless reprocess_existing is set.
         - Files listed in data/manifest.csv take their metadata from the manifest
-          (it wins over PDF extraction and VERIFIED_TITLES).
+          (it wins over PDF extraction).
         - A file whose sha256 or DOI is already in the collection is refused as a duplicate.
         - A paper whose publication year is outside 2016-2026 is refused and reported.
         - Every paper gets its file_hash saved (also back-filled for skipped papers).
