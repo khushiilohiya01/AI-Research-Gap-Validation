@@ -7,6 +7,7 @@ from typing import List, Dict, Any, Tuple, Optional
 import numpy as np
 import math
 from collections import Counter
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from rank_bm25 import BM25Okapi
 
@@ -494,15 +495,31 @@ class HybridVectorIndex:
         db: Session,
         query: str,
         top_k: int = 6,
-        target_paper_ids: Optional[List[str]] = None
+        target_paper_ids: Optional[List[str]] = None,
+        sections: Optional[List[str]] = None,
+        year_from: Optional[int] = None,
+        year_to: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
         """
         Retrieve passage-level evidence chunks across all indexed papers.
+
+        Optional filters, all combined:
+        - target_paper_ids: only these papers
+        - sections: only passages from these sections (names as in PASSAGE_SECTIONS,
+          case ignored), e.g. ["Methodology", "Experiments", "Results"]
+        - year_from / year_to: only papers published in this range (inclusive)
         """
         q = db.query(PaperSectionChunk, Paper.title).join(Paper, PaperSectionChunk.paper_id == Paper.paper_id)
         if target_paper_ids:
             q = q.filter(PaperSectionChunk.paper_id.in_(target_paper_ids))
-        
+        if sections:
+            wanted = {s.strip().lower() for s in sections if s and s.strip()}
+            q = q.filter(func.lower(PaperSectionChunk.section_name).in_(wanted))
+        if year_from is not None:
+            q = q.filter(Paper.publication_year >= year_from)
+        if year_to is not None:
+            q = q.filter(Paper.publication_year <= year_to)
+
         chunks = q.all()
         if not chunks:
             return []
@@ -548,6 +565,11 @@ class HybridVectorIndex:
                     })
             matched.sort(key=lambda x: x["score"], reverse=True)
             return matched[:top_k]
+
+# Section names passages can carry (see ingestion.SECTION_HEADINGS); text before the
+# first recognised heading is "General Content"
+PASSAGE_SECTIONS = ["General Content", "Abstract", "Introduction", "Related Work", "Methodology", "Dataset",
+                    "Experiments", "Results", "Limitations", "Future Scope", "Conclusion", "References"]
 
 # Global singleton instance
 hybrid_index = HybridVectorIndex()

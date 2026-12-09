@@ -9,7 +9,7 @@ from backend.app.database import get_db
 from backend.app.models.paper import Paper
 from backend.app.models.chunk import PaperSectionChunk
 from backend.app.schemas.paper import PaperListItem, PaperDetail
-from backend.app.services.ingestion import PaperIngestionService
+from backend.app.services.ingestion import PaperIngestionService, current_corpus_version
 from backend.app.services.vector_index import hybrid_index
 from backend.app.config import settings
 
@@ -88,8 +88,16 @@ def get_ingestion_status(db: Session = Depends(get_db)):
     """Get current count of indexed papers and chunks."""
     paper_count = db.query(Paper).count()
     chunk_count = db.query(PaperSectionChunk).count()
+    version = current_corpus_version(db)
     return {
         "indexed_papers": paper_count,
         "indexed_chunks": chunk_count,
-        "status": "ready" if paper_count > 0 else "empty"
+        "status": "ready" if paper_count > 0 else "empty",
+        "corpus_version": None if version is None else {
+            "version_id": version.version_id,
+            "created_at": version.created_at.isoformat(),
+            "paper_count": version.paper_count,
+            "passage_count": version.passage_count,
+            "manifest_sha256": version.manifest_sha256,
+        },
     }

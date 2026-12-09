@@ -6,6 +6,7 @@ from backend.app.config import settings
 from backend.app.database import engine, Base, SessionLocal
 from backend.app.models import *
 from backend.app.services.vector_index import hybrid_index
+from backend.app.services.ingestion import PaperIngestionService, record_corpus_version
 from backend.app.routes import (
     papers_router,
     research_router,
@@ -28,6 +29,8 @@ async def lifespan(app: FastAPI):
     # Pre-warm hybrid vector index
     db = SessionLocal()
     try:
+        version = record_corpus_version(db, PaperIngestionService().manifest_path)
+        logger.info(f"Corpus version {version.version_id}: {version.paper_count} papers, {version.passage_count} passages.")
         logger.info("Building hybrid vector index from database...")
         hybrid_index.build_index(db)
         logger.info(f"Hybrid vector index loaded with {len(hybrid_index.paper_ids)} papers.")

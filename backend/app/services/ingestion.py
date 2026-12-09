@@ -5,7 +5,8 @@ import uuid
 import hashlib
 import logging
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from collections import Counter
+from typing import Dict, Any, List, Optional, Tuple
 from sqlalchemy.orm import Session
 try:
     import pymupdf
@@ -23,6 +24,7 @@ from backend.app.config import settings
 from backend.app.models.paper import Paper
 from backend.app.models.chunk import PaperSectionChunk
 from backend.app.models.analysis import PaperAnalysis
+from backend.app.models.corpus_version import CorpusVersion
 
 logger = logging.getLogger(__name__)
 
@@ -602,6 +604,212 @@ def build_analysis_fields(full_sections: List[Dict[str, Any]], abstract: str) ->
     }
 
 
+# ---------------------------------------------------------------------------
+# Passage text: running headers / footers, sections, passage splitting
+# ---------------------------------------------------------------------------
+EDGE_LINES = 4            # header / footer lines are looked for among a page's first and last lines
+REPEATED_LINE_SHARE = 0.4  # a line at the edge of at least this share of pages is a running header
+PAGE_NUMBER_SHARE = 0.3    # bare numbers following the page order on this share of pages are page numbers
+
+_PAGE_NUMBER_LINE = re.compile(r'^\s*(?:page\s*)?[-–—]?\s*(\d{1,5})\s*[-–—]?\s*(?:(?:of|/)\s*\d{1,5})?\s*$', re.IGNORECASE)
+
+
+def _edge_positions(lines: List[str]) -> List[int]:
+    """Indexes of the first and last EDGE_LINES non-empty lines of a page."""
+    filled = [i for i, l in enumerate(lines) if l.strip()]
+    return sorted(set(filled[:EDGE_LINES] + filled[-EDGE_LINES:]))
+
+
+def _header_key(line: str) -> str:
+    """A line with digits masked, so 'Sensors 2023, 23, 5941 3 of 22' matches on every page."""
+    return re.sub(r'\d', '#', re.sub(r'\s+', ' ', clean_ligatures(line).strip().lower()))
+
+
+def strip_running_headers(pages: List[str]) -> Tuple[List[str], List[str]]:
+    """
+    Remove running headers, footers and page numbers from each page's text.
+
+    Only lines among a page's first / last EDGE_LINES lines are candidates, and only if
+    - the same line (digits ignored) sits at the edge of at least REPEATED_LINE_SHARE of
+      the pages (and at least 3 pages), or
+    - the line is only a number (or "Page n", "n of m") that follows the page order with
+      a fixed offset on at least PAGE_NUMBER_SHARE of the pages ("390, 391, 392 ...").
+    The first page keeps its repeated lines (there the running title is the real title).
+    Returns the cleaned pages and the removed lines.
+    """
+    n = len(pages)
+    if n < 3:
+        return list(pages), []
+    split = [p.split("\n") for p in pages]
+
+    key_pages = Counter()
+    numbers = []  # (page index, line index, offset of the number from the page number)
+    for p_idx, lines in enumerate(split):
+        keys = set()
+        for i in _edge_positions(lines):
+            m = _PAGE_NUMBER_LINE.match(lines[i])
+            if m:
+                numbers.append((p_idx, i, int(m.group(1)) - (p_idx + 1)))
+            elif re.search(r'[a-z]', _header_key(lines[i])):
+                keys.add(_header_key(lines[i]))
+        key_pages.update(keys)
+
+    repeated = {k for k, c in key_pages.items() if c >= max(3, REPEATED_LINE_SHARE * n)}
+    offsets = Counter(off for _, _, off in numbers)
+    page_number_lines = set()
+    if offsets:
+        offset, count = offsets.most_common(1)[0]
+        if count >= max(2, PAGE_NUMBER_SHARE * n):
+            page_number_lines = {(p, i) for p, i, off in numbers if off == offset}
+
+    cleaned, removed = [], []
+    for p_idx, lines in enumerate(split):
+        # on the first page a repeated line is usually the real title, so only page numbers go
+        drop = {i for i in _edge_positions(lines)
+                if (p_idx, i) in page_number_lines or (p_idx > 0 and _header_key(lines[i]) in repeated)}
+        removed.extend(lines[i].strip() for i in sorted(drop))
+        cleaned.append("\n".join(l for i, l in enumerate(lines) if i not in drop))
+    return cleaned, removed
+
+
+def split_into_sections(pages: List[str], keep_headings: bool = False) -> List[Dict[str, Any]]:
+    """
+    Page-by-page section segments: [{"section_name", "page_number", "text"}].
+    The section carries over page breaks. With keep_headings the heading line stays at
+    the start of its section's text (so no text is dropped from passages).
+    """
+    sections: List[Dict[str, Any]] = []
+    current_sec = "General Content"
+    for p_idx, p_text in enumerate(pages):
+        page_num = p_idx + 1
+        buffer: List[str] = []
+        for line in p_text.split("\n"):
+            matched = detect_section_heading(line)
+            if matched:
+                if buffer:
+                    sections.append({"section_name": current_sec, "page_number": page_num, "text": "\n".join(buffer).strip()})
+                buffer = [line] if keep_headings else []
+                current_sec = matched
+            else:
+                buffer.append(line)
+        if buffer:
+            sections.append({"section_name": current_sec, "page_number": page_num, "text": "\n".join(buffer).strip()})
+    return sections
+
+
+PASSAGE_TARGET_CHARS = 1000   # passages are about this long
+PASSAGE_MAX_CHARS = 2000      # a "sentence" longer than this (a table, a list) is split between words
+PASSAGE_OVERLAP_CHARS = 250   # the next passage repeats the previous passage's last sentence if it is this short
+
+_ABBREVIATIONS = re.compile(r'(?:\bet al|\bfig|\bfigs|\beq|\beqs|\bref|\brefs|\bsec|\bno|\bvol|\bpp|\be\.g|\bi\.e|\bvs|\betc|\bcf|\bapprox|\bdr|\bprof|\bal|\b[A-Z])\.$', re.IGNORECASE)
+_SENTENCE_END = re.compile(r'[.!?][\"\'”’)\]]*(?=\s+[\"\'“‘(\[]?[A-Z0-9])|\n\s*\n')
+
+
+def _sentence_spans(text: str) -> List[Tuple[int, int]]:
+    """Sentence spans that together cover the whole text (each keeps its trailing space)."""
+    spans, start = [], 0
+    for m in _SENTENCE_END.finditer(text):
+        end = m.end()
+        if m.group(0).startswith((".", "!", "?")) and _ABBREVIATIONS.search(text[max(start, end - 12):end]):
+            continue
+        while end < len(text) and text[end].isspace():
+            end += 1
+        if end > start:
+            spans.append((start, end))
+            start = end
+    if start < len(text):
+        spans.append((start, len(text)))
+    # sentences too long to be passages (tables, lists) are split between words
+    result = []
+    for s, e in spans:
+        while e - s > PASSAGE_MAX_CHARS:
+            cut = text.rfind(" ", s + PASSAGE_TARGET_CHARS // 2, s + PASSAGE_TARGET_CHARS)
+            cut = cut + 1 if cut > s else s + PASSAGE_TARGET_CHARS
+            result.append((s, cut))
+            s = cut
+        result.append((s, e))
+    return result
+
+
+def split_passage_spans(text: str) -> List[Tuple[int, int]]:
+    """
+    Split text into (start, end) spans of about PASSAGE_TARGET_CHARS at sentence ends.
+    Consecutive spans overlap by the previous span's last sentence when it is short.
+    The spans cover every character of the text.
+    """
+    sentences = _sentence_spans(text)
+    spans: List[Tuple[int, int]] = []
+    i = 0
+    while i < len(sentences):
+        j = i
+        while j + 1 < len(sentences) and sentences[j + 1][1] - sentences[i][0] <= PASSAGE_TARGET_CHARS:
+            j += 1
+        spans.append((sentences[i][0], sentences[j][1]))
+        if j + 1 >= len(sentences):
+            break
+        last = sentences[j]
+        # overlap: start the next passage with this one's last sentence if it is short
+        i = j if j > i and last[1] - last[0] <= PASSAGE_OVERLAP_CHARS else j + 1
+    return spans
+
+
+def build_passages(pages: List[str]) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """
+    Cleaned, split passages for a paper's pages, and the header/footer lines removed.
+    A section's text runs on over page breaks, so a sentence crossing a page is never cut;
+    each passage gets the section and the page it starts on.
+    """
+    cleaned, removed = strip_running_headers(pages)
+    merged: List[Dict[str, Any]] = []  # {"section_name", "text", "page_starts": [(offset, page)]}
+    for seg in split_into_sections(cleaned, keep_headings=True):
+        if not seg["text"]:
+            continue
+        last = merged[-1] if merged else None
+        if last and last["section_name"] == seg["section_name"]:
+            last["text"] += "\n"
+            last["page_starts"].append((len(last["text"]), seg["page_number"]))
+            last["text"] += seg["text"]
+        else:
+            merged.append({"section_name": seg["section_name"], "text": seg["text"],
+                           "page_starts": [(0, seg["page_number"])]})
+
+    passages = []
+    for sec in merged:
+        text = sec["text"]
+        for s, e in split_passage_spans(text):
+            piece = text[s:e].strip()
+            if not piece:
+                continue
+            first_char = s + (len(text[s:e]) - len(text[s:e].lstrip()))
+            page = next(pg for off, pg in reversed(sec["page_starts"]) if off <= first_char)
+            passages.append({"section_name": sec["section_name"], "page_number": page, "text": piece})
+    return passages, removed
+
+
+# ---------------------------------------------------------------------------
+# Corpus versions
+# ---------------------------------------------------------------------------
+def current_corpus_version(db: Session) -> Optional[CorpusVersion]:
+    return db.query(CorpusVersion).order_by(CorpusVersion.version_id.desc()).first()
+
+
+def record_corpus_version(db: Session, manifest_path: Path, force: bool = False) -> CorpusVersion:
+    """
+    Record a new corpus version if the collection changed since the last one (paper or
+    passage count, or the manifest), or if force is set. Returns the current version.
+    """
+    manifest_sha = file_sha256(manifest_path) if Path(manifest_path).exists() else None
+    papers = db.query(Paper).count()
+    passages = db.query(PaperSectionChunk).count()
+    last = current_corpus_version(db)
+    if not force and last and (last.paper_count, last.passage_count, last.manifest_sha256) == (papers, passages, manifest_sha):
+        return last
+    version = CorpusVersion(paper_count=papers, passage_count=passages, manifest_sha256=manifest_sha)
+    db.add(version)
+    db.commit()
+    return version
+
+
 class PaperIngestionService:
     def __init__(self, data_dir: Optional[Path] = None, manifest_path: Optional[Path] = None):
         self.data_dir = Path(data_dir or settings.DATA_INPUT_DIR)
@@ -755,38 +963,17 @@ class PaperIngestionService:
         full_text = ""
         
         # Extract page by page; the section carries over page breaks
-        current_sec = "General Content"
+        page_texts = []
         for p_idx in range(total_pages):
-            page_num = p_idx + 1
             if pymupdf:
                 p_text = doc[p_idx].get_text()
             else:
                 p_text = reader.pages[p_idx].extract_text() or ""
-            full_text += f"\n--- Page {page_num} ---\n" + p_text
-
-            lines = p_text.split("\n")
-            current_buffer = []
-
-            for line in lines:
-                matched_sec = detect_section_heading(line)
-                if matched_sec:
-                    if current_buffer:
-                        full_sections.append({
-                            "section_name": current_sec,
-                            "page_number": page_num,
-                            "text": "\n".join(current_buffer).strip()
-                        })
-                        current_buffer = []
-                    current_sec = matched_sec
-                else:
-                    current_buffer.append(line)
-
-            if current_buffer:
-                full_sections.append({
-                    "section_name": current_sec,
-                    "page_number": page_num,
-                    "text": "\n".join(current_buffer).strip()
-                })
+            page_texts.append(p_text)
+            full_text += f"\n--- Page {p_idx + 1} ---\n" + p_text
+        # sections for the structured analysis (unchanged); passages come from the cleaned pages
+        full_sections = split_into_sections(page_texts)
+        passages, removed_lines = build_passages(page_texts)
 
         # 6. Extract Abstract text cleanly
         abstract = ""
@@ -842,9 +1029,11 @@ class PaperIngestionService:
             "metadata_provenance": {
                 "pages": total_pages,
                 "sections_extracted": len(full_sections),
-                "extractor": "pymupdf_v1"
+                "header_lines_removed": len(removed_lines),
+                "extractor": "pymupdf_v2"
             },
             "sections": full_sections,
+            "passages": passages,
             "analysis": {
                 "research_problem": problem,
                 "methodology": method,
@@ -860,18 +1049,17 @@ class PaperIngestionService:
     def _save_text(self, db: Session, paper_id: str, data: Dict[str, Any]) -> None:
         """Replace a paper's text passages and structured analysis with freshly extracted ones."""
         db.query(PaperSectionChunk).filter(PaperSectionChunk.paper_id == paper_id).delete()
-        for c_idx, sec in enumerate(data["sections"]):
-            txt = sec["text"].strip()
-            if len(txt) > 20:
-                db.add(PaperSectionChunk(
-                    chunk_id=f"{paper_id}_chk_{c_idx+1:04d}",
-                    paper_id=paper_id,
-                    section_name=sec["section_name"],
-                    page_number=sec["page_number"],
-                    chunk_text=txt[:4000],
-                    token_count=len(txt.split()),
-                    extraction_status="success"
-                ))
+        for c_idx, passage in enumerate(data["passages"]):
+            txt = passage["text"]
+            db.add(PaperSectionChunk(
+                chunk_id=f"{paper_id}_chk_{c_idx+1:04d}",
+                paper_id=paper_id,
+                section_name=passage["section_name"],
+                page_number=passage["page_number"],
+                chunk_text=txt,
+                token_count=len(txt.split()),
+                extraction_status="success"
+            ))
 
         db.query(PaperAnalysis).filter(PaperAnalysis.paper_id == paper_id).delete()
         a = data["analysis"]
@@ -907,6 +1095,7 @@ class PaperIngestionService:
                 logger.error(f"Error re-extracting {paper.file_name}: {str(e)}")
                 results["failed"] += 1
                 results["failures"].append({"file": paper.file_name, "error": str(e)})
+        results["corpus_version"] = record_corpus_version(db, self.manifest_path).version_id
         return results
 
     _METADATA_FIELDS = ("title", "normalized_title", "authors", "publication_year", "publication_month", "venue",
@@ -1031,6 +1220,8 @@ class PaperIngestionService:
                 results["failed"] += 1
                 results["failures"].append({"file": file_path.name, "error": str(e)})
 
+        # a new version whenever papers were added (or the collection otherwise changed)
+        results["corpus_version"] = record_corpus_version(db, self.manifest_path, force=results["ingested"] > 0).version_id
         return results
 
     def apply_manifest_to_existing(self, db: Session) -> Dict[str, Any]:
