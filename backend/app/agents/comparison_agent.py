@@ -41,30 +41,40 @@ PREVIEW_CHARS = 320  # whole sentences up to about this long are shown before "S
 
 # Method families looked for in the methodology fields: (label, pattern)
 METHOD_FAMILIES: List[Tuple[str, str]] = [
-    ("CNN", r'\bCNNs?\b|convolutional neural'),
-    ("LSTM", r'\b(?:bi-?)?LSTMs?\b|long short[- ]term memory'),
+    ("CNN", r'\bCNNs?\b|convolutional neural|\bConvNets?\b'),
+    ("BiLSTM", r'\bbi-?LSTMs?\b|bi-?directional (?:LSTM|long short)'),
+    ("LSTM", r'(?<!bi-)\bLSTMs?\b|long short[- ]term memory'),
     ("GRU", r'\b(?:bi-?)?GRUs?\b|gated recurrent'),
     ("RNN", r'\bRNNs?\b|recurrent neural'),
-    ("Transformer / attention", r'\btransformers?\b|self-attention|attention mechanism|\bBERT\b'),
+    ("Transformer", r'\btransformers?\b|\bBERT\b|\bViT\b'),
+    ("Attention", r'\battention\b'),
     ("Autoencoder", r'auto-?encoders?\b|\bVAE\b|\bAE\b'),
     ("GAN", r'\bGANs?\b|generative adversarial'),
-    ("Graph neural network", r'\bGNNs?\b|\bGCNs?\b|graph (?:neural|convolutional|attention) network'),
+    ("GNN", r'\bGNNs?\b|\bGCNs?\b|\bGATs?\b|graph (?:neural|convolutional|attention) networks?|graphsage'),
     ("Federated learning", r'federated'),
     ("Transfer learning", r'transfer learning|pre-?trained'),
     ("Reinforcement learning", r'reinforcement learning|\bDQN\b|q-learning'),
     ("Deep belief network", r'deep belief|\bDBNs?\b'),
     ("MLP / DNN", r'\bMLPs?\b|multi-?layer perceptron|\bDNNs?\b|fully connected (?:neural )?network'),
     ("Random forest", r'random forests?|\bRF\b'),
-    ("Decision tree", r'decision trees?|\bC4\.5\b|\bC5(?:\.0)?\b|\bCART\b|\bID3\b|\bJ48\b'),
-    ("Gradient boosting", r'xgboost|lightgbm|catboost|gradient boost|adaboost'),
+    ("Decision tree", r'decision trees?|\bC4\.5\b|\bC5(?:\.0)?\b|\bCART\b|\bID3\b'),
+    ("J48", r'\bJ48\b'),
+    ("XGBoost", r'xgboost'),
+    ("Gradient boosting", r'gradient[- ]boost\w*|lightgbm|catboost|\bGBDT\b|\bGBM\b'),
+    ("AdaBoost", r'adaboost|adaptive boosting'),
     ("SVM", r'\bSVMs?\b|support vector'),
-    ("k-NN", r'\bk-?NN\b|nearest neighbou?r'),
+    ("KNN", r'\bk-?NN\b|nearest neighbou?rs?'),
     ("Naive Bayes", r'na[iï]ve bayes'),
     ("Logistic regression", r'logistic regression'),
-    ("Ensemble", r'\bensemble\b|\bstacking\b|\bbagging\b'),
-    ("Clustering", r'k-?means|clustering|\bDBSCAN\b'),
-    ("Isolation forest / one-class", r'isolation forest|one-class'),
-    ("Feature selection", r'feature selection|information gain|chi-?square|mutual information|\bPCA\b|principal component'),
+    ("Ensemble / stacking", r'\bensembles?\b|\bstacking\b|\bstacked generali[sz]ation\b|\bbagging\b|\bvoting (?:classifier|ensemble)\b'),
+    ("k-means", r'\bk-?means\b'),
+    ("Clustering", r'\bclustering\b|\bDBSCAN\b'),
+    ("Isolation forest", r'isolation forest'),
+    ("One-class model", r'one-class'),
+    ("PCA", r'\bPCA\b|principal component'),
+    ("Feature selection", r'feature selection|information gain|chi-?square|mutual information|recursive feature elimination|\bRFE\b'),
+    ("Genetic algorithm", r'genetic algorithms?|\bGA\b'),
+    ("PSO", r'particle swarm|\bPSO\b'),
     ("Blockchain", r'blockchain'),
 ]
 _METHOD_RES = [(label, re.compile(p, re.IGNORECASE)) for label, p in METHOD_FAMILIES]
@@ -160,10 +170,10 @@ def key_figures_text(results_text: Optional[str]) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
-def methods_in(text: str) -> List[str]:
-    if _status(text or "") != "reported":
-        return []
-    return [label for label, rx in _METHOD_RES if rx.search(text)]
+def methods_in(*texts: Optional[str]) -> List[str]:
+    """Method families named in any of the texts (methodology field, title, abstract)."""
+    usable = " \n ".join(t for t in texts if t and _status(t) == "reported")
+    return [label for label, rx in _METHOD_RES if rx.search(usable)] if usable else []
 
 
 def themes_in(text: str) -> List[str]:
@@ -260,7 +270,7 @@ class ComparisonAgent:
             paper_type=p.paper_type,
             is_survey=is_survey,
             datasets_used=list(p.datasets_used or []),
-            methods=methods_in(methodology or ""),
+            methods=[] if is_survey else methods_in(methodology, p.title, p.abstract),
             methodology=_field(methodology, sources.get("methodology")),
             datasets=_field(NOT_APPLICABLE_SURVEY if is_survey and not p.datasets_used else datasets_text, sources.get("datasets")),
             key_figures=key_fig,
@@ -363,7 +373,7 @@ class ComparisonAgent:
                 users.setdefault(m, []).append(c.paper_id)
         for m, ids in users.items():
             if len(ids) >= 2:
-                group.findings.append(Finding(text=f"{m} appears in the methodology of {_names(ids, names)}.", paper_ids=ids))
+                group.findings.append(Finding(text=f"{m} appears in the title, abstract or methodology of {_names(ids, names)}.", paper_ids=ids))
         for c in with_methods:
             own = [m for m in c.methods if len(users[m]) == 1]
             if own:
@@ -371,37 +381,34 @@ class ComparisonAgent:
         no_methods = [c.paper_id for c in columns if not c.methods and not c.is_survey]
         if no_methods and group.findings:
             group.findings.append(Finding(
-                text=f"No known method family was found in the methodology of {_names(no_methods, names)}.", paper_ids=no_methods))
+                text=f"No known method family was found in the title, abstract or methodology of {_names(no_methods, names)}.", paper_ids=no_methods))
         surveys = [c.paper_id for c in columns if c.is_survey]
         if surveys and group.findings:
             group.findings.append(Finding(
                 text=f"{_names(surveys, names)} {'is a survey' if len(surveys) == 1 else 'are surveys'} with no method of {'its' if len(surveys) == 1 else 'their'} own.",
                 paper_ids=surveys))
         if not group.findings:
-            group.empty_note = "No known method family (CNN, LSTM, random forest …) was found in the methodology fields."
+            group.empty_note = "No known method family (CNN, LSTM, random forest …) was found in the titles, abstracts or methodology fields."
         return group
 
     def _result_findings(self, side_by_side: List[SharedDatasetResults], compatibility: Compatibility, names) -> FindingGroup:
         group = FindingGroup(key="results", title="Results on shared datasets")
         for block in side_by_side:
             stated = [r for r in block.rows if r.figures_on_dataset and not r.figures.startswith("No key figures")]
-            parts = [f"{names[r.paper_id]}: {r.figures}" for r in stated]
-            if parts:
-                group.findings.append(Finding(text=f"On {block.dataset} — " + " | ".join(parts) + ".",
-                                              paper_ids=[r.paper_id for r in stated]))
-                # the same metric reported by two or more papers can be set against each other
-                per_metric: Dict[str, List[Tuple[str, str]]] = {}
+            if stated:
+                # the numbers themselves are shown once, in the results table; the finding points to it
+                per_metric: Dict[str, List[str]] = {}
                 for r in stated:
-                    for value, metric in _FIGURE.findall(r.figures):
+                    for _value, metric in _FIGURE.findall(r.figures):
                         metric = metric.strip().lower()
-                        if all(pid != r.paper_id for pid, _ in per_metric.get(metric, [])):
-                            per_metric.setdefault(metric, []).append((r.paper_id, value))
-                shared_metrics = {m: v for m, v in per_metric.items() if len(v) >= 2}
-                for metric, values in shared_metrics.items():
-                    group.findings.append(Finding(
-                        text=f"{metric[0].upper() + metric[1:]} on {block.dataset}: "
-                             + ", ".join(f"{names[pid]} {v}" for pid, v in values) + ".",
-                        paper_ids=[pid for pid, _ in values]))
+                        if r.paper_id not in per_metric.get(metric, []):
+                            per_metric.setdefault(metric, []).append(r.paper_id)
+                shared_metrics = {m: ids for m, ids in per_metric.items() if len(ids) >= 2}
+                text = (f"{_names([r.paper_id for r in stated], names)} report figures on {block.dataset}; "
+                        f"they are lined up in the \"Results on shared datasets\" table above")
+                if shared_metrics:
+                    text += " (same metric: " + "; ".join(f"{m} for {_names(ids, names)}" for m, ids in shared_metrics.items()) + ")"
+                group.findings.append(Finding(text=text + ".", paper_ids=[r.paper_id for r in stated]))
                 if len(stated) >= 2 and not shared_metrics:
                     group.findings.append(Finding(
                         text=f"The papers report different metrics on {block.dataset}, so no single number can be set side by side.",

@@ -345,3 +345,73 @@ def test_protocol_names_are_not_datasets():
     pages[2] = pages[2].replace("4. Experimental Setup\n", "4. Experimental Setup\nWe use the Modbus-RTU dataset and the HTTP dataset. ")
     field = summary(pages=pages, abstract=ABSTRACT.replace("CIC-IDS2017", "industrial traffic"), datasets_used=[])["datasets"]
     assert "Modbus-RTU," not in field["text"] and field["text"] != "Modbus-RTU, HTTP"
+
+
+# ---- sentence filters and fallbacks used for every paper ----
+from backend.app.services.summary_fields import about_other_work, bad_sentence, table_key_figures  # noqa: E402
+
+
+@pytest.mark.parametrize("text, field", [
+    ("In this section, we discuss the proposed architecture in detail.", "methodology"),
+    ("The rest of the paper is organized as follows.", "contribution"),
+    ("The proposed model combines the following components:", "methodology"),
+    ("Prior studies [3], [4], [7] used deep autoencoders for anomaly detection.", "methodology"),
+    ("The proposed model achieved 99.1% accuracy and 0.98 F1-score on the test set.", "methodology"),
+    ("False positives (FP) refer to normal records classified as attacks.", "experimental_setup"),
+])
+def test_bad_sentences_are_dropped(text, field):
+    assert bad_sentence(text, field)
+
+
+@pytest.mark.parametrize("text, field", [
+    ("We train the proposed CNN with TensorFlow on an NVIDIA RTX 3080 GPU for 50 epochs.", "experimental_setup"),
+    ("The proposed model stacks two convolutional layers and one LSTM layer.", "methodology"),
+    ("Our model reaches 98.2% accuracy on CIC-IDS2017.", "results"),
+])
+def test_good_sentences_are_kept(text, field):
+    assert bad_sentence(text, field) is None
+
+
+def test_own_work_with_a_citation_is_not_other_work():
+    assert not about_other_work("We use the CICFlowMeter tool [12] to extract 80 flow features.")
+    assert about_other_work("Smith et al. [4] reached 99.1% accuracy with a random forest.")
+
+
+def _paper_with_closing(closing):
+    return [
+        "A Lightweight IDS\nAbstract\nWe propose a lightweight CNN for IoT intrusion detection.\n1. Introduction\n"
+        "IoT networks face attacks that existing detectors miss. We propose a lightweight CNN.",
+        "2. Methodology\nThe proposed CNN uses three convolutional layers on flow features.\n"
+        "3. Results\nThe proposed CNN reaches 97.5% accuracy on CIC-IDS2017.",
+        "4. Conclusion\nWe presented a lightweight CNN for IoT intrusion detection. " + closing + "\nReferences\n[1] A. B. Paper.",
+    ]
+
+
+def test_limitation_from_conclusion_is_used_and_flagged():
+    s = build_summary(_paper_with_closing(
+        "However, our model was only tested on a single dataset, so its generality is not yet known."),
+        "We propose a lightweight CNN for IoT intrusion detection.", "experimental", "CIC-IDS2017")
+    assert "only tested on a single dataset" in s["limitations"]["text"]
+    assert s["limitations"]["needs_review"] and s["limitations"]["review_reason"]
+
+
+def test_future_work_cues_in_conclusion():
+    for closing in ["Future works include testing on encrypted traffic.",
+                    "Further analysis is required to handle encrypted traffic."]:
+        s = build_summary(_paper_with_closing(closing), "We propose a lightweight CNN.", "experimental", "CIC-IDS2017")
+        assert "encrypted traffic" in s["future_work"]["text"], closing
+
+
+def test_other_papers_limitations_are_not_ours():
+    s = build_summary(_paper_with_closing(
+        "Existing detectors suffer from a lack of labelled data and perform poorly on rare attacks."),
+        "We propose a lightweight CNN.", "experimental", "CIC-IDS2017")
+    assert s["limitations"]["text"] == NOT_REPORTED
+
+
+def test_table_with_one_cell_per_line_takes_the_proposed_row():
+    page = ("Table 1. Comparison of models.\nModel\nAccuracy (%)\nPrecision (%)\nFAR (%)\n"
+            "Traditional ML\n91.2\n89.5\n6.8\nCNN\n94.6\n93.1\n4.9\nProposed Hybrid CNN-RNN\n98.9\n98.2\n1.6\n"
+            "The proposed model clearly outperforms the baselines in every metric shown above.")
+    figs = {f["metric"]: f["value"] for f in table_key_figures([page])}
+    assert figs.get("accuracy") == "98.9%" and figs.get("FAR") == "1.6%", figs

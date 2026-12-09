@@ -1061,7 +1061,7 @@ class PaperIngestionService:
         from backend.app.services.summary_fields import SUMMARY_VERSION, build_summary, methodology_summary
 
         paper = db.query(Paper).filter(Paper.paper_id == paper_id).one()
-        fields = build_summary(pages, paper.abstract or "", paper.paper_type, paper.datasets_used or [])
+        fields = build_summary(pages, paper.abstract or "", paper.paper_type, paper.datasets_used or [], paper.title or "")
         paper.methodology_summary = methodology_summary(fields)
 
         evidence = []

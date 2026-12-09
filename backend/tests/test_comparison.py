@@ -1,4 +1,5 @@
 """Comparison of 2-4 papers: limits, findings built from the selected papers, shared-dataset results, surveys."""
+import re
 import pytest
 from fastapi.testclient import TestClient
 
@@ -177,3 +178,28 @@ def test_saved_comparison_records_the_corpus_version():
         assert run.model_version == "comparison-v2"
     finally:
         db.close()
+
+
+def test_method_list_covers_classic_ml_and_reads_title_and_abstract():
+    from backend.app.agents.comparison_agent import methods_in
+    found = methods_in("We use XGBoost, AdaBoost and gradient boosting with J48 decision trees.",
+                       "An SVM, KNN and naive Bayes baseline with logistic regression",
+                       "k-means and isolation forest after PCA; features chosen by a genetic algorithm and PSO",
+                       "A BiLSTM and a GRU with attention, plus a GNN, combined by stacking")
+    for name in ["XGBoost", "Gradient boosting", "AdaBoost", "Decision tree", "J48", "SVM", "KNN", "Naive Bayes",
+                 "Logistic regression", "k-means", "Isolation forest", "PCA", "Genetic algorithm", "PSO",
+                 "GRU", "BiLSTM", "GNN", "Attention", "Ensemble / stacking"]:
+        assert any(name.lower() in f.lower() for f in found), name
+    assert not any(f == "LSTM" for f in methods_in("A BiLSTM model"))  # a BiLSTM is not also counted as a plain LSTM
+    # a method named only in the title is still detected
+    assert any("xgboost" in f.lower() for f in methods_in("", "Intrusion detection with XGBoost", ""))
+
+
+def test_results_findings_point_to_the_table_without_repeating_figures():
+    data = compare(_pair(shared=True)).json()
+    results = next(g for g in data["findings"] if g["key"] == "results")
+    for f in results["findings"]:
+        assert not re.search(r'\d+(?:\.\d+)?\s?%', f["text"]), f["text"]
+    assert results["findings"] or results["empty_note"]
+    for f in results["findings"]:
+        assert "table above" in f["text"] or "no figures were extracted" in f["text"] or "different metrics" in f["text"]

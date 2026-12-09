@@ -59,7 +59,7 @@ _CONTRIBUTION_CUE = re.compile(
     r'compare|categori[sz]e|classif(?:y|ies)|investigate|examine|evaluate|discuss|explore|address|contribute)s?\b|'
     r'\b(?:a|the)\s+(?:novel|new|proposed)\s+\w+', re.IGNORECASE)
 _EXPLICIT_LIMITATION = re.compile(r'\blimitations?\b|\bdrawbacks?\b|\bshortcomings?\b', re.IGNORECASE)
-_EXPLICIT_FUTURE = re.compile(r'\bfuture (?:work|research|studies|directions?|scope|investigations?)\b|\bin the future\b', re.IGNORECASE)
+_EXPLICIT_FUTURE = re.compile(r'\bfuture (?:works?|research|studies|directions?|scope|investigations?)\b|\bin the future\b', re.IGNORECASE)
 _METRIC = r'(?:accuracy|precision|recall|f1[\s-]?(?:score|measure)?|f[\s-]?score|f[\s-]?measure|detection rate|false (?:positive|alarm) rate|true positive rate|auc|mcc|specificity|sensitivity)'
 _VALUE = r'(\d{1,3}(?:\.\d+)?\s?%|0\.\d{2,4})'
 _RESULT_SENTENCE = re.compile(rf'\b{_METRIC}\b[^.%]{{0,120}}?(?<![\w.]){_VALUE}|{_VALUE}[^.]{{0,60}}?\b{_METRIC}\b', re.IGNORECASE)
@@ -212,6 +212,8 @@ def sentence_records(pages: Sequence[str]) -> List[Dict[str, Any]]:
             at = joined.find(sent, pos)
             pos = at + len(sent) if at >= 0 else pos
             page = next((pg for off, pg in reversed(starts) if off <= max(at, 0)), starts[0][1] if starts else 1)
+            # a list number or section number run onto the end ("... to detect. 2.", "... classifier. 5.")
+            sent = re.sub(r'(?<=[.!?])\s+(?:\(?\d{1,2}|[ivxIVX]{1,4})[.)]?$', '', sent)
             records.append({"text": sent, "page": page, "section": sec["section"]})
     return records
 
@@ -343,7 +345,7 @@ _OUTCOME = re.compile(
     r'\b(?:results? (?:show|shows|showed|indicate|demonstrate|reveal|confirm)|(?:it is|it was|we) (?:observed|found|noted|seen)|'
     r'outperform\w*|(?:is|are|was|were|been|be) improved|improves|(?:higher|lower|better|superior) (?:accuracy|performance|'
     r'detection|precision|recall|results?|rate|than))\b', re.IGNORECASE)
-_STRONG_FUTURE = re.compile(r'\bwe plan to\b|\bin (?:the )?future\b|\bfuture (?:work|research|studies)\b|\bwill be extended\b|\bfuture (?:extensions?|versions?|directions?)\b|\bnext step (?:could|would|will|is to)\b|\brequires? further (?:investigation|research|study|studies|work)\b', re.IGNORECASE)
+_STRONG_FUTURE = re.compile(r'\bfurther (?:\w+ ){0,3}(?:is|are|will be) (?:required|needed|necessary|essential)\b|\bwe plan to\b|\bin (?:the )?future\b|\bfuture (?:works?|research|studies)\b|\bwill be extended\b|\bfuture (?:extensions?|versions?|directions?)\b|\bnext step (?:could|would|will|is to)\b|\brequires? further (?:investigation|research|study|studies|work)\b', re.IGNORECASE)
 _MORE_FUTURE = re.compile(
     r'\bwe plan to\b|\bin future\b|\bin the future\b|\bwill be (?:extended|explored|investigated|studied|addressed)\b|'
     r'\b(?:can|could|may) be extended\b|\bwe (?:will|intend to|aim to|hope to|would like to|plan)\b|'
@@ -375,6 +377,25 @@ _DEFINITION = re.compile(
 
 def is_own_work(sentence: str) -> bool:
     return bool(_OWN_WORK_CUE.search(sentence)) and not _OTHER_WORK.search(sentence)
+
+
+# Other work named in words ("existing methods", "previous studies"), without counting citation marks
+_OTHER_WORK_WORDS = re.compile(
+    r'\b(?:traditional|conventional|existing|previous|prior|earlier|other|classical|signature-based) (?:\w+ ){0,2}'
+    r'(?:ids|systems?|methods?|approaches|models?|techniques|works?|studies|solutions)\b|\bet al\b', re.IGNORECASE)
+
+
+def about_other_work(sentence: str) -> bool:
+    """
+    A sentence about other people's work. A citation alone does not make it so when the sentence
+    is about the paper's own work ("we plan to investigate ladder VAE [28]") or names a tool it
+    used ("the traffic is captured using TCPDUMP [90]").
+    """
+    if _OTHER_WORK_WORDS.search(sentence):
+        return True
+    if re.search(r'\[\d+(?:\s*[,–-]\s*\d+)*\]', sentence):
+        return not (_OWN_WORK_CUE.search(sentence) or _SETUP.search(sentence))
+    return False
 
 
 def is_background(sentence: str) -> bool:
@@ -452,7 +473,8 @@ def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
     that list several metrics assign the following rows' numbers by position.
     """
     best: Dict[str, Dict[str, Any]] = {}
-    cands: Dict[Tuple[str, bool], List[Tuple[str, float]]] = {}  # this table's values per metric
+    cands: Dict[Tuple[str, bool], List[Tuple[str, float, bool]]] = {}  # this table's values per metric
+    row_is_own = [False]  # the current row is the paper's own model ("Proposed ...", "Ours")
 
     def offer(metric, hi, raw, page, label):
         try:
@@ -461,16 +483,18 @@ def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
             return
         if re.fullmatch(r'\d+', raw.strip()) and value <= 1:
             return  # a bare "1" or "0" is a count, rank or flag, not a score
-        cands.setdefault((metric, hi), []).append((raw, value))
+        cands.setdefault((metric, hi), []).append((raw, value, row_is_own[0]))
 
     def settle(page, label):
         """Keep a metric only if the table gives it as a row or column of scores (2+ values)."""
         for (metric, hi), values in cands.items():
-            scored = [(raw, v, _on_percent_scale(metric, raw, v)) for raw, v in values]
+            scored = [(raw, v, _on_percent_scale(metric, raw, v), own) for raw, v, own in values]
             scored = [x for x in scored if x[2] is not None]
             if len(scored) < 2:
                 continue
-            raw, v, norm = (max if hi else min)(scored, key=lambda x: x[2])
+            # the paper's own row when the table marks one, otherwise the best value
+            pool = [x for x in scored if x[3]] or scored
+            raw, v, norm, _ = (max if hi else min)(pool, key=lambda x: x[2])
             if not _plausible(metric, norm):
                 continue
             cur = best.get(metric)
@@ -506,7 +530,19 @@ def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
             caption_metric = _metric_of(caption)
             current: Optional[Tuple[str, bool]] = None
             header: List[Tuple[str, bool]] = []
+            stacked: List[Tuple[str, bool]] = []  # a header written one metric per line
+            stacked_header = False
+            row: Optional[List[str]] = None  # cells of a row written one per line under a stacked header
+
+            def flush_row(page, label):
+                """Offer a finished one-cell-per-line row, only when it has exactly one number per header metric."""
+                nonlocal row
+                if row is not None and header and len(row) == len(header):
+                    for (name, hi), raw in zip(header, row):
+                        offer(name, hi, raw, page, label)
+                row = None
             label_open = False  # the previous line was a row label with no numbers yet
+            row_is_own[0] = False
             for line in lines[j:end]:
                 if not line:
                     continue
@@ -514,7 +550,10 @@ def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
                 words = re.sub(r'(?<![\w.\[])[-+]?\d+(?:[.,]\d+)?\s?%?(?![\w\]])|\[\d+\]', ' ', line)
                 words = re.sub(r'[^\w%\-/ ]', ' ', words).strip()
                 if not words:  # a line of numbers only (one cell per line, or a row of cells)
-                    if current:
+                    stacked = []
+                    if row is not None and header:
+                        row.extend(numbers)  # used when the row is complete (next label or table end)
+                    elif current:
                         for raw in numbers:
                             offer(current[0], current[1], raw, p_idx + 1, label)
                     label_open = False
@@ -522,6 +561,24 @@ def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
                 metrics_here = [x for x in (_metric_of(w) for w in re.split(r'\s{2,}|\t|\|', words)) if x]
                 if not numbers and len({m_[0] for m_ in metrics_here}) >= 2:
                     header, current, label_open = metrics_here, None, False  # Accuracy  Precision  Recall ...
+                    stacked_header = False
+                    continue
+                if not numbers and len(metrics_here) == 1 and len(words.split()) <= 4 \
+                        and not re.search(r'\b(?:of|and|the|for|in|to)$', words, re.IGNORECASE):  # not "DR Accuracy of" / "detection"
+                    # "Accuracy (%)" / "Precision (%)" / ... one per line: a header once two follow each other;
+                    # a single one is a metric row whose values follow
+                    stacked.append(metrics_here[0])
+                    if len({m_[0] for m_ in stacked}) >= 2:
+                        header, current, stacked_header = list(stacked), None, True
+                    else:
+                        current = metrics_here[0]
+                    continue
+                stacked = []
+                flush_row(p_idx + 1, label)
+                row_is_own[0] = bool(re.search(r'\b(?:proposed|ours|our)\b', words, re.IGNORECASE))
+                if stacked_header and not numbers and not _metric_of(words) and not _NOT_SCORE_ROW.search(words):
+                    row = []  # a row label; its cells follow one per line
+                    label_open = True
                     continue
                 found = _metric_of(words)
                 if found:
@@ -538,6 +595,7 @@ def table_key_figures(pages: Sequence[str]) -> List[Dict[str, Any]]:
                     for raw in numbers:
                         offer(current[0], current[1], raw, p_idx + 1, label)
                 label_open = not numbers
+            flush_row(p_idx + 1, label)
             settle(p_idx + 1, label)
     return [{k: v for k, v in f.items() if k != "_v"} for f in best.values()]
 
@@ -631,31 +689,216 @@ def key_figures(sentences: List[Dict[str, Any]], datasets: List[str]) -> List[st
     return figures[:8]
 
 
+# ---------------------------------------------------------------- sentences that never belong in a field
+# "In this section, we ...", "The rest of the paper is organized as follows", "... are discussed in Section 5"
+_STRUCTURE = re.compile(
+    r'\bin this (?:section|sub-?section|chapter)\b|\bthis (?:section|sub-?section|chapter) (?:presents|describes|discusses|introduces|provides|'
+    r'explains|gives|reviews|covers|outlines|details|summari[sz]es|focuses)\b|'
+    r'\bthe rest of (?:the|this|our) (?:paper|article|work|study|manuscript)\b|\bthe remainder of (?:the|this|our)\b|'
+    r'\b(?:is|are) (?:organi[sz]ed|structured) as follows\b|\bthe (?:paper|article) is (?:organi[sz]ed|structured)\b|'
+    r'\bin (?:the )?(?:next|following|previous|subsequent|last|final) (?:section|sub-?section|chapter)\b|'
+    r'\b(?:section|sec\.|chapter)\s+(?:[IVX]+|\d+)(?:\.\d+)*\s*,?\s+(?:presents|describes|discusses|introduces|provides|explains|reviews|'
+    r'concludes|outlines|details|covers|gives|shows|summari[sz]es|reports|highlights|is devoted|contains|deals)\b|'
+    r'\b(?:presented|discussed|described|given|drawn|outlined|provided|detailed|explained|shown|reviewed) in (?:section|sec\.|chapter)\s*(?:[IVX]+|\d)|'
+    r'\bas (?:discussed|described|mentioned|shown|explained|detailed) (?:earlier |above |before )?in (?:section|sec\.)|'
+    r'^(?:finally|lastly),? (?:in )?(?:section|sec\.)|'
+    r'\b(?:is|are) (?:first |then |next )?(?:described|presented|discussed|evaluated|explained|given)\b[^.]{0,40}"[^"]{2,60}"\s*[Ss]ection\b|'
+    # abstract announcements: "It also ... discusses future research challenges"
+    r'\b(?:this (?:paper|study|survey|review|article)|it|we) (?:also )?(?:present|discuss|review|outline|highlight|describe|summari[sz]e|identif)\w*\b'
+    r'[^.]{0,80}\b(?:future (?:research|work|directions?|challenges?)|open (?:issues|challenges|problems)|limitations)\b', re.IGNORECASE)
+# Explanations of metrics and evaluation procedure ("Accuracy measures ...", "The confusion matrix is generated when ...")
+_METRIC_EXPLANATION = re.compile(
+    rf'\b{_METRIC}\b(?:\s*\([^)]*\))?\s+(?:measures|quantifies|assesses|evaluates|reflects|represents|indicates|is (?:the|a|defined|calculated|computed|given))\b|'
+    r'\b(?:confusion matrix|evaluation metrics?|performance metrics?)\b[^.]{0,40}\b(?:is|are) (?:generated|calculated|computed|defined|used to|obtained)\b|'
+    r'\b(?:the first step is|in order to calculate the (?:evaluation )?metrics)\b|\b(?:TP|TN|FP|FN)\s*\(', re.IGNORECASE)
+# Results talk that does not belong in a methodology ("the confusion matrix ...", "misclassified", "t-SNE plot")
+_RESULTS_TALK = re.compile(r'\bconfusion matri(?:x|ces)\b|\bmisclassif\w*|\bfalse positives\b|\bt-?SNE\b|\bROC curves?\b|'
+                           r'\b(?:model|approach|method|system|framework) (?:has |have )?(?:shown|achieved|obtained|reached|attained)\b|'
+                           r'\b(?:tables?|figs?\.?|figures?) \d+(?: and \d+)? (?:shows?|presents?|illustrates?|depicts?)\b|'
+                           r'\b(?:this|these|which) (?:results? )?(?:indicates?|shows?|demonstrates?|confirms?|suggests?) that\b|\bcan achieve\b|'
+                           r'\boutperform\w*|\bgenerali[sz]ation (?:ability|performance|capability)\b', re.IGNORECASE)
+# Opening that is the paper's own claim, not the problem ("To the best of our knowledge, our approach is the first ...")
+_OWN_CLAIM = re.compile(r'\bto the best of our knowledge\b|\bour (?:approach|method|model|work|framework|system)\b|\bwe (?:propose|present|introduce|develop)\b', re.IGNORECASE)
+# A stronger problem statement than growth background ("IoT connections are increasing")
+_STRONG_PROBLEM = re.compile(
+    r'\b(?:problems?|challeng\w*|however|difficult\w*|lack\w*|insufficient|struggl\w*|vulnerab\w*|fail\w*|costly|inefficien\w*|'
+    r'imbalanc\w*|unable|cannot|limitations?|shortcomings?|drawbacks?|gaps?|remains?|ineffective|inadequate|miss\w*|'
+    r'(?:is|are|remains?) (?:still )?(?:an? )?(?:open|unsolved|critical|major|serious|significant))\b|\bneed(?:s|ed)? (?:for|to)\b', re.IGNORECASE)
+# A gap in existing work, stated as the paper's motivation
+_GAP = re.compile(
+    r'\b(?:existing|current|traditional|conventional|previous|prior|most|many|these|such|available|state-of-the-art)\b[^.]{0,80}'
+    r'\b(?:do(?:es)? not|did not|are not|is not|cannot|can not|fail(?:s|ed)? to|(?:are|is|remain) limited|lack(?:s|ing)?|'
+    r'suffer(?:s)? from|struggle(?:s)? to|ignore(?:s|d)?|overlook(?:s|ed)?|neglect(?:s|ed)?|not (?:been )?(?:considered|addressed|explored))\b|'
+    r'\b(?:little|limited|no) (?:research|work|attention|studies)\b[^.]{0,40}\b(?:has|have)\b|'
+    r'\b(?:remains?|is still|are still) (?:an? )?(?:open|unsolved|unresolved) (?:problem|challenge|issue|question)\b',
+    re.IGNORECASE)
+_ADDRESS_THESE = re.compile(r'^(?:to (?:address|tackle|overcome|solve|mitigate) (?:these|this|the above|such)|in this (?:paper|work|study), we address)',
+                            re.IGNORECASE)
+# Method names of the kind compared as baselines ("Logistic Regression, Perceptron, and Adaboost methods are not able to ...")
+_BASELINE_NAMES = re.compile(r'logistic regression|perceptron|adaboost|\bsvms?\b|na[iï]ve bayes|\bk-?nn\b|nearest neighbou?r|'
+                             r'decision trees?|random forests?|xgboost|\bmlps?\b|\bcnns?\b|\blstms?\b|\bgrus?\b|\brnns?\b|'
+                             r'traditional ml|machine learning models', re.IGNORECASE)
+# "Advantages and Limitations of the Proposed Approach The proposed ..." (a heading run into the next sentence)
+_INLINE_LIMITATION_HEADING = re.compile(
+    r'^(?:\d+(?:\.\d+)*\.?\s*)?(?:(?:advantages|strengths) and )?(?:limitations?|weaknesses|threats to validity)'
+    r'(?: and (?:future (?:work|directions)|advantages|strengths))?(?: of (?:the|this|our) (?:proposed )?\w+(?: \w+)?)?\s+(?=[A-Z])',
+    re.IGNORECASE)
+_CITATION = re.compile(r'\[\d+(?:\s*[,–-]\s*\d+)*\]|\bet al\.?|\(\s*[A-Z][a-z]+(?: et al\.)?,? (?:19|20)\d\d[a-z]?\s*\)')
+_REFERENCE_TEXT = re.compile(
+    r'^\s*(?:\[\d{1,3}\]|\d{1,3}\.)\s+[A-Z][^.]{0,80}?,|\bIn Proceedings\b|\bProc\.\s|\bvol\.\s*\d|\bpp\.\s*\d|\bdoi\b|https?://|'
+    r'\barXiv:\d|\bReference source not found\b', re.IGNORECASE)
+# formulas: "AC = TP + TN / ...", "P = TP TP + FP"
+_FORMULA = re.compile(r'=\s*\(?\s*[A-Z]{1,4}\s*[+\-/*×]|\b(?:TP|TN|FP|FN)\b(?:[^.]*\b(?:TP|TN|FP|FN)\b){2}|=[^=]{0,40}=|'
+                      r'=[^.=]{0,80}?\(\d{1,2}\)|\b(?:sigmoid|tanh|softmax|relu)\s*\(|∑|∏|√')
+# metric definitions: "Accuracy is the proportion of ...", "Precision (P): the percentage of ..."
+_METRIC_DEFINITION = re.compile(
+    rf'^(?:the\s+)?{_METRIC}(?:\s*\([A-Za-z0-9]+\))?\s*(?::|is|are|refers to|measures|represents|denotes|indicates|can be defined|is defined)\s',
+    re.IGNORECASE)
+
+
+def bad_sentence(text: str, field: str) -> Optional[str]:
+    """Why a sentence does not belong in a summary field (None when it does)."""
+    if _STRUCTURE.search(text):
+        return "structure announcement"
+    stripped = text.rstrip()
+    if stripped.endswith((":", ";", ",")) or not re.search(r'[.!?)\]"\'”’%]$', stripped) \
+            or re.search(r'[:;]\s*\(?\d{1,2}[.)]$', stripped):
+        return "fragment"  # a list lead-in ("... combines:") or a sentence cut off mid-way
+    digits = sum(c.isdigit() for c in text) / max(len(text), 1)
+    words = re.findall(r"[A-Za-z][A-Za-z'\-]*", text)
+    capitalised = sum(w[0].isupper() for w in words) / max(len(words), 1)
+    if _REFERENCE_TEXT.search(text) or looks_like_table(text) or _FORMULA.search(text) or (field != "results" and digits > 0.25) \
+            or (len(words) >= 12 and capitalised > 0.45):  # table rows read as one run of capitalised cells
+        return "table, formula or reference text"
+    cites = len(_CITATION.findall(text))
+    own = not about_other_work(text) and bool(_OWN_WORK_CUE.search(text) or (field == "experimental_setup" and _SETUP.search(text)))
+    # a problem statement may cite examples ("attacks such as botnets [9] or port scans [10]"); it is kept if most of it is words
+    gap_with_examples = field == "research_problem" and _GAP.search(text) and len(words) >= 8 * cites
+    if not gap_with_examples and (cites >= 3 or (cites >= 2 and not own) or (field != "research_problem" and cites and not own)):
+        return "mostly citations"
+    if field in ("methodology", "experimental_setup", "contribution") and (is_background(text) or _METRIC_DEFINITION.search(text)) \
+            and not (field == "contribution" and re.search(r'\bcontributions? of (?:this|our|the present) (?:paper|survey|review|work|study|article)\b',
+                                                           text, re.IGNORECASE)):
+        return "background or definition"
+    if field in ("experimental_setup", "results") and (_METRIC_DEFINITION.search(text) or _METRIC_EXPLANATION.search(text)):
+        return "metric definition"
+    if field in ("methodology", "experimental_setup") and (_RESULT_SENTENCE.search(text) or _RESULTS_TALK.search(text)):
+        return "results sentence"
+    if field in ("methodology", "experimental_setup") and _STRONG_FUTURE.search(text):
+        return "future-work sentence"
+    if field == "contribution" and len(re.findall(r'\b\d+\.\d+\b|\b\d+(?:\.\d+)?\s?(?:%|percent)', text)) >= 2:
+        return "results sentence"
+    if field == "research_problem" and _OWN_CLAIM.search(text):
+        return "the paper's own claim"
+    return None
+
+
+def clean_for(field: str, sentences: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return [s for s in sentences if not bad_sentence(s["text"], field)]
+
+
+def _link_previous(recs: List[Dict[str, Any]]) -> None:
+    """Remember each sentence's predecessor in the same section (context for "It also ..." openers)."""
+    for prev, cur in zip([None] + recs[:-1], recs):
+        cur["prev"] = prev if prev is not None and prev["section"] == cur["section"] else None
+
+
+def pick(field: str, sentences: List[Dict[str, Any]], needs_review: bool = False, reason: str = "",
+         max_chars: int = MAX_FIELD_CHARS) -> Optional[Dict[str, Any]]:
+    """
+    A field from candidate sentences: bad sentences are dropped, and a field never opens
+    mid-thought ("It also ...", "This limitation ..."): such an opener gets the sentence before
+    it when that one reads on its own, otherwise it is skipped. None when nothing is left.
+    """
+    sentences = _unique(clean_for(field, sentences))
+    while sentences and not stands_alone(sentences[0]["text"]):
+        prev = sentences[0].get("prev")
+        if prev and stands_alone(prev["text"]) and not bad_sentence(prev["text"], field) \
+                and prev["text"] not in {s["text"] for s in sentences}:
+            sentences = [prev] + sentences
+            break
+        sentences = sentences[1:]
+    kept = _join(sentences, max_chars)
+    return _field(_text(kept), _refs(kept), needs_review, reason) if kept else None
+
+
+# Abstract sentences that say how the paper does it ("using ...", "based on ...")
+_HOW = re.compile(r'\b(?:using|based on|by (?:using|applying|combining|integrating|leveraging|employing)|relies on|consists of|'
+                  r'composed of|combin\w+|integrat\w+|employ\w*|leverag\w+|appl(?:y|ies|ied))\b', re.IGNORECASE)
+# A title that names a method
+_METHOD_TITLE = re.compile(
+    r'\b(?:learning|neural|networks?|cnn|lstm|gru|rnn|transformer|attention|auto-?encoder|forest|trees?|svm|boost\w*|ensemble|'
+    r'federated|gan|clustering|algorithms?|model|framework|approach|method|based|using|hybrid|deep|machine|classifier|'
+    r'optimi[sz]\w+|selection|graph|bayes\w*|regression|fuzzy|genetic|swarm|reinforcement)\b', re.IGNORECASE)
+# Setup: tools, splits, parameters and hardware
+_SETUP = re.compile(
+    _CUES["setup"].replace("intel|", r"intel(?=\s*(?:\(r\)\s*)?(?:core|xeon|i\d|processors?|cpus?))|") + r'|\b(?:weka|rapidminer|knime|spark|hadoop|ns-?[23]|mininet|omnet\+*|\d+[\s-]?fold|grid search|'
+    r'(?:\d+\s?gb|gb of) (?:of )?(?:ram|memory)|core i\d|xeon|ryzen|geforce|tesla|rtx|gtx|windows \d+|ubuntu|linux|'
+    r'\d{2}\s?[:/]\s?\d{2} (?:split|ratio)|(?:training|test(?:ing)?|validation) (?:set|data|samples?)\b[^.]{0,40}\d+\s?%|'
+    r'\d+\s?%[^.]{0,40}(?:training|test(?:ing)?|validation)|random(?:ly)? (?:split|divided|partitioned)|'
+    r'(?:split|divided|partitioned) into (?:training|train|two)|\d{2}\s?[:/]\s?\d{2}(?:\s?[:/]\s?\d{2})?(?=\s|,|\))|'
+    r'pyspark|pandas|numpy|standard ?scaler|min-?max ?scal\w*|wireshark|tcpdump|scapy|cicflowmeter|nprobe|dpkt|zeek|bro|'
+    r'virtual ?box|vmware|docker|ryu|onos|opendaylight|hping3?|raspberry pi)\b', re.IGNORECASE)
+# The paper's own limitations, in its conclusion, discussion or results (flagged "check")
+_OWN_LIMITATION = re.compile(
+    r'\b(?:limitations?|drawbacks?|shortcomings?|weakness(?:es)?|disadvantages?|downsides?)\b|'
+    r'\b(?:tested|evaluated|validated|experimented)\b[^.]{0,40}\bonly (?:on|with|one|a single|two|\d)\b|'
+    r'\b(?:trained|tested|evaluated|validated) only (?:on|with|using)\b|'
+    r'\brequires? (?:a )?(?:long|longer|large|larger|high|more|significant|extensive) (?:training|amounts?|memory|labell?ed|computation\w*|time|resources?)\b|'
+    r'\bhigh (?:memory|computational) (?:usage|cost|consumption|requirements?|complexity)\b|'
+    r'\b(?:limited|restricted) (?:only )?to\b|\bonly (?:been )?(?:evaluated|tested|considered|validated|focus\w*|applied|examined|'
+    r'used|blocks?|detects?|works?|handles?|supports?|covers?)\b|'
+    r'\b(?:is|was|were|are|has|have) not (?:yet )?(?:been )?(?:evaluated|tested|considered|addressed|explored|investigated|validated|'
+    r'studied|examined|illustrated|covered|included|implemented|handled|supported|discussed)\b|'
+    r'\bdoes not (?:yet )?(?:consider|address|handle|support|account|cover|include)\b|\bremains? (?:an )?(?:open|unsolved|challenging)\b|'
+    r'\b(?:still )?room for improvement\b|\bstill not\b|\b(?:the )?lack of\b|\bperform\w* (?:poorly|worse)\b|'
+    r'\b(?:very |relatively |quite )?(?:low|poor) (?:for|on|in) (?:the )?(?:minority|rare|u2r|r2l|some)\b|'
+    r'\b(?:might|may|could) be (?:overlooked|missed)\b|\b(?:drops?|decreas\w+|degrad\w+) (?:dramatically|significantly|sharply|considerably)\b|'
+    r'\bnot (?:able|capable) to\b|'
+    # "cannot detect / fit / rule out ...", but not "cannot be neglected", "cannot appear in both subsets"
+    r'\b(?:cannot|can not|could not|unable to|is unable to|are unable to)\b(?! (?:be )?(?:neglected|ignored|denied|overemphasi[sz]ed|'
+    r'overstated|underestimated|appear|exceed|both|only|but))|\btime[- ]consuming\b|'
+    r'\bcomputationally (?:expensive|intensive|costly|demanding)\b|\bmay benefit from more\b|\bfail(?:s|ed)? to\b|'
+    r'\b(?:minor |slight |small )?compromise\b|\b(?:higher|longer|more|increased) (?:training|computation(?:al)?|prediction|inference|'
+    r'detection|execution|processing) (?:time|cost|overhead)\b|\bconsumes? (?:more|higher)\b|\bstill (?:unreliable|low|poor|difficult)\b|'
+    r'\bunreliable\b|\b(?:significantly|much|considerably) (?:lower|worse|poorer) (?:performance|accuracy|detection|results?|f1|'
+    r'classification|numbers|dr|recall|precision)\b|\b(?:are|is|were|was) (?:significantly|much|considerably) (?:lower|worse|poorer)\b|'
+    r'\bvar(?:y|ies) significantly\b|\bnot (?:as )?(?:efficient|effective|accurate)\b', re.IGNORECASE)
+# ... unless the sentence is about other work or about what the paper overcomes
+_ABOUT_OTHERS = re.compile(
+    r'\b(?:overcom\w*|address(?:es|ing)?|compensat\w*|tackl(?:e|es|ing)|solv(?:e|es|ing)|mitigat(?:e|es|ing)|alleviat\w*|traditional|conventional|existing|'
+    r'current (?:ids|systems?|methods?|approaches|solutions)|previous|prior|standalone|signature-based|misuse-based|baseline|'
+    r'state[- ]of[- ]the[- ]art|other (?:models?|methods?|approaches|classifiers|algorithms)|'
+    r'(?:individual|single|solo) (?:models?|classifiers?|learners?))\b', re.IGNORECASE)
+
+
 def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional[str] = None,
-                  datasets_used: Optional[List[str]] = None) -> Dict[str, Dict[str, Any]]:
+                  datasets_used: Optional[List[str]] = None, title: str = "") -> Dict[str, Dict[str, Any]]:
     """
     Summary fields for one paper: {key: {text, refs: [{page, section}], needs_review, review_reason}}.
     Text comes only from the paper's own sections (never Related Work or References),
     as whole sentences, at most about MAX_FIELD_CHARS characters per field.
+    Each field has a fixed fallback order; a pick from a fallback is flagged "check" with the reason.
     """
     survey = (paper_type or "").lower() == "survey"
     pages = summary_pages(pages)
-    records =[r for r in sentence_records(pages) if is_prose(r["text"])]
+    records = [r for r in sentence_records(pages) if is_prose(r["text"])]
     own = [r for r in records if r["section"] not in NOT_OWN_SECTIONS]
     abstract_recs = _abstract_records(abstract, pages) if abstract else [r for r in own if r["section"] == "Abstract"]
+    _link_previous(own)
+    _link_previous(abstract_recs)
+    position = {id(r): i for i, r in enumerate(own)}
 
     def in_sections(names, rx=None, this_work=False, skip_other=False):
         return [r for r in own if r["section"] in names
                 and (rx is None or rx.search(r["text"]))
                 and (not this_work or _THIS_WORK.search(r["text"]))
-                and (not skip_other or not _OTHER_WORK.search(r["text"]))]
+                and (not skip_other or not about_other_work(r["text"]))]
 
     method_rx = re.compile(_CUES["method"], re.IGNORECASE)
-    setup_rx = re.compile(_CUES["setup"] + r'|\b(?:weka|rapidminer|knime|spark|hadoop|ns-?[23]|mininet|omnet\+*|\d+[\s-]?fold)\b',
-                          re.IGNORECASE)
     results_rx = _RESULT_SENTENCE
-    limit_rx = re.compile(_CUES["limitations"], re.IGNORECASE)
-    future_rx = re.compile(_CUES["future"], re.IGNORECASE)
+    future_rx = re.compile(_CUES["future"] + r'|\bfuture works?\b|\bfurther (?:\w+ ){0,3}(?:is|are|will be) (?:required|needed|necessary|essential)\b',
+                           re.IGNORECASE)
     closing = ["Conclusion", "Future Scope", "Limitations"]
     fields: Dict[str, Dict[str, Any]] = {}
 
@@ -666,14 +909,38 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
             break
         opening.append(r)
     intro_problem = in_sections(["Introduction"], _PROBLEM_CUE)
+    # sentences that state a problem come before general growth background ("IoT connections are increasing")
+    opening_strong = [r for r in opening if _STRONG_PROBLEM.search(r["text"])]
+    intro_strong = [r for r in in_sections(["Introduction", "General Content"], _STRONG_PROBLEM)
+                    if not _OWN_METHOD.search(r["text"]) and not _OUTCOME.search(r["text"])]
+    # a stated gap in existing work ("most existing efforts do not consider ...", "these methods are limited in ..."),
+    # and the sentence just before "To address these challenges, this paper proposes ..."
+    early = [r for r in abstract_recs + in_sections(["Introduction", "General Content"])[:40]
+             if not _OWN_METHOD.search(r["text"]) and not _OWN_CLAIM.search(r["text"])]
+    gap = [r for r in early if _GAP.search(r["text"])]
+    for r in abstract_recs + in_sections(["Introduction", "General Content"])[:40]:
+        if _ADDRESS_THESE.search(r["text"]) and r.get("prev") and r["prev"] not in gap and not _OWN_METHOD.search(r["prev"]["text"]):
+            gap.insert(0, r["prev"])
+    kept_gap: List[Dict[str, Any]] = []
+    for r in gap:  # the abstract and the introduction often state the same gap twice
+        words = set(re.findall(r"[a-z]{3,}", r["text"].lower()))
+        if not any(len(words & k) >= 0.7 * max(1, min(len(words), len(k))) for k in
+                   (set(re.findall(r"[a-z]{3,}", g["text"].lower())) for g in kept_gap)):
+            kept_gap.append(r)
+    gap = kept_gap
     fields["research_problem"] = (
-        _from(opening[:4])
-        or _from(intro_problem[:4])
-        or _from(in_sections(["Introduction", "General Content"])[:3], True, "No problem statement found; first sentences of the introduction used.")
+        pick("research_problem", gap[:3], max_chars=1200)
+        or pick("research_problem", opening_strong[:4])
+        or pick("research_problem", intro_strong[:4], max_chars=1200)
+        or pick("research_problem", opening[:4], True, "No explicit problem statement; the abstract's opening (background) used.")
+        or pick("research_problem", intro_problem[:6], True, "No explicit problem statement; background from the introduction used.",
+                max_chars=1200)
+        or pick("research_problem", in_sections(["Introduction", "General Content"])[:4], True,
+                "No problem statement found; first sentences of the introduction used.")
         or _missing()
     )
 
-    # Contribution: what the paper says it contributes / proposes
+    # Contribution: what the paper says it contributes / proposes (abstract and introduction)
     explicit, after = [], 0
     for r in in_sections(["Introduction", "General Content", "Abstract"]):
         if _CONTRIBUTION_STATEMENT.search(r["text"]) and _THIS_WORK.search(r["text"]) or after:
@@ -681,46 +948,48 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
             introduces_list = r["text"].rstrip().endswith(":") or re.search(r'\b(?:as follows|below|following)\b', r["text"], re.IGNORECASE)
             after = 4 if _CONTRIBUTION_STATEMENT.search(r["text"]) and introduces_list else max(after - 1, 0)
     abstract_claims = [r for r in abstract_recs if _CONTRIBUTION_CUE.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
-    intro_claims = in_sections(["Introduction"], _CONTRIBUTION_CUE, this_work=True, skip_other=True)
+    intro_claims = in_sections(["Introduction", "General Content"], _CONTRIBUTION_CUE, this_work=True, skip_other=True)
+    abstract_own = [r for r in abstract_recs if (_OWN_METHOD.search(r["text"]) or method_rx.search(r["text"]))
+                    and not _OTHER_WORK.search(r["text"])]
     fields["contribution"] = (
-        _from(explicit[:6])
-        or _from(abstract_claims[:3] + intro_claims[:2])
-        or _from(in_sections(closing, _CONTRIBUTION_CUE, this_work=True)[:3], True, "Taken from the conclusion; no contribution statement in the abstract or introduction.")
+        pick("contribution", explicit[:6])
+        or pick("contribution", abstract_claims[:3] + intro_claims[:2])
+        or pick("contribution", abstract_own[:3], True, "No contribution statement; the abstract's sentences about the proposed work used.")
+        or pick("contribution", in_sections(["Introduction", "General Content"], _OWN_METHOD, skip_other=True)[:3], True,
+                "No contribution statement; the introduction's sentences about the proposed work used.")
+        or pick("contribution", in_sections(closing, _CONTRIBUTION_CUE, this_work=True)[:3], True,
+                "Taken from the conclusion; no contribution statement in the abstract or introduction.")
         or _missing()
     )
 
-    # Methodology
+    # Methodology: methodology section (own work) -> abstract on the proposed method ->
+    # introduction contribution sentences -> other sections on the proposed method -> the method in the title
     if survey:
         fields["methodology"] = _field(NOT_APPLICABLE_SURVEY, [])
     else:
-        # results sentences that sit in a methodology section are not the method
-        method_section = [r for r in in_sections(["Methodology"]) if not results_rx.search(r["text"])]
-        describes_method = any(method_rx.search(r["text"]) or _OWN_METHOD.search(r["text"]) or _THIS_WORK.search(r["text"])
-                               for r in method_section)
-        # sentences about the paper's own method in the abstract and introduction
-        own_method = [r for r in abstract_recs + in_sections(["Introduction", "General Content"])
-                      if (_OWN_METHOD.search(r["text"]) or method_rx.search(r["text"]))
-                      and not _OTHER_WORK.search(r["text"]) and not results_rx.search(r["text"])]
-        # prefer the paper's own work: start at its first "we / our / the proposed / in this paper"
-        # sentence and leave out textbook definitions and cited background ("X is a ...", "[19]")
+        method_section = clean_for("methodology", in_sections(["Methodology"]))
+        # prefer the paper's own work: start at its first "we / our / the proposed / in this paper" sentence
         own_idx = [i for i, r in enumerate(method_section) if is_own_work(r["text"])]
         start = 0 if own_idx and own_idx[0] <= 2 else (own_idx[0] if own_idx else 0)
-        own_first = [r for r in method_section[start:] if not is_background(r["text"])] if own_idx else []
-        background_only = describes_method and not own_idx
+        own_first = method_section[start:] if own_idx else []
+        describes_method = any(method_rx.search(r["text"]) or _OWN_METHOD.search(r["text"]) or _THIS_WORK.search(r["text"])
+                               for r in method_section)
+        abstract_method = [r for r in abstract_recs
+                           if (_OWN_METHOD.search(r["text"]) or method_rx.search(r["text"]) or _HOW.search(r["text"]))
+                           and not _OTHER_WORK.search(r["text"]) and not results_rx.search(r["text"])]
+        title_ok = bool(title) and _METHOD_TITLE.search(title)
         fields["methodology"] = (
-            _from(own_first)
-            or (_from([r for r in method_section if not is_background(r["text"])] if not background_only else [])
-                if describes_method else None)
-            or _from(own_method[:5], True,
-                     "The methodology section is missing or does not describe the paper's own method; "
-                     "sentences about the proposed method from the abstract and introduction used.")
-            or (_from(method_section, True, "Only general background found in the methodology section; check it.")
-                if describes_method else None)
-            or _from(own_method[:5], True,
-                     "The methodology section is missing or does not describe the paper's own method; "
-                     "sentences about the proposed method from the abstract and introduction used.")
-            or _from(in_sections(["Experiments", "Results"], _OWN_METHOD, skip_other=True)[:4], True,
-                     "No methodology section found; sentences describing the proposed method used.")
+            pick("methodology", own_first)
+            or (pick("methodology", method_section) if describes_method else None)
+            or pick("methodology", abstract_method[:5], True,
+                    "The methodology section is missing or does not describe the paper's own method; "
+                    "the abstract's sentences about the proposed method used.")
+            or pick("methodology", intro_claims[:4], True,
+                    "No method description in the methodology section or abstract; contribution sentences from the introduction used.")
+            or pick("methodology", in_sections(["Experiments", "Results", "Conclusion"], _OWN_METHOD, skip_other=True)[:4], True,
+                    "No methodology section found; sentences describing the proposed method used.")
+            or (_field(f'The title names the method: "{title.strip()}".', [{"page": 1, "section": "Title"}], True,
+                       "No description of the method was found in the text; only the title names it.") if title_ok else None)
             or _missing()
         )
 
@@ -776,9 +1045,18 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
     if survey:
         fields["experimental_setup"] = _field(NOT_APPLICABLE_SURVEY, [])
     else:
+        # experiment sections (setup sentences, not the scores) -> any sentence naming tools, splits,
+        # parameters or hardware, anywhere in the paper's own text
+        exp = [r for r in clean_for("experimental_setup", in_sections(["Experiments"])) if not results_rx.search(r["text"])]
+        exp_setup = [r for r in exp if _SETUP.search(r["text"])]
+        anywhere = [r for r in abstract_recs + in_sections(["Methodology", "Results", "Dataset", "General Content", "Conclusion",
+                                                             "Introduction", "Future Scope"], _SETUP, skip_other=True)
+                    if _SETUP.search(r["text"]) and (r["section"] != "Introduction" or is_own_work(r["text"]))]
         fields["experimental_setup"] = (
-            _from(in_sections(["Experiments"]))
-            or _from(in_sections(["Methodology", "Results", "Dataset", "General Content"], setup_rx, skip_other=True)[:5], True, "No experimental setup section found; sentences naming tools, splits or parameters used.")
+            (pick("experimental_setup", exp) if exp_setup or not anywhere else None)
+            or pick("experimental_setup", anywhere[:6], True,
+                    "No experimental setup section found; sentences naming tools, splits, parameters or hardware used.")
+            or pick("experimental_setup", exp, True, "The experiments section names no tools, splits or parameters; check it.")
             or _missing()
         )
 
@@ -787,22 +1065,40 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
         fields["results"] = _field(NOT_APPLICABLE_SURVEY, [])
     else:
         dataset_names = [d for d in (datasets_used or []) if d]
-        section_recs = in_sections(["Results"]) or in_sections(["Experiments"], results_rx)
+        # results/evaluation sections -> numbers in the abstract -> numbers in the conclusion -> tables
+        # the results section, plus experiment-section sentences that report numbers or outcomes
+        section_recs = clean_for("results", [r for r in own if r["section"] == "Results" or (
+            r["section"] == "Experiments" and (results_rx.search(r["text"]) or _OUTCOME.search(r["text"])))])
         chosen, needs_review, reason = [], False, ""
-        if section_recs:
-            metric = [r for r in section_recs if results_rx.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
-            # without metric values, sentences that state an outcome come before setup and data description
-            outcome = [r for r in section_recs if _OUTCOME.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
-            chosen = metric if len(metric) >= 2 else _unique(metric + (outcome or section_recs))
-            chosen = sorted(_unique(chosen), key=lambda r: own.index(r))
+        metric = [r for r in section_recs if results_rx.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
+        # without metric values, sentences that state an outcome; never setup or protocol description
+        outcome = [r for r in section_recs if _OUTCOME.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
+        if metric or outcome:
+            chosen = metric if len(metric) >= 2 else _unique(metric + outcome)
+            chosen = sorted(_unique(chosen), key=lambda r: position[id(r)])
             if not metric:
-                needs_review, reason = True, "The results section reports no metric values."
+                needs_review, reason = True, "The results section reports no metric values; sentences stating outcomes used."
         else:
-            chosen = in_sections(["Conclusion", "General Content", "Methodology", "Future Scope"], results_rx, this_work=True, skip_other=True)[:4]
-            if chosen:
-                needs_review, reason = True, "No results section found; sentences reporting metric values used."
-            else:
-                chosen = [r for r in abstract_recs if results_rx.search(r["text"])]
+            abstract_numbers = [r for r in abstract_recs if results_rx.search(r["text"]) and not _OTHER_WORK.search(r["text"])]
+            conclusion_numbers = in_sections(["Conclusion", "Future Scope"], results_rx, skip_other=True)[:4]
+            other_numbers = in_sections(["General Content", "Methodology", "Experiments"], results_rx, this_work=True, skip_other=True)[:4]
+            for recs, why in ((abstract_numbers, "No results section found; the abstract's reported figures used."),
+                              (conclusion_numbers, "No results section found; figures stated in the conclusion used."),
+                              (other_numbers, "No results section found; sentences reporting metric values used."),
+                              (in_sections(["Conclusion", "Future Scope", "Methodology", "General Content"], _OUTCOME, skip_other=True)[:4],
+                               "No results section or reported figures found; sentences stating the paper's outcomes used.")):
+                recs = clean_for("results", recs)
+                if recs:
+                    chosen, needs_review, reason = recs, True, why
+                    break
+        # the field opens with a sentence that reads on its own
+        chosen = _unique(chosen)
+        while chosen and not stands_alone(chosen[0]["text"]):
+            prev = chosen[0].get("prev")
+            if prev and stands_alone(prev["text"]) and not bad_sentence(prev["text"], "results") and prev not in chosen:
+                chosen = [prev] + chosen
+                break
+            chosen = chosen[1:]
         figs = key_figures(chosen + [r for r in abstract_recs if results_rx.search(r["text"])], dataset_names)
         prefix = f"Key figures: {'; '.join(figs)}. " if figs else ""
         table_refs: List[Dict[str, Any]] = []
@@ -823,40 +1119,63 @@ def build_summary(pages: Sequence[str], abstract: str = "", paper_type: Optional
     # Limitations
     def not_others(recs):  # "overcoming the limitations of existing IDS" is about other work
         return [r for r in recs if not _OTHERS_LIMITATION.search(r["text"])]
+    # limitation section -> "limitation / drawback" in the closing sections and results ->
+    # conclusion / discussion sentences about the paper's OWN work ("only tested on", "was not evaluated") -> Not found
+    def own_limits(recs):
+        return [r for r in recs if _OWN_LIMITATION.search(r["text"]) and not _ABOUT_OTHERS.search(r["text"])
+                and not _OTHERS_LIMITATION.search(r["text"]) and not re.search(r'\bnot only\b|\btheir\b', r["text"], re.IGNORECASE)
+                # a sentence naming baseline methods (not the paper's own, as named in its title) is about the baselines
+                and not (r["section"] in ("Results", "Experiments") and not re.search(r'\b(?:our|the proposed|proposed|we)\b', r["text"], re.IGNORECASE)
+                         and any(n.lower() not in (title or "").lower() for n in _BASELINE_NAMES.findall(r["text"]))
+                         and _BASELINE_NAMES.search(r["text"]))]
     lim_section = in_sections(["Limitations"], skip_other=True)
+    # "Advantages and Limitations of the Proposed Approach The proposed ..." run into a sentence: that sentence
+    # and the next few in its section are the paper's limitation discussion
+    if not lim_section:
+        for i, r in enumerate(own):
+            m = _INLINE_LIMITATION_HEADING.match(r["text"])
+            if m and r["section"] not in ("Introduction", "Related Work", "Abstract"):
+                rest = r["text"][m.end():]
+                lim_section = [dict(r, text=rest)] + [x for x in own[i + 1:i + 5] if x["section"] == r["section"]]
+                for prev, cur in zip(lim_section, lim_section[1:]):
+                    cur["prev"] = prev
+                lim_section = own_limits(lim_section) or lim_section[:2]
+                break
     lim_explicit = not_others(in_sections(closing + ["Results", "Experiments"], _EXPLICIT_LIMITATION, skip_other=True))
-    lim_loose = not_others(in_sections(closing, limit_rx, skip_other=True))
+    lim_explicit = [r for r in lim_explicit if not _ABOUT_OTHERS.search(r["text"])]
     # a "Challenges / Limitations" section before the paper's own method is usually background
     # about the field, not this paper's limitations
-    method_start = min((own.index(r) for r in own if r["section"] in ("Methodology", "Experiments", "Results")), default=None)
-    early = bool(lim_section) and method_start is not None and own.index(lim_section[0]) < method_start
+    method_start = min((position[id(r)] for r in own if r["section"] in ("Methodology", "Experiments", "Results")), default=None)
+    early = (bool(lim_section) and method_start is not None and id(lim_section[0]) in position
+             and position[id(lim_section[0])] < method_start)
     fields["limitations"] = (
-        _from(lim_section, early, "Taken from a challenges/limitations section that comes before the paper's own method; "
-                                  "it may describe the field rather than this paper.")
-        or _from(lim_explicit[:4])
-        or _from(lim_loose[:3], True, "No limitations section; sentences hinting at limitations used.")
-        or _from(in_sections(closing + ["Results"], _MORE_LIMITATION, skip_other=True)[:3], True,
-                 "Sentences in the conclusion or discussion that suggest a limitation; check them.")
-        or _from([r for r in in_sections(["Methodology", "Experiments", "Dataset", "General Content"],
-                                         _MORE_LIMITATION, this_work=True, skip_other=True)
-                  if not re.search(r'\bnot only\b|\btheir\b', r["text"], re.IGNORECASE)][:2], True,
-                 "Sentences about the paper's own work that suggest a limitation (from the method or experiments); check them.")
+        pick("limitations", lim_section, early, "Taken from a challenges/limitations section that comes before the paper's own method; "
+                                                "it may describe the field rather than this paper.")
+        or pick("limitations", lim_explicit[:4])
+        or pick("limitations", own_limits(in_sections(closing, skip_other=True))[:3], True,
+                "No limitations section; sentences in the conclusion about the paper's own shortcomings used.")
+        or pick("limitations", own_limits(in_sections(["Results", "Experiments"], skip_other=True))[:3], True,
+                "No limitations section; sentences in the results or discussion about the paper's own shortcomings used.")
+        or pick("limitations", [r for r in own_limits(in_sections(["Methodology", "Dataset", "General Content"],
+                                                                  this_work=True, skip_other=True))][:2], True,
+                "Sentences about the paper's own work that suggest a limitation (from the method or data description); check them.")
         or _missing()
     )
 
-    # Future work
+    # future-work section -> conclusion sentences ("in future", "we plan", "will be extended", "further work")
     fut_explicit = in_sections(closing, _EXPLICIT_FUTURE, skip_other=True)
     fut_section = in_sections(["Future Scope"], future_rx, skip_other=True)
     fut_loose = in_sections(closing + ["Results"], future_rx, skip_other=True)
     fields["future_work"] = (
-        _from(_unique(fut_section + fut_explicit)[:6])
-        or _from(fut_loose[:3], True, "Inferred from sentences about planned work; no explicit future-work statement.")
-        or (_from(in_sections(["Future Scope"])[:5], True, "First sentences of the future-directions section used.") if survey else None)
+        pick("future_work", _unique(fut_section + fut_explicit)[:6])
+        or pick("future_work", fut_loose[:3], True, "Inferred from sentences about planned work; no explicit future-work statement.")
+        or (pick("future_work", in_sections(["Future Scope"])[:5], True, "First sentences of the future-directions section used.") if survey else None)
         # in results and experiments "we will ..." usually describes the paper's own next step, so only
         # plain future-work wording counts there
-        or _from((in_sections(closing, _MORE_FUTURE, skip_other=True)
-                  + in_sections(["Results", "Experiments"], _STRONG_FUTURE, skip_other=True))[:3], True,
-                 "Sentences in the conclusion or discussion about planned work; check them.")
+        or pick("future_work", (in_sections(closing, _MORE_FUTURE, skip_other=True)
+                                + in_sections(["Results", "Experiments"], _STRONG_FUTURE, skip_other=True)
+                                + [r for r in abstract_recs if _STRONG_FUTURE.search(r["text"])])[:3], True,
+                "Sentences in the conclusion, discussion or abstract about planned work; check them.")
         or _missing()
     )
     return fields
