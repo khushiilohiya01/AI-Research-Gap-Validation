@@ -11,8 +11,9 @@ __pycache__/
 node_modules/
 frontend/dist/
 
-# Data: publisher PDFs (copyrighted, ~154 MB) and the local database
-data/
+# Data: publisher PDFs (copyrighted) and the local database; only the verified manifest is tracked
+data/*
+!data/manifest.csv
 *.db
 *.db-journal
 

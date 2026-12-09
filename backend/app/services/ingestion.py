@@ -1,6 +1,8 @@
 import os
 import re
+import csv
 import uuid
+import hashlib
 import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
@@ -272,6 +274,149 @@ def detect_section_heading(line: str) -> Optional[str]:
     return None
 
 
+# ---------------------------------------------------------------------------
+# Publication year
+# ---------------------------------------------------------------------------
+# The collection only holds papers published in this range
+MIN_PUBLICATION_YEAR = 2016
+MAX_PUBLICATION_YEAR = 2026
+
+# Any plausible year, so out-of-range years are found and reported instead of silently missed.
+# Not part of an ISSN/page range ("1992-8645") or a DOI ("cose.2023.103251").
+_YEAR_RX = re.compile(r'(?<![\d.])\b(19[5-9]\d|20\d\d)\b(?![\-–]\d)(?!\.\d)')
+
+# Lines that carry a date unrelated to publication ("Downloaded from ... on: Sep 15, 2026")
+_NOT_PUBLICATION_LINE = re.compile(r'\b(?:downloaded|accessed|retrieved)\b', re.IGNORECASE)
+
+# Phrases that introduce the paper's own date, strongest first
+_YEAR_CUES = [
+    re.compile(r'published(?:\s+online)?|available\s+online|date\s+of\s+publication|publication\s+date|posted\s+date', re.IGNORECASE),
+    re.compile(r'©|\bcopyright\b|\(c\)', re.IGNORECASE),
+    re.compile(r'\bvol(?:ume)?\.?\s*\d+|\bissue\b|arXiv:\d{4}\.\d{4,5}(?:v\d+)?\s*\[[^\]]*\]', re.IGNORECASE),
+    re.compile(r'\baccepted\b', re.IGNORECASE),
+    re.compile(r'\breceived\b|\bsubmitted\b', re.IGNORECASE),
+]
+_CUE_WINDOW = 60  # characters after a cue in which its year must appear
+
+# A year that belongs to a citation: "Smith et al., 2019", "(Check Point Research, 2023)", "[12] ... 2019"
+_MONTHS = r'(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?'
+# ("Journal (2023)" is a header, not a citation, so a bare "(year)" after a name is not treated as one)
+_CITATION_BEFORE = re.compile(
+    rf'(?:et\s+al\.?,?\s*\(?|\b(?!(?i:{_MONTHS})\b)[A-Z][A-Za-z\-]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z\-]+)?,\s*)$')
+
+
+def find_publication_year(text: str) -> Optional[int]:
+    """
+    The paper's own publication year from its opening pages.
+
+    Ignores "Downloaded on / Accessed / Retrieved" stamps, everything from the reference
+    list on, and years that belong to citations. A year next to a publication cue
+    ("Published", "©", "Vol. 8, 2020", "Accepted", "Received") wins over a bare year.
+    Returns the year as found, even if it is outside the collection's range; callers
+    decide whether to accept it.
+    """
+    kept = []
+    for line in text.splitlines():
+        if detect_section_heading(line) == "References":
+            break
+        if _NOT_PUBLICATION_LINE.search(line):
+            continue
+        kept.append(line)
+    body = "\n".join(kept)
+
+    def not_citation(m: "re.Match") -> bool:
+        return not _CITATION_BEFORE.search(body[max(0, m.start() - 40):m.start()])
+
+    for cue in _YEAR_CUES:
+        for c in cue.finditer(body):
+            for m in _YEAR_RX.finditer(body, c.end(), c.end() + _CUE_WINDOW):
+                if not_citation(m):
+                    return int(m.group(1))
+
+    for m in _YEAR_RX.finditer(body):
+        if not_citation(m):
+            return int(m.group(1))
+    return None
+
+
+def year_in_range(year: Optional[int]) -> bool:
+    return year is not None and MIN_PUBLICATION_YEAR <= year <= MAX_PUBLICATION_YEAR
+
+
+# ---------------------------------------------------------------------------
+# Verified metadata manifest (data/manifest.csv) and duplicate checks
+# ---------------------------------------------------------------------------
+MANIFEST_FIELDS = ["paper_id", "file_name", "title", "authors", "doi", "venue", "publication_year",
+                   "publication_month", "paper_type", "datasets_used", "keywords", "sha256", "verified_by"]
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def normalize_doi(doi: Optional[str]) -> Optional[str]:
+    if not doi:
+        return None
+    doi = re.sub(r'^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)', '', doi.strip(), flags=re.IGNORECASE)
+    return doi.lower().rstrip(".,;)") or None
+
+
+def _split_list(value: str) -> List[str]:
+    return [v.strip() for v in (value or "").split(";") if v.strip()]
+
+
+def _int_or_none(value: str) -> Optional[int]:
+    value = (value or "").strip()
+    return int(value) if value else None
+
+
+def load_manifest(path: Optional[Path]) -> List[Dict[str, Any]]:
+    """Read data/manifest.csv into typed entries. A missing file means no manifest."""
+    if not path or not Path(path).exists():
+        return []
+    entries = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if not (row.get("file_name") or "").strip():
+                continue
+            entries.append({
+                "paper_id": (row.get("paper_id") or "").strip() or None,
+                "file_name": row["file_name"].strip(),
+                "title": (row.get("title") or "").strip(),
+                "authors": (row.get("authors") or "").strip() or None,
+                "doi": (row.get("doi") or "").strip() or None,
+                "venue": (row.get("venue") or "").strip() or None,
+                "publication_year": _int_or_none(row.get("publication_year")),
+                "publication_month": _int_or_none(row.get("publication_month")),
+                "paper_type": (row.get("paper_type") or "").strip() or None,
+                "datasets_used": _split_list(row.get("datasets_used")),
+                "keywords": _split_list(row.get("keywords")),
+                "sha256": (row.get("sha256") or "").strip().lower() or None,
+                "verified_by": (row.get("verified_by") or "").strip() or None,
+            })
+    return entries
+
+
+def apply_manifest(data: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, Any]:
+    """Overwrite extracted metadata with the manifest's verified values (manifest wins)."""
+    if entry.get("title"):
+        data["title"] = entry["title"]
+        data["normalized_title"] = normalize_text(entry["title"])
+    data["authors"] = entry.get("authors")
+    data["doi"] = entry.get("doi")
+    data["publisher_source_url"] = f"https://doi.org/{entry['doi']}" if entry.get("doi") else None
+    for key in ("venue", "publication_year", "publication_month", "paper_type", "datasets_used", "keywords"):
+        data[key] = entry.get(key)
+    provenance = dict(data.get("metadata_provenance") or {})
+    provenance.update({"metadata_source": "manifest", "verified_by": entry.get("verified_by")})
+    data["metadata_provenance"] = provenance
+    return data
+
+
 def is_valid_meta_title(meta_title: str) -> bool:
     if not meta_title:
         return False
@@ -458,8 +603,27 @@ def build_analysis_fields(full_sections: List[Dict[str, Any]], abstract: str) ->
 
 
 class PaperIngestionService:
-    def __init__(self, data_dir: Optional[Path] = None):
-        self.data_dir = data_dir or settings.DATA_INPUT_DIR
+    def __init__(self, data_dir: Optional[Path] = None, manifest_path: Optional[Path] = None):
+        self.data_dir = Path(data_dir or settings.DATA_INPUT_DIR)
+        # data/manifest.csv sits next to data/input
+        self.manifest_path = Path(manifest_path) if manifest_path else self.data_dir.parent / "manifest.csv"
+
+    def _manifest_index(self) -> Dict[str, Dict[str, Dict[str, Any]]]:
+        entries = load_manifest(self.manifest_path)
+        return {
+            "by_file": {e["file_name"]: e for e in entries},
+            "by_hash": {e["sha256"]: e for e in entries if e["sha256"]},
+        }
+
+    @staticmethod
+    def _manifest_entry(index: Dict[str, Dict[str, Dict[str, Any]]], file_name: str, sha: str,
+                        results: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """The manifest row for this exact file: matched by name, or by hash if the file was renamed."""
+        entry = index["by_file"].get(file_name)
+        if entry and entry["sha256"] and entry["sha256"] != sha:
+            results["manifest_mismatches"].append({"file": file_name, "reason": "file content differs from the manifest's sha256; manifest row not used"})
+            entry = None
+        return entry or index["by_hash"].get(sha)
 
     def extract_paper(self, file_path: Path) -> Dict[str, Any]:
         """Extract metadata, sections, and structured claims from a single PDF using PyMuPDF or PyPDF."""
@@ -561,10 +725,9 @@ class PaperIngestionService:
             two_pages_text += "\n" + second_page_text
 
 
-        year_match = re.search(r'(?:©|published|copyright|accepted|conference|journal|vol\.?\s*\d+)?\s*(201[2-9]|202[0-6])\b', two_pages_text, re.IGNORECASE)
-        year = int(year_match.group(1)) if year_match else None
+        year = find_publication_year(two_pages_text)
         if not year:
-            fn_year = re.search(r'\b(201[2-9]|202[0-6])\b', filename)
+            fn_year = re.search(r'\b(201[6-9]|202[0-6])\b', filename)
             if fn_year:
                 year = int(fn_year.group(1))
 
@@ -663,6 +826,11 @@ class PaperIngestionService:
             "normalized_title": normalize_text(title),
             "authors": authors,
             "publication_year": year,
+            "publication_month": None,
+            "venue": None,
+            "paper_type": None,
+            "datasets_used": None,
+            "keywords": None,
             "abstract": abstract,
             "doi": doi,
             "publisher_source_url": f"https://doi.org/{doi}" if doi else None,
@@ -741,11 +909,20 @@ class PaperIngestionService:
                 results["failures"].append({"file": paper.file_name, "error": str(e)})
         return results
 
+    _METADATA_FIELDS = ("title", "normalized_title", "authors", "publication_year", "publication_month", "venue",
+                        "paper_type", "datasets_used", "keywords", "doi", "publisher_source_url")
+
     def ingest_dataset(self, db: Session, limit: Optional[int] = None, reprocess_existing: bool = False) -> Dict[str, Any]:
         """
         Ingest PDFs from data/input into the database.
-        New files get the next unused paper id; already-ingested files are skipped
-        unless reprocess_existing is set (which overwrites their titles and years).
+
+        - New files get the next unused paper id; already-ingested files are skipped
+          unless reprocess_existing is set.
+        - Files listed in data/manifest.csv take their metadata from the manifest
+          (it wins over PDF extraction and VERIFIED_TITLES).
+        - A file whose sha256 or DOI is already in the collection is refused as a duplicate.
+        - A paper whose publication year is outside 2016-2026 is refused and reported.
+        - Every paper gets its file_hash saved (also back-filled for skipped papers).
         """
         if not self.data_dir.exists():
             return {"status": "error", "message": f"Data directory {self.data_dir} does not exist."}
@@ -761,8 +938,14 @@ class PaperIngestionService:
             "skipped": 0,
             "failed": 0,
             "failures": [],
-            "new_papers": []
+            "new_papers": [],
+            "duplicates": [],
+            "rejected_years": [],
+            "missing_years": [],
+            "manifest_mismatches": [],
+            "from_manifest": 0,
         }
+        manifest = self._manifest_index()
 
         # Ids only ever increase, so a new paper can never take over another paper's id
         existing_ids = [int(m.group(1)) for (pid,) in db.query(Paper.paper_id).all() if (m := re.match(r"paper_(\d+)$", pid))]
@@ -770,49 +953,70 @@ class PaperIngestionService:
 
         for file_path in files:
             try:
+                sha = file_sha256(file_path)
                 existing = db.query(Paper).filter(Paper.file_name == file_path.name).first()
                 if existing and not reprocess_existing:
+                    if not existing.file_hash:
+                        existing.file_hash = sha
+                        db.commit()
                     results["skipped"] += 1
                     continue
+
+                others = db.query(Paper)
+                if existing:
+                    others = others.filter(Paper.paper_id != existing.paper_id)
+                same_file = others.filter(Paper.file_hash == sha).first()
+                if same_file:
+                    results["duplicates"].append({"file": file_path.name, "duplicate_of": same_file.paper_id, "by": "sha256"})
+                    continue
+
+                data = self.extract_paper(file_path)
+                entry = self._manifest_entry(manifest, file_path.name, sha, results)
+                if entry:
+                    apply_manifest(data, entry)
+                    results["from_manifest"] += 1
+
+                doi = normalize_doi(data["doi"])
+                if doi:
+                    same_doi = next((p for p in others.filter(Paper.doi.isnot(None)).all() if normalize_doi(p.doi) == doi), None)
+                    if same_doi:
+                        results["duplicates"].append({"file": file_path.name, "duplicate_of": same_doi.paper_id, "by": "doi", "doi": data["doi"]})
+                        continue
+
+                year = data["publication_year"]
+                if year is None:
+                    results["missing_years"].append({"file": file_path.name})
+                elif not year_in_range(year):
+                    results["rejected_years"].append({
+                        "file": file_path.name, "year": year,
+                        "reason": f"publication year {year} is outside {MIN_PUBLICATION_YEAR}-{MAX_PUBLICATION_YEAR}; not saved",
+                    })
+                    continue
+
                 if existing:
                     paper_id = existing.paper_id
+                    for key in self._METADATA_FIELDS:
+                        setattr(existing, key, data[key])
+                    existing.abstract = data["abstract"]
+                    existing.methodology_summary = data["methodology_summary"]
+                    existing.metadata_provenance = data["metadata_provenance"]
+                    existing.file_hash = sha
+                    results["updated"] += 1
                 else:
                     paper_id = f"paper_{next_number:03d}"
                     next_number += 1
-
-                data = self.extract_paper(file_path)
-
-                if existing:
-                    # Update
-                    existing.title = data["title"]
-                    existing.normalized_title = data["normalized_title"]
-                    existing.authors = data["authors"]
-                    existing.publication_year = data["publication_year"]
-                    existing.abstract = data["abstract"]
-                    existing.doi = data["doi"]
-                    existing.publisher_source_url = data["publisher_source_url"]
-                    existing.methodology_summary = data["methodology_summary"]
-                    existing.metadata_provenance = data["metadata_provenance"]
-                    paper_obj = existing
-                    results["updated"] += 1
-                else:
-                    paper_obj = Paper(
+                    db.add(Paper(
                         paper_id=paper_id,
-                        title=data["title"],
-                        normalized_title=data["normalized_title"],
-                        authors=data["authors"],
-                        publication_year=data["publication_year"],
+                        **{key: data[key] for key in self._METADATA_FIELDS},
                         abstract=data["abstract"],
-                        doi=data["doi"],
-                        publisher_source_url=data["publisher_source_url"],
                         local_file_path=data["local_file_path"],
                         file_name=data["file_name"],
                         full_text_available=True,
                         access_status=data["access_status"],
                         methodology_summary=data["methodology_summary"],
-                        metadata_provenance=data["metadata_provenance"]
-                    )
-                    db.add(paper_obj)
+                        metadata_provenance=data["metadata_provenance"],
+                        file_hash=sha,
+                    ))
                     results["ingested"] += 1
                     results["new_papers"].append({"paper_id": paper_id, "file": file_path.name})
 
@@ -827,4 +1031,55 @@ class PaperIngestionService:
                 results["failed"] += 1
                 results["failures"].append({"file": file_path.name, "error": str(e)})
 
+        return results
+
+    def apply_manifest_to_existing(self, db: Session) -> Dict[str, Any]:
+        """
+        Copy data/manifest.csv values onto papers already in the database (matched by
+        file name, keeping their paper_ids) and save every paper's file_hash.
+        Passages and summaries are left alone. Returns each changed value (old -> new).
+        """
+        manifest = self._manifest_index()
+        results = {"updated": 0, "unchanged": 0, "not_in_manifest": [], "manifest_mismatches": [],
+                   "rejected_years": [], "duplicates": [], "changes": []}
+        seen_hash: Dict[str, str] = {}
+        seen_doi: Dict[str, str] = {}
+        for paper in db.query(Paper).order_by(Paper.paper_id).all():
+            path = Path(paper.local_file_path)
+            if not path.exists():
+                path = self.data_dir / paper.file_name
+            sha = file_sha256(path) if path.exists() else None
+            if sha and sha in seen_hash:
+                results["duplicates"].append({"paper_id": paper.paper_id, "duplicate_of": seen_hash[sha], "by": "sha256"})
+            if sha:
+                seen_hash.setdefault(sha, paper.paper_id)
+
+            changed = False
+            if sha and paper.file_hash != sha:
+                results["changes"].append({"paper_id": paper.paper_id, "field": "file_hash", "old": paper.file_hash, "new": sha})
+                paper.file_hash = sha
+                changed = True
+
+            entry = self._manifest_entry(manifest, paper.file_name, sha, results) if sha else None
+            if not entry:
+                results["not_in_manifest"].append(paper.file_name)
+            elif not year_in_range(entry["publication_year"]):
+                results["rejected_years"].append({"paper_id": paper.paper_id, "year": entry["publication_year"]})
+            else:
+                data = apply_manifest({"metadata_provenance": paper.metadata_provenance}, entry)
+                for key in self._METADATA_FIELDS + ("metadata_provenance",):
+                    old, new = getattr(paper, key), data.get(key)
+                    if old != new:
+                        if key not in ("normalized_title", "publisher_source_url", "metadata_provenance"):
+                            results["changes"].append({"paper_id": paper.paper_id, "field": key, "old": old, "new": new})
+                        setattr(paper, key, new)
+                        changed = True
+
+            doi = normalize_doi(paper.doi)
+            if doi and doi in seen_doi:
+                results["duplicates"].append({"paper_id": paper.paper_id, "duplicate_of": seen_doi[doi], "by": "doi"})
+            if doi:
+                seen_doi.setdefault(doi, paper.paper_id)
+            results["updated" if changed else "unchanged"] += 1
+        db.commit()
         return results

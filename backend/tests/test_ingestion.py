@@ -17,10 +17,11 @@ def test_new_pdfs_get_fresh_ids_and_existing_papers_are_untouched(tmp_path):
 
     data_dir = tmp_path / "input"
     data_dir.mkdir()
-    real_pdf = sorted(settings.DATA_INPUT_DIR.glob("*.pdf"))[0]
+    # two different papers: an identical copy would now be refused as a duplicate
+    real_pdfs = sorted(settings.DATA_INPUT_DIR.glob("*.pdf"))[:2]
     # "a_existing.pdf" sorts first, so the old position-based ids would have given the new file paper_002
-    shutil.copy(real_pdf, data_dir / "a_existing.pdf")
-    shutil.copy(real_pdf, data_dir / "b_new.pdf")
+    shutil.copy(real_pdfs[0], data_dir / "a_existing.pdf")
+    shutil.copy(real_pdfs[1], data_dir / "b_new.pdf")
 
     db.add(Paper(paper_id="paper_002", title="Curated title", normalized_title="curated title",
                  publication_year=2024, local_file_path=str(data_dir / "a_existing.pdf"), file_name="a_existing.pdf"))

@@ -20,6 +20,13 @@ class Paper(Base):
     access_status = Column(String(64), default="verified_local_pdf")
     methodology_summary = Column(Text, nullable=True)
     metadata_provenance = Column(JSON, nullable=True)
+    # Verified bibliographic details (filled from data/manifest.csv when the file is listed there)
+    publication_month = Column(Integer, nullable=True)
+    venue = Column(Text, nullable=True)
+    paper_type = Column(String(32), nullable=True)  # experimental / survey / dataset
+    datasets_used = Column(JSON, nullable=True)  # list of dataset names
+    keywords = Column(JSON, nullable=True)  # list of the paper's own keywords
+    file_hash = Column(String(64), nullable=True, index=True)  # sha256 of the PDF
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships
