@@ -10,12 +10,20 @@ logger = logging.getLogger(__name__)
 NO_RESULTS_MESSAGE = "No relevant papers found in this collection."
 
 
+def _topic_message(total: int, lower: int) -> str:
+    strong = total - lower
+    if not lower:
+        return f"{total} papers match this topic."
+    return f"{strong} papers match this topic, followed by {lower} lower matches."
+
+
 class RetrievalAgent:
     """
     Agent 1 — Retrieval Agent.
     Searches the user's topic (or a title, or an author) directly over every paper's
-    title, abstract and keywords, after applying the filters, and returns all papers
-    scoring at least settings.SEARCH_MIN_SCORE.
+    title, abstract and keywords, after applying the filters. A topic query is accepted when
+    its best paper scores at least settings.SEARCH_MIN_SCORE; it then returns every paper at
+    or above that score, filled up to settings.SEARCH_MAX_RESULTS with lower matches.
     """
 
     def _ensure_index(self, db: Session):
@@ -34,6 +42,7 @@ class RetrievalAgent:
             paper_type=req.paper_type,
             sort=req.sort,
             min_score=settings.SEARCH_MIN_SCORE,
+            max_results=settings.SEARCH_MAX_RESULTS,
         )
         results = []
         for pid, score in found["results"]:
@@ -50,6 +59,7 @@ class RetrievalAgent:
                 paper_type=p["paper_type"],
                 relevance_score=score,
                 exact_title_match=pid in found["exact_ids"],
+                lower_match=pid in found["lower_ids"],
                 pdf_url=f"/api/papers/{pid}/pdf",
             ))
 
@@ -59,7 +69,7 @@ class RetrievalAgent:
 
         messages = {
             "exact": f"Exact title match, followed by {len(results) - len(found['exact_ids'])} related papers.",
-            "topic": f"{len(results)} papers match this topic.",
+            "topic": _topic_message(len(results), len(found["lower_ids"])),
             "author": f"{len(results)} papers by this author.",
             "browse": f"{len(results)} papers match the filters.",
         }

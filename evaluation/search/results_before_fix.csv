@@ -1,0 +1,166 @@
+system,query_id,kind,query,rejected,returned,p@5,p@10,r@10,ndcg@10,rr,unjudged_in_top10,top5
+current,t01,topic,federated learning intrusion detection,False,9,1.0,0.8,1.0,0.9768,,0,paper_073 paper_109 paper_158 paper_178 paper_175
+current,t02,topic,IoT intrusion detection with deep learning,False,39,0.8,0.8,0.4,0.8825,,0,paper_159 paper_133 paper_138 paper_016 paper_006
+current,t03,topic,DDoS attack detection,False,15,1.0,1.0,0.7143,1.0,,0,paper_157 paper_085 paper_002 paper_134 paper_012
+current,t04,topic,explainable AI for intrusion detection,False,9,1.0,0.8,1.0,0.9768,,0,paper_173 paper_169 paper_174 paper_147 paper_074
+current,t05,topic,zero-day attack detection,False,7,1.0,0.6,1.0,0.9188,,0,paper_139 paper_001 paper_117 paper_034 paper_092
+current,t06,topic,intrusion detection in software defined networks,False,11,1.0,1.0,0.9091,1.0,,0,paper_111 paper_146 paper_115 paper_125 paper_160
+current,t07,topic,intrusion detection for industrial control systems and SCADA,False,2,0.4,0.2,0.6667,0.5956,,0,paper_092 paper_086
+current,t08,topic,class imbalance in intrusion detection datasets,False,4,0.4,0.2,0.25,0.3874,,0,paper_130 paper_127 paper_165 paper_172
+current,t09,topic,feature selection for network intrusion detection,False,14,1.0,1.0,1.0,1.0,,0,paper_168 paper_102 paper_099 paper_128 paper_162
+current,t10,topic,lightweight intrusion detection for edge devices,False,2,0.4,0.2,0.2222,0.3749,,0,paper_176 paper_179
+current,t11,topic,adversarial attacks against intrusion detection systems,False,6,0.2,0.1,1.0,0.7943,,0,paper_069 paper_132 paper_107 paper_067 paper_034
+current,t12,topic,intrusion detection for medical IoT networks,False,18,0.8,0.4,1.0,0.9829,,0,paper_144 paper_060 paper_035 paper_138 paper_164
+current,t13,topic,privacy-preserving collaborative intrusion detection,False,2,0.4,0.2,0.25,0.4023,,0,paper_090 paper_178
+current,t14,topic,survey of deep learning intrusion detection,False,4,0.6,0.3,0.6,0.6536,,0,paper_036 paper_123 paper_154 paper_130
+current,t15,topic,unsupervised anomaly detection in network traffic,False,2,0.4,0.2,0.25,0.393,,0,paper_023 paper_089
+current,m01,method,autoencoder anomaly detection,False,10,1.0,0.8,0.6154,0.9134,,0,paper_022 paper_079 paper_023 paper_145 paper_021
+current,m02,method,hybrid CNN-LSTM intrusion detection,False,15,1.0,1.0,0.7143,1.0,,0,paper_007 paper_006 paper_059 paper_009 paper_005
+current,m03,method,random forest intrusion detection,False,9,0.8,0.4,0.8,0.8446,,0,paper_127 paper_010 paper_017 paper_153 paper_157
+current,m04,method,graph neural network intrusion detection,False,2,0.4,0.2,1.0,0.9073,,0,paper_072 paper_181
+current,m05,method,transformer-based intrusion detection,False,4,0.6,0.3,0.6,0.6722,,0,paper_067 paper_161 paper_181 paper_030
+current,m06,method,generative adversarial networks for intrusion detection,False,3,0.4,0.2,1.0,0.9073,,0,paper_069 paper_132 paper_165
+current,m07,method,reinforcement learning intrusion detection,False,1,0.2,0.1,1.0,1.0,,0,paper_155
+current,m08,method,XGBoost intrusion detection,False,5,0.6,0.3,1.0,0.9346,,0,paper_112 paper_129 paper_045 paper_136 paper_174
+current,d01,dataset,CICIDS2017 deep learning,False,6,0.8,0.5,0.4545,0.5806,,0,paper_151 paper_010 paper_056 paper_066 paper_139
+current,d02,dataset,NSL-KDD machine learning,False,11,1.0,1.0,0.4348,1.0,,0,paper_146 paper_126 paper_112 paper_139 paper_155
+current,d03,dataset,UNSW-NB15 feature selection,False,9,0.8,0.4,0.8,0.7988,,0,paper_136 paper_162 paper_128 paper_059 paper_148
+current,d04,dataset,ToN-IoT dataset,False,23,0.8,0.5,0.7143,0.7406,,0,paper_138 paper_166 paper_168 paper_006 paper_077
+current,d05,dataset,Bot-IoT intrusion detection,False,24,0.6,0.4,1.0,0.7809,,0,paper_117 paper_138 paper_033 paper_016 paper_143
+current,d06,dataset,CSE-CIC-IDS2018 evaluation,False,2,0.4,0.2,0.2857,0.414,,0,paper_130 paper_040
+current,d07,dataset,KDD Cup 99 intrusion detection,False,1,0.2,0.1,0.1429,0.2538,,0,paper_078
+current,e01,title,"Lucid: A Practical, Lightweight Deep Learning Solution for DDoS Attack Detection",False,4,0.2,0.1,1.0,1.0,1.0,0,paper_134 paper_058 paper_012 paper_002
+current,e02,title,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,False,1,0.2,0.1,1.0,1.0,1.0,0,paper_072
+current,e03,title,Reading between the fields,False,1,0.2,0.1,1.0,1.0,1.0,0,paper_092
+current,e04,title,Hybrid Isolation Forest - Application to Intrusion Detection,False,3,0.2,0.1,1.0,1.0,1.0,0,paper_100 paper_030 paper_010
+current,e05,title,A Deep Learning Approach to Network Intrusion Detection,False,17,0.2,0.1,1.0,1.0,1.0,0,paper_078 paper_029 paper_045 paper_062 paper_155
+current,a01,author,Julian Jang-Jaccard,False,3,0.6,0.3,1.0,1.0,,0,paper_162 paper_021 paper_155
+current,a02,author,Mohanad Sarhan,False,3,0.6,0.3,1.0,1.0,,0,paper_161 paper_072 paper_071
+current,a03,author,Ansam Khraisat,False,2,0.4,0.2,1.0,1.0,,0,paper_141 paper_117
+current,a04,author,Mamoun Alazab,False,2,0.4,0.2,1.0,1.0,,0,paper_129 paper_120
+current,a05,author,Hanan Hindy,False,1,0.2,0.1,1.0,1.0,,0,paper_139
+current,o01,off_topic,healthcare disease detection,True,0,,,,,,0,
+current,o02,off_topic,credit card fraud detection,True,0,,,,,,0,
+current,o03,off_topic,object detection in images,False,1,,,,,,1,paper_023
+current,o04,off_topic,fake news detection,True,0,,,,,,0,
+current,o05,off_topic,sentiment analysis of product reviews,True,0,,,,,,0,
+current,o06,off_topic,stock price prediction with LSTM,True,0,,,,,,0,
+current,o07,off_topic,crop yield prediction using machine learning,True,0,,,,,,0,
+current,o08,off_topic,face recognition with deep learning,True,0,,,,,,0,
+current,o09,off_topic,brain tumor segmentation in MRI images,True,0,,,,,,0,
+current,o10,off_topic,speech recognition with transformers,True,0,,,,,,0,
+current,o11,off_topic,road traffic accident prediction,True,0,,,,,,0,
+current,o12,off_topic,machine translation with neural networks,True,0,,,,,,0,
+current,o13,off_topic,weather forecasting with deep learning,True,0,,,,,,0,
+current,o14,off_topic,fault detection in wind turbines,True,0,,,,,,0,
+current,o15,off_topic,lane detection for autonomous driving,True,0,,,,,,0,
+bm25,t01,topic,federated learning intrusion detection,False,164,1.0,0.8,1.0,1.0,,0,paper_109 paper_178 paper_175 paper_177 paper_073
+bm25,t02,topic,IoT intrusion detection with deep learning,False,164,1.0,0.8,0.4,0.8553,,0,paper_159 paper_160 paper_133 paper_016 paper_175
+bm25,t03,topic,DDoS attack detection,False,164,1.0,1.0,0.7143,1.0,,0,paper_084 paper_134 paper_157 paper_085 paper_002
+bm25,t04,topic,explainable AI for intrusion detection,False,163,1.0,0.8,1.0,0.9679,,0,paper_147 paper_173 paper_169 paper_174 paper_074
+bm25,t05,topic,zero-day attack detection,False,164,1.0,0.5,0.8333,0.9102,,0,paper_139 paper_001 paper_117 paper_076 paper_034
+bm25,t06,topic,intrusion detection in software defined networks,False,163,1.0,0.9,0.8182,0.9364,,0,paper_115 paper_113 paper_065 paper_106 paper_160
+bm25,t07,topic,intrusion detection for industrial control systems and SCADA,False,163,0.6,0.3,1.0,0.8971,,0,paper_086 paper_092 paper_005 paper_113 paper_032
+bm25,t08,topic,class imbalance in intrusion detection datasets,False,164,0.6,0.5,0.625,0.7507,,0,paper_127 paper_130 paper_165 paper_152 paper_010
+bm25,t09,topic,feature selection for network intrusion detection,False,164,1.0,0.6,0.6,0.797,,0,paper_102 paper_168 paper_128 paper_124 paper_099
+bm25,t10,topic,lightweight intrusion detection for edge devices,False,164,1.0,0.7,0.7778,0.9028,,0,paper_179 paper_176 paper_116 paper_058 paper_175
+bm25,t11,topic,adversarial attacks against intrusion detection systems,False,164,0.2,0.1,1.0,0.8093,,0,paper_069 paper_132 paper_034 paper_165 paper_032
+bm25,t12,topic,intrusion detection for medical IoT networks,False,164,0.8,0.4,1.0,1.0,,0,paper_144 paper_164 paper_035 paper_060 paper_013
+bm25,t13,topic,privacy-preserving collaborative intrusion detection,False,163,1.0,0.8,1.0,0.9752,,0,paper_090 paper_178 paper_042 paper_114 paper_177
+bm25,t14,topic,survey of deep learning intrusion detection,False,164,0.6,0.4,0.8,0.7896,,0,paper_036 paper_123 paper_074 paper_130 paper_154
+bm25,t15,topic,unsupervised anomaly detection in network traffic,False,164,0.8,0.6,0.75,0.864,,0,paper_023 paper_089 paper_163 paper_021 paper_001
+bm25,m01,method,autoencoder anomaly detection,False,163,0.8,0.8,0.6154,0.8944,,0,paper_079 paper_163 paper_022 paper_045 paper_060
+bm25,m02,method,hybrid CNN-LSTM intrusion detection,False,163,1.0,0.8,0.5714,0.9113,,0,paper_006 paper_013 paper_053 paper_005 paper_007
+bm25,m03,method,random forest intrusion detection,False,163,0.8,0.5,1.0,0.9368,,0,paper_127 paper_017 paper_010 paper_153 paper_157
+bm25,m04,method,graph neural network intrusion detection,False,164,0.4,0.2,1.0,1.0,,0,paper_072 paper_181 paper_087 paper_122 paper_027
+bm25,m05,method,transformer-based intrusion detection,False,164,0.6,0.5,1.0,0.9141,,0,paper_067 paper_161 paper_181 paper_047 paper_030
+bm25,m06,method,generative adversarial networks for intrusion detection,False,163,0.4,0.2,1.0,0.9733,,0,paper_069 paper_132 paper_165 paper_067 paper_107
+bm25,m07,method,reinforcement learning intrusion detection,False,164,0.2,0.1,1.0,1.0,,0,paper_155 paper_094 paper_156 paper_045 paper_066
+bm25,m08,method,XGBoost intrusion detection,False,163,0.6,0.3,1.0,0.9355,,0,paper_129 paper_045 paper_112 paper_174 paper_136
+bm25,d01,dataset,CICIDS2017 deep learning,False,133,1.0,0.8,0.7273,0.9036,,0,paper_056 paper_010 paper_139 paper_172 paper_050
+bm25,d02,dataset,NSL-KDD machine learning,False,137,1.0,0.9,0.3913,0.9576,,0,paper_012 paper_126 paper_155 paper_146 paper_108
+bm25,d03,dataset,UNSW-NB15 feature selection,False,61,0.6,0.4,0.8,0.9116,,0,paper_162 paper_136 paper_128 paper_008 paper_059
+bm25,d04,dataset,ToN-IoT dataset,False,101,1.0,0.5,0.7143,0.7785,,0,paper_138 paper_168 paper_164 paper_166 paper_006
+bm25,d05,dataset,Bot-IoT intrusion detection,False,164,0.6,0.4,1.0,0.7731,,0,paper_178 paper_117 paper_033 paper_137 paper_143
+bm25,d06,dataset,CSE-CIC-IDS2018 evaluation,False,41,0.6,0.5,0.7143,0.7681,,0,paper_130 paper_131 paper_040 paper_062 paper_071
+bm25,d07,dataset,KDD Cup 99 intrusion detection,False,163,0.6,0.3,0.4286,0.5434,,0,paper_078 paper_038 paper_131 paper_108 paper_140
+bm25,e01,title,"Lucid: A Practical, Lightweight Deep Learning Solution for DDoS Attack Detection",False,164,0.2,0.1,1.0,1.0,1.0,0,paper_134 paper_058 paper_038 paper_049 paper_012
+bm25,e02,title,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,False,164,0.2,0.1,1.0,1.0,1.0,0,paper_072 paper_087 paper_181 paper_034 paper_093
+bm25,e03,title,Reading between the fields,False,3,0.2,0.1,1.0,1.0,1.0,0,paper_092 paper_091 paper_057
+bm25,e04,title,Hybrid Isolation Forest - Application to Intrusion Detection,False,163,0.2,0.1,1.0,1.0,1.0,0,paper_100 paper_022 paper_030 paper_127 paper_010
+bm25,e05,title,A Deep Learning Approach to Network Intrusion Detection,False,164,0.0,0.1,1.0,0.3562,0.1667,0,paper_045 paper_155 paper_110 paper_094 paper_029
+bm25,a01,author,Julian Jang-Jaccard,False,3,0.6,0.3,1.0,1.0,,0,paper_155 paper_162 paper_021
+bm25,a02,author,Mohanad Sarhan,False,3,0.6,0.3,1.0,1.0,,0,paper_072 paper_161 paper_071
+bm25,a03,author,Ansam Khraisat,False,2,0.4,0.2,1.0,1.0,,0,paper_117 paper_141
+bm25,a04,author,Mamoun Alazab,False,4,0.4,0.2,1.0,1.0,,0,paper_129 paper_120 paper_117 paper_141
+bm25,a05,author,Hanan Hindy,False,1,0.2,0.1,1.0,1.0,,0,paper_139
+bm25,o01,off_topic,healthcare disease detection,False,164,,,,,,10,paper_144 paper_060 paper_035 paper_178 paper_131
+bm25,o02,off_topic,credit card fraud detection,False,163,,,,,,10,paper_082 paper_041 paper_092 paper_069 paper_117
+bm25,o03,off_topic,object detection in images,False,163,,,,,,10,paper_023 paper_082 paper_041 paper_092 paper_069
+bm25,o04,off_topic,fake news detection,False,163,,,,,,10,paper_082 paper_041 paper_092 paper_069 paper_117
+bm25,o05,off_topic,sentiment analysis of product reviews,False,38,,,,,,10,paper_038 paper_074 paper_030 paper_121 paper_149
+bm25,o06,off_topic,stock price prediction with LSTM,False,47,,,,,,10,paper_147 paper_088 paper_112 paper_129 paper_097
+bm25,o07,off_topic,crop yield prediction using machine learning,False,154,,,,,,10,paper_147 paper_126 paper_129 paper_110 paper_181
+bm25,o08,off_topic,face recognition with deep learning,False,133,,,,,,10,paper_043 paper_005 paper_123 paper_172 paper_062
+bm25,o09,off_topic,brain tumor segmentation in MRI images,False,1,,,,,,1,paper_023
+bm25,o10,off_topic,speech recognition with transformers,False,6,,,,,,6,paper_032 paper_005 paper_039 paper_062 paper_013
+bm25,o11,off_topic,road traffic accident prediction,False,39,,,,,,10,paper_088 paper_147 paper_181 paper_112 paper_129
+bm25,o12,off_topic,machine translation with neural networks,False,135,,,,,,10,paper_072 paper_038 paper_029 paper_094 paper_043
+bm25,o13,off_topic,weather forecasting with deep learning,False,132,,,,,,10,paper_045 paper_133 paper_029 paper_155 paper_123
+bm25,o14,off_topic,fault detection in wind turbines,False,163,,,,,,10,paper_082 paper_041 paper_092 paper_069 paper_117
+bm25,o15,off_topic,lane detection for autonomous driving,False,163,,,,,,10,paper_155 paper_058 paper_073 paper_082 paper_041
+baseline-v1,t01,topic,federated learning intrusion detection,False,5,1.0,0.5,0.625,0.7104,,0,paper_164 paper_109 paper_073 paper_178 paper_177
+baseline-v1,t02,topic,IoT intrusion detection with deep learning,False,5,1.0,0.5,0.25,0.6489,,0,paper_133 paper_166 paper_016 paper_160 paper_051
+baseline-v1,t03,topic,DDoS attack detection,False,5,1.0,0.5,0.3571,0.6489,,0,paper_002 paper_012 paper_134 paper_085 paper_114
+baseline-v1,t04,topic,explainable AI for intrusion detection,False,5,1.0,0.5,0.625,0.7104,,0,paper_107 paper_174 paper_147 paper_173 paper_169
+baseline-v1,t05,topic,zero-day attack detection,False,2,0.4,0.2,0.3333,0.4387,,0,paper_139 paper_001
+baseline-v1,t06,topic,intrusion detection in software defined networks,False,5,1.0,0.5,0.4545,0.6489,,0,paper_106 paper_115 paper_146 paper_114 paper_113
+baseline-v1,t07,topic,intrusion detection for industrial control systems and SCADA,False,1,0.2,0.1,0.3333,0.3652,,0,paper_086
+baseline-v1,t08,topic,class imbalance in intrusion detection datasets,False,1,0.0,0.0,0.0,0.0,,0,paper_047
+baseline-v1,t09,topic,feature selection for network intrusion detection,False,5,1.0,0.5,0.5,0.6489,,0,paper_128 paper_162 paper_099 paper_143 paper_102
+baseline-v1,t10,topic,lightweight intrusion detection for edge devices,False,4,0.8,0.4,0.4444,0.5888,,0,paper_176 paper_116 paper_179 paper_082
+baseline-v1,t11,topic,adversarial attacks against intrusion detection systems,False,5,0.2,0.1,1.0,0.5834,,0,paper_107 paper_132 paper_069 paper_034 paper_067
+baseline-v1,t12,topic,intrusion detection for medical IoT networks,False,6,0.2,0.1,0.25,0.3904,,0,paper_144 paper_081 paper_117 paper_137 paper_158
+baseline-v1,t13,topic,privacy-preserving collaborative intrusion detection,False,2,0.4,0.2,0.25,0.4023,,0,paper_090 paper_178
+baseline-v1,t14,topic,survey of deep learning intrusion detection,False,5,0.6,0.3,0.6,0.6906,,0,paper_036 paper_123 paper_154 paper_130 paper_074
+baseline-v1,t15,topic,unsupervised anomaly detection in network traffic,False,4,0.8,0.4,0.5,0.6172,,0,paper_023 paper_089 paper_021 paper_079
+baseline-v1,m01,method,autoencoder anomaly detection,False,5,1.0,0.5,0.3846,0.6489,,0,paper_023 paper_163 paper_022 paper_079 paper_021
+baseline-v1,m02,method,hybrid CNN-LSTM intrusion detection,False,5,1.0,0.5,0.3571,0.6489,,0,paper_005 paper_009 paper_059 paper_013 paper_014
+baseline-v1,m03,method,random forest intrusion detection,False,5,0.8,0.4,0.8,0.7731,,0,paper_010 paper_127 paper_153 paper_157 paper_156
+baseline-v1,m04,method,graph neural network intrusion detection,False,6,0.4,0.2,1.0,1.0,,0,paper_072 paper_181 paper_087 paper_034 paper_122
+baseline-v1,m05,method,transformer-based intrusion detection,False,5,0.8,0.4,0.8,0.7951,,0,paper_161 paper_179 paper_181 paper_067 paper_047
+baseline-v1,m06,method,generative adversarial networks for intrusion detection,False,2,0.4,0.2,1.0,0.9073,,0,paper_132 paper_069
+baseline-v1,m07,method,reinforcement learning intrusion detection,False,6,0.2,0.1,1.0,1.0,,0,paper_155 paper_078 paper_033 paper_062 paper_045
+baseline-v1,m08,method,XGBoost intrusion detection,False,2,0.4,0.2,0.6667,0.6466,,0,paper_112 paper_129
+baseline-v1,d01,dataset,CICIDS2017 deep learning,False,1,0.2,0.1,0.0909,0.2201,,0,paper_037
+baseline-v1,d02,dataset,NSL-KDD machine learning,False,5,0.8,0.4,0.1739,0.5389,,0,paper_012 paper_053 paper_059 paper_115 paper_119
+baseline-v1,d03,dataset,UNSW-NB15 feature selection,False,4,0.6,0.3,0.6,0.6403,,0,paper_136 paper_162 paper_059 paper_148
+baseline-v1,d04,dataset,ToN-IoT dataset,False,7,0.4,0.3,0.4286,0.4653,,0,paper_138 paper_136 paper_166 paper_077 paper_151
+baseline-v1,d05,dataset,Bot-IoT intrusion detection,False,4,0.4,0.2,0.5,0.6024,,0,paper_033 paper_016 paper_178 paper_143
+baseline-v1,d06,dataset,CSE-CIC-IDS2018 evaluation,False,2,0.4,0.2,0.2857,0.414,,0,paper_040 paper_130
+baseline-v1,d07,dataset,KDD Cup 99 intrusion detection,False,4,0.4,0.2,0.2857,0.3208,,0,paper_038 paper_068 paper_078 paper_131
+baseline-v1,e01,title,"Lucid: A Practical, Lightweight Deep Learning Solution for DDoS Attack Detection",False,4,0.2,0.1,1.0,1.0,1.0,0,paper_134 paper_058 paper_012 paper_002
+baseline-v1,e02,title,E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT,False,6,0.2,0.1,1.0,1.0,1.0,1,paper_072 paper_181 paper_087 paper_034 paper_122
+baseline-v1,e03,title,Reading between the fields,False,1,0.2,0.1,1.0,1.0,1.0,0,paper_092
+baseline-v1,e04,title,Hybrid Isolation Forest - Application to Intrusion Detection,False,3,0.2,0.1,1.0,1.0,1.0,0,paper_100 paper_010 paper_153
+baseline-v1,e05,title,A Deep Learning Approach to Network Intrusion Detection,False,7,0.2,0.1,1.0,1.0,1.0,0,paper_078 paper_062 paper_045 paper_155 paper_033
+baseline-v1,a01,author,Julian Jang-Jaccard,True,0,0.0,0.0,0.0,0.0,,0,
+baseline-v1,a02,author,Mohanad Sarhan,True,0,0.0,0.0,0.0,0.0,,0,
+baseline-v1,a03,author,Ansam Khraisat,True,0,0.0,0.0,0.0,0.0,,0,
+baseline-v1,a04,author,Mamoun Alazab,True,0,0.0,0.0,0.0,0.0,,0,
+baseline-v1,a05,author,Hanan Hindy,True,0,0.0,0.0,0.0,0.0,,0,
+baseline-v1,o01,off_topic,healthcare disease detection,True,0,,,,,,0,
+baseline-v1,o02,off_topic,credit card fraud detection,True,0,,,,,,0,
+baseline-v1,o03,off_topic,object detection in images,True,0,,,,,,0,
+baseline-v1,o04,off_topic,fake news detection,True,0,,,,,,0,
+baseline-v1,o05,off_topic,sentiment analysis of product reviews,True,0,,,,,,0,
+baseline-v1,o06,off_topic,stock price prediction with LSTM,True,0,,,,,,0,
+baseline-v1,o07,off_topic,crop yield prediction using machine learning,True,0,,,,,,0,
+baseline-v1,o08,off_topic,face recognition with deep learning,True,0,,,,,,0,
+baseline-v1,o09,off_topic,brain tumor segmentation in MRI images,True,0,,,,,,0,
+baseline-v1,o10,off_topic,speech recognition with transformers,True,0,,,,,,0,
+baseline-v1,o11,off_topic,road traffic accident prediction,True,0,,,,,,0,
+baseline-v1,o12,off_topic,machine translation with neural networks,False,1,,,,,,1,paper_164
+baseline-v1,o13,off_topic,weather forecasting with deep learning,True,0,,,,,,0,
+baseline-v1,o14,off_topic,fault detection in wind turbines,True,0,,,,,,0,
+baseline-v1,o15,off_topic,lane detection for autonomous driving,True,0,,,,,,0,

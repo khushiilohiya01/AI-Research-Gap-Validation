@@ -44,7 +44,7 @@ export default function SearchResults({
       <div className="paper-list">
         {results.map((paper, i) => {
           const isSelected = selectedPaperIds.includes(paper.paper_id);
-          const pct = paper.relevance_score == null ? null : Math.round(paper.relevance_score * 100);
+          const pct = paper.relevance_score == null ? null : Math.floor(paper.relevance_score * 100);
           return (
             <article
               key={paper.paper_id}
@@ -79,6 +79,11 @@ export default function SearchResults({
                         <span className="relevance-fill" style={{ width: `${pct}%`, display: 'block' }} />
                       </span>
                       {pct}% match
+                    </span>
+                  )}
+                  {paper.lower_match && (
+                    <span className="lower-match-tag" title="Scored below the usual match level; shown because it may still be related">
+                      Lower match
                     </span>
                   )}
                   {paper.paper_type && paper.paper_type !== 'experimental' && (

@@ -53,19 +53,71 @@ def test_topic_query_finds_papers_directly(query):
 def test_topic_results_are_about_the_topic():
     # only title, abstract and keywords are searched, so the topic must appear there
     for r in search("federated learning")["results"]:
+        if r["lower_match"]:
+            continue
         p = hybrid_index.papers_cache[r["paper_id"]]
         text = f"{p['title']} {p['abstract']} {' '.join(p['keywords'])}".lower()
         assert "federated" in text, r["title"]
 
 
 # ---------------------------------------------------------------- scoring
-def test_all_results_pass_the_fixed_minimum_and_are_not_capped_at_15():
-    data = search("network intrusion detection")
+def above_minimum(query):
+    return {pid for pid, s in hybrid_index.score_papers(query).items() if s >= settings.SEARCH_MIN_SCORE}
+
+
+@pytest.mark.parametrize("query", ["network intrusion detection", "IoT intrusion detection",
+                                   "lightweight intrusion detection for edge devices", "federated learning"])
+def test_all_strong_matches_are_shown_then_lower_matches_fill_up_to_the_limit(query):
+    data = search(query)
+    strong = above_minimum(query)
+    shown = [r["paper_id"] for r in data["results"]]
+    # every paper at or above the minimum is shown, never cut by the limit
+    assert {r["paper_id"] for r in data["results"] if not r["lower_match"]} == strong
+    # lower matches only fill the list up to SEARCH_MAX_RESULTS
+    assert len(shown) == max(len(strong), settings.SEARCH_MAX_RESULTS)
     scores = [r["relevance_score"] for r in data["results"]]
-    assert data["total"] == len(scores) > 15
     assert data["min_score"] == settings.SEARCH_MIN_SCORE
-    assert all(s >= settings.SEARCH_MIN_SCORE for s in scores)
     assert scores == sorted(scores, reverse=True)
+    assert all(r["lower_match"] == (r["paper_id"] not in strong) for r in data["results"])
+
+
+def test_broad_query_with_more_strong_matches_than_the_limit_has_no_lower_matches():
+    data = search("IoT intrusion detection")
+    assert data["total"] > settings.SEARCH_MAX_RESULTS
+    assert not any(r["lower_match"] for r in data["results"])
+    assert data["message"] == f"{data['total']} papers match this topic."
+
+
+def test_weak_papers_are_shown_as_lower_matches_after_the_strong_ones():
+    # few papers pass 0.40 for this query; it used to return only those
+    query = "lightweight intrusion detection for edge devices"
+    data = search(query)
+    assert data["status"] == "matched" and data["total"] == settings.SEARCH_MAX_RESULTS
+    flags = [r["lower_match"] for r in data["results"]]
+    assert not flags[0] and any(flags)
+    assert flags == sorted(flags)  # every strong match comes before every lower match
+    strong = sum(1 for f in flags if not f)
+    assert data["message"] == f"{strong} papers match this topic, followed by {settings.SEARCH_MAX_RESULTS - strong} lower matches."
+    # the strong matches are exactly the papers at or above the minimum
+    scores = hybrid_index.score_papers(query)
+    above = {pid for pid, s in scores.items() if round(s, 4) >= settings.SEARCH_MIN_SCORE}
+    assert {r["paper_id"] for r in data["results"] if not r["lower_match"]} == above
+
+
+def test_rejection_depends_only_on_the_best_paper_score():
+    found = hybrid_index.search("lightweight intrusion detection for edge devices", min_score=settings.SEARCH_MIN_SCORE)
+    best = found["results"][0][1]
+    # a minimum just above the best paper rejects the query; just at it, the query is accepted with a full list
+    assert hybrid_index.search("lightweight intrusion detection for edge devices", min_score=best + 0.001)["match_type"] == "none"
+    kept = hybrid_index.search("lightweight intrusion detection for edge devices", min_score=best, max_results=5)
+    assert kept["match_type"] == "topic" and len(kept["results"]) == 5 and len(kept["lower_ids"]) == 4
+
+
+def test_exact_title_counts_towards_the_result_limit():
+    title = hybrid_index.papers_cache["paper_072"]["title"]
+    data = search(title)
+    assert data["results"][0]["exact_title_match"] and not data["results"][0]["lower_match"]
+    assert data["total"] <= settings.SEARCH_MAX_RESULTS
 
 
 def test_generic_research_words_weigh_little():
@@ -115,8 +167,10 @@ def test_year_filter():
     data = search("intrusion detection", year_from=2016, year_to=2019)
     assert data["results"]
     assert all(2016 <= r["publication_year"] <= 2019 for r in data["results"])
-    unfiltered = {r["paper_id"] for r in search("intrusion detection")["results"]}
-    assert {r["paper_id"] for r in data["results"]} <= unfiltered
+    # the filter only removes papers: the strong matches are the unfiltered papers above the minimum
+    scores = hybrid_index.score_papers("intrusion detection")
+    assert all(scores[r["paper_id"]] >= settings.SEARCH_MIN_SCORE - 1e-4
+               for r in data["results"] if not r["lower_match"])
 
 
 def test_author_filter_is_a_partial_name_match():
@@ -180,7 +234,8 @@ def test_filter_menu_values():
 
 # ---------------------------------------------------------------- synonyms
 def ids(query, **filters):
-    return {r["paper_id"] for r in search(query, **filters)["results"]}
+    """The query's strong matches (lower matches left out)."""
+    return {r["paper_id"] for r in search(query, **filters)["results"] if not r["lower_match"]}
 
 
 def test_zero_day_finds_papers_that_say_unknown_or_novel_attacks():
@@ -212,7 +267,7 @@ def test_sdn_and_software_defined_networking_are_the_same_topic():
 def test_survey_with_one_side_mention_ranks_below_papers_about_the_topic():
     # a general IDS survey that mentions federated learning in one abstract sentence is not a federated paper
     side = set(hybrid_index.side_mention_surveys("federated learning"))
-    ids = [r["paper_id"] for r in search("federated learning")["results"]]
+    ids = [r["paper_id"] for r in search("federated learning")["results"] if not r["lower_match"]]
     assert "paper_032" in side and "paper_032" not in ids
     assert "paper_073" not in side and "paper_073" in ids  # a survey *about* federated learning stays
 

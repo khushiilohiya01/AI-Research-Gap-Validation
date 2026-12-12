@@ -24,6 +24,7 @@ class PaperSearchResult(BaseModel):
     paper_type: Optional[str] = None
     relevance_score: Optional[float] = None  # None when browsing or listing an author's papers
     exact_title_match: bool = False
+    lower_match: bool = False  # scored below the search's min_score; shown after the stronger matches
     pdf_url: str  # "/api/papers/{paper_id}/pdf"
 
 

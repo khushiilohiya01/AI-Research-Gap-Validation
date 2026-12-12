@@ -20,10 +20,13 @@ class Settings:
     # Search & Selection Limits
     MIN_COMPARISON_PAPERS: int = int(os.getenv("MIN_COMPARISON_PAPERS", "2"))
     MAX_COMPARISON_PAPERS: int = int(os.getenv("MAX_COMPARISON_PAPERS", "4"))
-    # Paper search: every paper scoring at least this (0..1, BM25 + embeddings combined) is
-    # returned. 0.40 keeps papers that share the query's distinctive topic and drops papers
-    # that only share domain-wide words ("intrusion", "attack", "deep learning").
+    # Paper search (scores 0..1, BM25 + embeddings combined). A topic query is rejected when its
+    # best paper scores below SEARCH_MIN_SCORE: 0.40 separates papers that share the query's
+    # distinctive topic from papers that only share domain-wide words ("intrusion", "deep learning").
     SEARCH_MIN_SCORE: float = float(os.getenv("SEARCH_MIN_SCORE", "0.40"))
+    # An accepted query shows every paper at or above SEARCH_MIN_SCORE; if that is fewer than
+    # this, it is filled up to this many with the next-best papers, marked as lower matches.
+    SEARCH_MAX_RESULTS: int = int(os.getenv("SEARCH_MAX_RESULTS", "20"))
     # Paper embeddings are computed once and reused across restarts while the text is unchanged
     EMBEDDING_CACHE: Path = BASE_DIR / "backend" / "embedding_cache.npz"
 

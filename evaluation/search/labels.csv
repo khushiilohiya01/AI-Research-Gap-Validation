@@ -1,0 +1,1133 @@
+query_id,paper_id,label,reason
+t01,paper_001,0,No federated learning
+t01,paper_002,0,No federated learning
+t01,paper_005,0,No federated learning
+t01,paper_006,0,No federated learning
+t01,paper_007,0,No federated learning
+t01,paper_008,0,No federated learning
+t01,paper_009,0,No federated learning
+t01,paper_010,0,No federated learning
+t01,paper_012,0,No federated learning
+t01,paper_016,0,No federated learning
+t01,paper_029,0,No federated learning
+t01,paper_032,1,DL IDS survey; federated learning is a keyword and discussed
+t01,paper_034,0,No federated learning
+t01,paper_042,2,FL-trained hybrid IDS for IIoT is main contribution
+t01,paper_045,0,No federated learning
+t01,paper_066,0,No federated learning
+t01,paper_067,0,No federated learning
+t01,paper_073,2,Survey dedicated to federated learning for IDS
+t01,paper_076,1,Multi-agent online IDS; FL is one component for knowledge sharing
+t01,paper_094,0,No federated learning
+t01,paper_109,2,Blockchain-audited federated learning IDS is the main topic
+t01,paper_110,0,No federated learning
+t01,paper_155,0,No federated learning
+t01,paper_156,0,No federated learning
+t01,paper_158,2,FL-based IDS for IIoT is the main contribution
+t01,paper_164,2,Blockchain-driven federated learning IDS for IoMT
+t01,paper_175,2,Evaluation of FL-based IDS on IoT devices
+t01,paper_177,2,Neuro-symbolic federated learning IDS for CubeSats
+t01,paper_178,2,Privacy-preserving FL for collaborative NIDS
+t02,paper_001,0,Generic network anomaly DL; IoT only mentioned in passing
+t02,paper_002,0,DDoS deep learning on generic datasets; no IoT focus
+t02,paper_005,0,"Smart grid SCADA IDS, not IoT"
+t02,paper_006,2,Hybrid CNN-LSTM IDS for IIoT networks
+t02,paper_008,0,Generic CNN-LSTM-attention IDS on UNSW-NB15; no IoT
+t02,paper_013,2,CNN-LSTM-attention IDS for wireless IoT sensor networks
+t02,paper_014,2,CNN-LSTM IDS for IoT networks
+t02,paper_016,2,Sparse autoencoder + CNN anomaly IDS for IoT
+t02,paper_029,0,General DL IDS review; no IoT focus
+t02,paper_032,1,DL IDS survey with IoT as one covered domain
+t02,paper_033,1,CNN IDS evaluated only on IoT dataset NF-BoT-IoT
+t02,paper_034,0,Generic DL NIDS; IoT endpoints only motivation
+t02,paper_039,2,CNN-LSTM IDS for IoT on CICIoT2023
+t02,paper_042,2,Hybrid DL federated IDS for IIoT
+t02,paper_045,0,Generic DL/ML anomaly NIDS on CIC-IDS2017
+t02,paper_049,2,CNN-LSTM classification of IoT DDoS attacks
+t02,paper_050,2,CNN-BiLSTM DDoS detection in IoT
+t02,paper_051,2,Deep learning IDS for IoT networks
+t02,paper_060,2,Autoencoder-LSTM IDS for IoMT (healthcare IoT)
+t02,paper_078,0,Deep autoencoder NIDS on KDD; no IoT
+t02,paper_081,2,CNN-based intrusion detection for IoT
+t02,paper_094,0,RNN IDS on NSL-KDD; no IoT
+t02,paper_104,1,"IoT IDS review focused on architectures, not deep learning"
+t02,paper_133,2,Deep learning DoS detection in IoT networks
+t02,paper_138,1,IoT/IIoT dataset paper; DL is only evaluation
+t02,paper_141,1,IoT IDS survey; DL one of techniques reviewed
+t02,paper_143,2,CNN feature extraction + Aquila selection for IoT IDS
+t02,paper_145,1,Autoencoder NIDS study partly on IoT datasets
+t02,paper_155,0,Deep Q-learning NIDS on NSL-KDD; no IoT
+t02,paper_158,2,Federated neural-network IDS for IIoT
+t02,paper_159,2,Deep fully connected IDS for IoT
+t02,paper_160,2,LSTM SDN-based IDS for IoT networks
+t02,paper_165,2,LSTM IDS developed for IoT networks
+t02,paper_166,2,Hybrid deep learning IDS for IoT
+t02,paper_168,1,"IoT IDS but classical ML feature reduction, not DL"
+t02,paper_170,0,Generic LSTM anomaly NIDS; BoT-IoT one of four datasets
+t02,paper_171,0,Generic Attention-CNN-LSTM NIDS; BoT-IoT one of three datasets
+t02,paper_175,2,Federated DL (DNN/CNN/BiLSTM) IDS for IoT
+t02,paper_176,2,Lightweight TCN IDS for edge IoT
+t03,paper_002,2,DDoS detection with deep learning is the title topic
+t03,paper_009,1,Smart grid IDS; DoS/DDoS among several targeted attacks
+t03,paper_012,2,CNN-LSTM IDS built specifically for DDoS attacks
+t03,paper_017,0,RFE-based anomaly IDS; no DDoS focus
+t03,paper_041,2,"LSTM model for DoS attack detection, close neighbour of DDoS"
+t03,paper_048,0,General CNN-RNN cyber attack detection; no DDoS focus
+t03,paper_049,2,CNN-LSTM classification of IoT DDoS attacks
+t03,paper_050,2,CNN-BiLSTM DDoS detection in IoT
+t03,paper_058,2,Lightweight CNN DDoS detection on CIC-DDoS2019
+t03,paper_060,0,IoMT anomaly IDS; DDoS only noted as dominant class
+t03,paper_062,0,General CSE-CIC-IDS2018 DL IDS; DDoS one class of many
+t03,paper_065,2,DDoS classification in SDN with CNN-GRU
+t03,paper_067,0,Transformer continual-learning IDS; no DDoS focus
+t03,paper_069,0,GAN adversarial attacks against IDS; not DDoS
+t03,paper_077,1,IoT dataset paper; DDoS is one attack category
+t03,paper_084,2,Hadoop-based live DDoS detection framework
+t03,paper_085,2,Entropy-based application-layer DDoS detection with ANN
+t03,paper_114,2,Privacy-preserving cross-domain DDoS detection in SDN
+t03,paper_125,2,SDN IDS for early DDoS detection and mitigation
+t03,paper_133,1,General IoT IDS; builds a DoS detection model
+t03,paper_134,2,LUCID lightweight CNN DDoS detection
+t03,paper_139,0,Zero-day attack detection with autoencoders; not DDoS
+t03,paper_146,0,SDN ML NIDS on NSL-KDD; DDoS just a class label
+t03,paper_149,2,ML with NCA for DDoS detection in SDN
+t03,paper_157,2,ML DDoS detection in cloud with MI and RF
+t03,paper_166,1,IoT hybrid DL IDS motivated by DDoS; general multi-class
+t04,paper_001,0,Anomaly-based DL zero-day detection; no explainability
+t04,paper_002,0,DL DDoS detection; no explainability
+t04,paper_005,0,CNN-LSTM smart grid IDS; no XAI
+t04,paper_006,0,CNN-LSTM IIoT IDS; no XAI
+t04,paper_007,0,CNN-LSTM on mixed datasets; no XAI
+t04,paper_008,0,CNN-LSTM-attention IDS; interpretability only claimed in passing
+t04,paper_009,0,CNN-LSTM smart grid IDS; no XAI
+t04,paper_010,0,RF-LSTM hybrid IDS; no XAI
+t04,paper_027,0,CNN IDS with web app; no XAI
+t04,paper_032,1,DL IDS review naming XAI as key challenge
+t04,paper_051,0,DL IoT IDS; no explainability
+t04,paper_053,0,Hybrid DL IDS; no XAI
+t04,paper_057,1,LLM NIDS survey discusses explainability of cognitive NIDS
+t04,paper_058,0,Lightweight CNN DDoS detection; no XAI
+t04,paper_074,2,Survey of explainable intrusion detection systems
+t04,paper_081,0,CNN IoT IDS; no XAI
+t04,paper_106,0,Two-stage SD-IoT IDS; no XAI
+t04,paper_107,2,Adversarial approach to explainable AI for IDS
+t04,paper_122,0,LuNet CNN-RNN IDS; no XAI
+t04,paper_132,0,GAN-assisted IDS; no XAI
+t04,paper_142,1,Energy-based flow classifier motivated partly by black-box explainability
+t04,paper_147,2,Explaining NIDS with SHAP/LIME/AIX360 XAI framework
+t04,paper_154,0,CNN IDS survey; XAI not focus
+t04,paper_156,2,XAI (LIME) intrusion detection system
+t04,paper_165,0,LSTM IDS with feature selection and SMOTE; no XAI
+t04,paper_169,2,XAI-IDS framework with SHAP and LIME
+t04,paper_173,2,Evaluating ML IDS with explainable AI
+t04,paper_174,2,SHAP vs LIME comparison for IDS forensic analysis
+t04,paper_177,1,Neuro-symbolic FL IDS with interpretable decision traces
+t04,paper_180,2,Explainable edge-deployable IDS (HED-ID)
+t05,paper_001,2,Detecting known and zero-day attacks is the title topic
+t05,paper_002,0,DDoS detection with deep learning; no zero-day focus
+t05,paper_012,0,CNN-LSTM DDoS detection on NSL-KDD; no zero-day focus
+t05,paper_017,0,Anomaly IDS with RFE feature selection; unknown attacks not addressed
+t05,paper_027,1,CNN IDS app motivated by zero-day exploits; not evaluated
+t05,paper_032,1,Survey covering detection of zero-day threats among topics
+t05,paper_034,2,DL NIDS framed around identifying not-yet-recognised (zero-day) threats
+t05,paper_037,0,"Early detection of attacks, not unknown attacks"
+t05,paper_041,0,LSTM DoS detection; no zero-day focus
+t05,paper_043,0,Time-series DL IDS; no zero-day focus
+t05,paper_048,0,Hybrid CNN-RNN attack detection; no zero-day focus
+t05,paper_049,0,CNN-LSTM IoT DDoS classification; no zero-day focus
+t05,paper_050,0,CNN-BiLSTM IoT DDoS detection; no zero-day focus
+t05,paper_059,1,CNN-LSTM IDS aiming at unknown attacks; zero-day only motivation
+t05,paper_065,0,SDN DDoS classification with CNN-GRU; no zero-day focus
+t05,paper_067,1,Continual-learning adaptive IDS; close neighbour to new-attack detection
+t05,paper_069,0,"GAN adversarial attacks against IDS, not zero-day detection"
+t05,paper_073,0,Federated learning IDS survey; zero-day not the topic
+t05,paper_076,2,Online adaptive IDS handling concept drift and zero-day attacks
+t05,paper_079,1,VAE flow anomaly detection aimed at unknown attacks; not zero-day specific
+t05,paper_082,1,Lightweight anomaly detection triggered for new attack patterns
+t05,paper_085,0,Entropy-based application-layer DDoS detection
+t05,paper_092,2,Semantics-aware anomaly detection of previously unknown attacks in ICS
+t05,paper_114,0,Privacy-preserving cross-domain DDoS detection in SDN
+t05,paper_117,2,Hybrid signature/anomaly IDS to detect zero-day attacks in IoT
+t05,paper_123,1,ML/DL IDS survey; unknown-attack detection is one challenge
+t05,paper_132,0,GAN-assisted IDS for imbalanced data
+t05,paper_133,0,DL DoS detection for IoT; no zero-day focus
+t05,paper_134,0,Lightweight CNN DDoS detection; no zero-day focus
+t05,paper_139,2,Autoencoder-based zero-day attack detection is the main topic
+t05,paper_145,1,Autoencoder design study motivated by unknown/zero-day attack detection
+t05,paper_149,0,ML DDoS detection in SDN with NCA
+t06,paper_001,0,SDN only mentioned in passing
+t06,paper_002,0,Not about software-defined networks
+t06,paper_006,0,Not about software-defined networks
+t06,paper_013,0,Not about software-defined networks
+t06,paper_014,0,Not about software-defined networks
+t06,paper_016,0,Not about software-defined networks
+t06,paper_021,0,Not about software-defined networks
+t06,paper_025,0,Not about software-defined networks
+t06,paper_029,0,Not about software-defined networks
+t06,paper_032,0,Not about software-defined networks
+t06,paper_038,0,Not about software-defined networks
+t06,paper_043,0,Not about software-defined networks
+t06,paper_051,0,Not about software-defined networks
+t06,paper_065,2,DDoS detection in SDN with CNN-GRU
+t06,paper_072,0,Not about software-defined networks
+t06,paper_080,2,IDS for SDN environment is the main topic
+t06,paper_094,0,Not about software-defined networks
+t06,paper_097,0,Not about software-defined networks
+t06,paper_099,0,Not about software-defined networks
+t06,paper_106,2,Two-stage IDS for software-defined IoT networks
+t06,paper_111,2,IDS for SDN environment is the main topic
+t06,paper_113,2,ML IDS for software-defined 5G network
+t06,paper_114,2,Privacy-preserving DDoS detection across SDN domains
+t06,paper_115,2,IDS for SDN environment is the main topic
+t06,paper_123,0,Not about software-defined networks
+t06,paper_125,2,IDS for SDN environment is the main topic
+t06,paper_127,0,Not about software-defined networks
+t06,paper_146,2,IDS for SDN environment is the main topic
+t06,paper_149,2,IDS for SDN environment is the main topic
+t06,paper_160,2,SDN-enabled LSTM IDS for IoT
+t06,paper_165,0,Not about software-defined networks
+t07,paper_002,0,DDoS DL detection; no ICS/SCADA
+t07,paper_005,2,CNN-LSTM IDS for SCADA smart grid protocols DNP3/IEC104
+t07,paper_006,1,IIoT IDS; industrial neighbour but not ICS/SCADA
+t07,paper_009,1,Smart grid IDS mentioning SCADA; generic IT datasets
+t07,paper_019,0,Generic autoencoder-BiLSTM IDS
+t07,paper_022,0,Autoencoder anomaly NIDS on NSL-KDD; no ICS/SCADA
+t07,paper_025,0,LSTM IDS review for cloud
+t07,paper_029,0,General DL IDS review
+t07,paper_032,1,Survey covering SCADA as one application domain
+t07,paper_034,0,Generic DL NIDS; industrial equipment only mentioned
+t07,paper_035,0,IoMT healthcare IDS
+t07,paper_036,0,General DL IDS survey
+t07,paper_038,0,DL NIDS review; no ICS
+t07,paper_039,0,IoT CNN-LSTM IDS
+t07,paper_042,1,IIoT / Industry 4.0 IDS; close neighbour to ICS
+t07,paper_043,0,Generic time-series DL IDS
+t07,paper_057,0,LLMs for NIDS survey
+t07,paper_060,0,IoMT healthcare IDS
+t07,paper_074,0,Explainable IDS survey
+t07,paper_080,0,SDN reconnaissance detection
+t07,paper_086,2,Hierarchical online IDS for SCADA networks
+t07,paper_092,2,Semantics-aware anomaly detection for ICS networks
+t07,paper_095,0,Wireless sensor network trust IDS
+t07,paper_101,0,Fuzzy interpolation NIDS
+t07,paper_103,0,General IDS survey
+t07,paper_104,0,IoT IDS review
+t07,paper_113,0,IDS for software-defined 5G
+t07,paper_117,0,IoT hybrid IDS; industry only mentioned
+t07,paper_138,1,IoT/IIoT telemetry dataset; industrial IoT related
+t07,paper_139,0,Zero-day autoencoder IDS; no ICS
+t07,paper_141,0,IoT IDS review
+t07,paper_156,0,Explainable ensemble IDS on CIC-IDS2017
+t07,paper_172,0,DL vs ML on CICIDS2017; no ICS/SCADA
+t08,paper_001,0,Zero-day anomaly DL model; no class imbalance handling
+t08,paper_002,0,DDoS DL detection; no class imbalance focus
+t08,paper_005,0,Smart grid CNN-LSTM IDS; imbalance not addressed
+t08,paper_006,1,Class balancing used as a preprocessing step
+t08,paper_007,0,Mixed-dataset CNN-LSTM IDS; no imbalance focus
+t08,paper_008,0,CNN-LSTM-attention IDS; imbalance not addressed
+t08,paper_009,1,SMOTE balancing step; skewed classes named as limitation
+t08,paper_010,1,SMOTE used in pipeline; main method RF-LSTM
+t08,paper_011,0,CNN network profiling IDS; no imbalance focus
+t08,paper_012,0,CNN-LSTM DDoS IDS; no imbalance focus
+t08,paper_014,0,CNN-LSTM IoT IDS; no imbalance handling
+t08,paper_040,0,"CSE-CIC-IDS2018 DL; merges classes, no imbalance method"
+t08,paper_047,0,Imbalance only listed as a challenge; no method
+t08,paper_060,1,Data balancing applied to imbalanced CICIoMT2024
+t08,paper_071,0,Standard NetFlow feature set for datasets; not imbalance
+t08,paper_079,0,VAE flow anomaly detection; no imbalance focus
+t08,paper_105,2,Class-weighted cost function to handle imbalanced data
+t08,paper_117,0,Ensemble hybrid IoT IDS; no imbalance handling
+t08,paper_119,1,MDPCA clustering partly aimed at reducing sample imbalance
+t08,paper_121,1,Proposes balancing method alongside dimensionality reduction
+t08,paper_127,2,SMOTE plus random forest for imbalanced WSN data
+t08,paper_130,1,CSE-CIC-IDS2018 survey discusses class imbalance findings
+t08,paper_139,0,Autoencoder zero-day detection; no imbalance focus
+t08,paper_140,2,Decision-tree IDS for imbalanced datasets with balanced sampling
+t08,paper_141,0,IoT IDS survey; imbalance not a focus
+t08,paper_144,0,IoMT anomaly IDS; no imbalance handling
+t08,paper_148,1,Imbalance handled as one of several data issues
+t08,paper_150,2,Resampling imbalanced NIDS datasets is the main topic
+t08,paper_152,2,DL IDS for imbalanced data using ADASYN
+t08,paper_153,2,EGA-PSO generates minority samples to fix imbalance
+t08,paper_165,2,LSTM IDS with SMOTE for imbalanced data
+t08,paper_166,0,IoT hybrid DL IDS; no imbalance handling
+t08,paper_167,2,Oversampling for big imbalanced NIDS data
+t08,paper_172,1,DL vs ML comparison; SMOTE is one contribution
+t09,paper_001,0,DL anomaly IDS; no feature selection focus
+t09,paper_006,0,CNN-LSTM IIoT IDS; no feature selection
+t09,paper_008,1,"PCA and RFE feature selection in pipeline, DL model main"
+t09,paper_010,1,Feature selection in preprocessing; RF-LSTM model main
+t09,paper_013,1,PSO feature selection component of CNN-LSTM IDS
+t09,paper_017,2,Recursive feature elimination IDS is main method
+t09,paper_021,0,Unsupervised autoencoder IDS; no feature selection
+t09,paper_037,0,Early detection CNN; avoids manual feature selection
+t09,paper_071,1,Proposes standard NetFlow feature set for NIDS datasets
+t09,paper_086,1,SCADA online IDS with information-gain feature selection option
+t09,paper_099,2,Feature selection and intrusion detection in cloud
+t09,paper_102,2,Discriminative feature selection via sparse logistic regression
+t09,paper_105,0,CNN IDS on images; feature selection only motivation
+t09,paper_118,0,Conv-LSTM scalable IDS; no feature selection
+t09,paper_124,2,Novel feature selection model with RNN-based IDS
+t09,paper_128,2,Metaheuristic feature selection model for NIDS
+t09,paper_135,1,Compares two feature selection techniques within optimized framework
+t09,paper_136,2,Feature selection method on UNSW-NB15 IDS
+t09,paper_143,2,Feature extraction and Aquila-optimizer feature selection for IoT IDS
+t09,paper_146,1,SDN NIDS uses only five selected NSL-KDD features
+t09,paper_162,2,IGRF-RFE hybrid feature selection for NIDS
+t09,paper_165,1,Feature selection one of several components of LSTM IDS
+t09,paper_167,1,PCA dimension reduction part of imbalanced-data IDS
+t09,paper_168,2,Feature selection vs extraction for IoT IDS
+t09,paper_169,1,XAI framework identifies significant features; not selection focus
+t09,paper_172,1,Correlation-based feature selection part of DL vs ML comparison
+t09,paper_176,2,Hybrid feature selection with lightweight IoT IDS model
+t10,paper_001,0,General anomaly DL NIDS; not lightweight or edge-focused
+t10,paper_002,0,DDoS DL detection; no edge or lightweight focus
+t10,paper_005,0,CNN-LSTM smart grid IDS; not lightweight focus
+t10,paper_006,0,CNN-LSTM IIoT IDS; not lightweight focus
+t10,paper_007,0,CNN-LSTM on mixed datasets; not lightweight focus
+t10,paper_008,0,CNN-LSTM-attention IDS; not lightweight focus
+t10,paper_009,1,Smart grid CNN-LSTM with INT8 edge deployment as secondary part
+t10,paper_010,0,RF-LSTM IDS on CICIDS2017; not lightweight
+t10,paper_011,0,CNN network profiling IDS; not lightweight
+t10,paper_012,0,CNN-LSTM DDoS IDS; not lightweight
+t10,paper_016,0,IoT anomaly IDS; resource limits only mentioned
+t10,paper_034,0,DL NIDS for endpoint devices; not lightweight design
+t10,paper_035,1,Fog-cloud IoMT IDS for low-power devices; partial edge focus
+t10,paper_038,0,DL NIDS survey; lightweight only as future direction
+t10,paper_058,2,Lightweight CNN DDoS detection for resource-constrained edge networks
+t10,paper_072,0,GNN IDS for IoT; 'edge' refers to graph edges
+t10,paper_073,1,FL IDS survey; computation at edge devices is a theme
+t10,paper_081,0,CNN IDS for IoT; no lightweight focus
+t10,paper_082,2,Lightweight anomaly detection for low-resource IoT devices
+t10,paper_116,2,Lightweight MLP IDS for fog computing
+t10,paper_117,0,Ensemble hybrid IoT IDS; not lightweight focus
+t10,paper_134,2,LUCID lightweight DL DDoS detection on resource-constrained hardware
+t10,paper_158,1,FL IDS trained on IoT devices; lightweight not the focus
+t10,paper_159,0,DL IDS for IoT; no lightweight/edge focus
+t10,paper_163,2,Quantized autoencoder IDS for resource-constrained IoT edge devices
+t10,paper_164,1,Blockchain FL IDS on IoMT end devices; lightweight not focus
+t10,paper_175,2,FL IDS on resource-constrained IoT devices with latency/model size study
+t10,paper_176,2,Lightweight TCN IDS for edge IoT networks
+t10,paper_179,2,Lightweight edge-offloaded BERT embeddings for IoT intrusion detection
+t10,paper_180,2,Edge-deployable explainable IDS is the main contribution
+t11,paper_001,0,No adversarial attacks on IDS
+t11,paper_002,0,No adversarial attacks on IDS
+t11,paper_012,0,No adversarial attacks on IDS
+t11,paper_019,0,No adversarial attacks on IDS
+t11,paper_025,0,No adversarial attacks on IDS
+t11,paper_029,0,No adversarial attacks on IDS
+t11,paper_030,0,"GAN used for data augmentation, not adversarial attacks on IDS"
+t11,paper_032,0,Adversarial robustness only listed as open challenge
+t11,paper_034,0,Adversarial used generically; plain DL IDS
+t11,paper_036,0,No adversarial attacks on IDS
+t11,paper_037,0,No adversarial attacks on IDS
+t11,paper_038,0,No adversarial attacks on IDS
+t11,paper_039,0,No adversarial attacks on IDS
+t11,paper_041,0,No adversarial attacks on IDS
+t11,paper_043,0,No adversarial attacks on IDS
+t11,paper_057,0,No adversarial attacks on IDS
+t11,paper_060,0,No adversarial attacks on IDS
+t11,paper_063,0,No adversarial attacks on IDS
+t11,paper_067,1,Transformer IDS; adversarial label-flipping/backdoor study is secondary
+t11,paper_069,2,GAN generates adversarial traffic to evade IDS
+t11,paper_075,1,SoK of ML NID; adversarial scenarios one evaluated factor
+t11,paper_079,0,No adversarial attacks on IDS
+t11,paper_092,0,No adversarial attacks on IDS
+t11,paper_101,0,No adversarial attacks on IDS
+t11,paper_107,1,"Uses adversarial ML for explanations, not attacks on IDS"
+t11,paper_117,0,No adversarial attacks on IDS
+t11,paper_131,0,No adversarial attacks on IDS
+t11,paper_132,0,"GAN for data augmentation, not adversarial attacks"
+t11,paper_141,0,No adversarial attacks on IDS
+t11,paper_160,0,No adversarial attacks on IDS
+t11,paper_164,1,FL IDS with robustness to adversarial attacks as side goal
+t11,paper_165,0,GAN mentioned only; SMOTE LSTM IDS
+t12,paper_002,0,DDoS DL detection; no medical IoT
+t12,paper_006,0,IIoT IDS; not medical
+t12,paper_013,0,Wireless IoT sensor IDS; not medical
+t12,paper_014,0,Generic IoT IDS; not medical
+t12,paper_016,0,Generic IoT IDS; not medical
+t12,paper_035,2,Fog-cloud DL IDS for IoMT
+t12,paper_051,0,Generic IoT IDS; not medical
+t12,paper_060,2,Autoencoder-LSTM IDS for IoT healthcare / IoMT
+t12,paper_072,0,GNN IDS for IoT; not medical
+t12,paper_077,0,IoT attack dataset; healthcare only mentioned
+t12,paper_081,0,CNN IoT IDS; not medical
+t12,paper_097,0,CVAE IDS for IoT; not medical
+t12,paper_104,0,IoT IDS review; not medical
+t12,paper_106,0,SD-IoT IDS; not medical
+t12,paper_117,0,IoT hybrid IDS; not medical
+t12,paper_133,0,IoT DL IDS; not medical
+t12,paper_137,0,IoT rule/tree IDS; not medical
+t12,paper_138,0,IoT/IIoT dataset; not medical
+t12,paper_141,0,IoT IDS review; not medical
+t12,paper_144,2,Anomaly-based IDS for Internet of Medical Things
+t12,paper_148,0,IoT IDS on UNSW-NB15; not medical
+t12,paper_158,0,Federated IIoT IDS; not medical
+t12,paper_159,0,Generic IoT DL IDS; not medical
+t12,paper_160,0,SDN IoT LSTM IDS; not medical
+t12,paper_164,2,Blockchain federated learning IDS for IoMT
+t12,paper_165,0,LSTM IoT IDS; not medical
+t12,paper_168,0,IoT feature reduction IDS; not medical
+t12,paper_175,0,Federated IoT IDS; not medical
+t12,paper_176,0,Edge IoT IDS; not medical
+t13,paper_001,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_002,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_005,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_006,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_007,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_008,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_009,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_010,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_011,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_012,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_013,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_014,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_016,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_017,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_019,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_025,0,LSTM cloud IDS review; privacy only mentioned
+t13,paper_035,1,Fog-cloud IoMT IDS motivated by cloud privacy risks
+t13,paper_042,2,Federated deployment for privacy-preserving collaborative IIoT IDS
+t13,paper_060,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_073,2,Survey of federated learning for IDS
+t13,paper_090,2,Privacy-preserving architectures for collaborative intrusion detection
+t13,paper_092,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_094,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_104,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_114,2,Privacy-preserving cross-domain collaborative DDoS detection
+t13,paper_117,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_135,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_154,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_156,0,Centralised IDS; privacy/collaboration not addressed
+t13,paper_158,2,Federated learning IDS for IIoT preserving data privacy
+t13,paper_164,2,Blockchain-driven federated learning IDS for IoMT
+t13,paper_177,2,Federated collaborative IDS across CubeSat constellation
+t13,paper_178,2,Privacy-preserving federated collaborative NIDS
+t13,paper_179,0,Edge embedding offloading for IoT IDS; not privacy-preserving
+t13,paper_180,0,Edge explainable IDS; not privacy-preserving or collaborative
+t14,paper_001,0,"Experimental DL IDS, not a survey"
+t14,paper_002,0,"Experimental DL DDoS detection, not a survey"
+t14,paper_005,0,"Experimental CNN-LSTM IDS, not a survey"
+t14,paper_006,0,"Experimental CNN-LSTM IDS, not a survey"
+t14,paper_008,0,"Experimental hybrid DL IDS, not a survey"
+t14,paper_009,0,"Experimental CNN-LSTM IDS, not a survey"
+t14,paper_010,0,"Experimental RF-LSTM IDS, not a survey"
+t14,paper_012,0,"Experimental CNN-LSTM DDoS IDS, not a survey"
+t14,paper_016,0,"Experimental DL IoT IDS, not a survey"
+t14,paper_022,0,"Experimental autoencoder IDS, not a survey"
+t14,paper_029,2,Review of deep learning algorithms in IDS
+t14,paper_032,2,Systematic review of DL-based intrusion detection 2022-2026
+t14,paper_033,0,"Experimental CNN NIDS, not a survey"
+t14,paper_034,0,"Experimental DL NIDS, not a survey"
+t14,paper_035,0,"Experimental DL IoMT IDS, not a survey"
+t14,paper_036,2,Survey of deep learning-based IDS
+t14,paper_037,0,"Experimental early detection CNN, not a survey"
+t14,paper_043,0,"Experimental DL time-series IDS, not a survey"
+t14,paper_045,0,"Experimental DL/ML NIDS, not a survey"
+t14,paper_048,0,"Experimental CNN-RNN detection, not a survey"
+t14,paper_062,0,Experimental DL models on one dataset; not a survey
+t14,paper_074,1,"Survey of explainable IDS, covers DL models"
+t14,paper_078,0,"Experimental autoencoder NIDS, not a survey"
+t14,paper_094,0,"Experimental RNN IDS, not a survey"
+t14,paper_103,1,"General IDS survey, not DL-focused"
+t14,paper_110,0,"Experimental sparse autoencoder SVM IDS, not a survey"
+t14,paper_120,1,Broad DNN vs classical ML benchmark over many datasets; not a survey
+t14,paper_123,2,Survey of ML and DL methods for IDS
+t14,paper_130,1,Survey of ML IDS studies on CSE-CIC-IDS2018
+t14,paper_141,1,IoT IDS review including DL techniques
+t14,paper_154,2,Survey of CNN-based network intrusion detection
+t14,paper_155,0,"Experimental deep Q-learning IDS, not a survey"
+t14,paper_159,0,"Experimental DL IoT IDS, not a survey"
+t14,paper_172,1,"Comparative study of DL vs ML IDS, not a literature survey"
+t15,paper_001,1,Anomaly-based DL with anomaly scoring; unsupervised not explicit
+t15,paper_010,0,Supervised RF-LSTM classifier
+t15,paper_011,0,Supervised CNN profiling classifier
+t15,paper_016,1,Anomaly IDS using sparse autoencoder features with supervised CNN
+t15,paper_021,2,Autoencoder-based unsupervised intrusion detection is the main method
+t15,paper_022,2,Autoencoder and isolation forest anomaly-based NIDS
+t15,paper_023,2,Unsupervised network anomaly detection with autoencoders
+t15,paper_025,0,Review of LSTM IDS in cloud; supervised focus
+t15,paper_027,0,Supervised CNN IDS web app
+t15,paper_030,1,"Network anomaly detection fusing isolation forest, GAN, transformer"
+t15,paper_040,0,Supervised DL multi-class IDS on CSE-CIC-IDS2018
+t15,paper_045,1,Anomaly NIDS with autoencoder among several ML/DL methods
+t15,paper_060,1,"Autoencoder reconstruction-error anomaly detection combined with LSTM, IoMT"
+t15,paper_062,0,Supervised DL models on CSE-CIC-IDS2018
+t15,paper_065,0,Supervised CNN-GRU DDoS classification
+t15,paper_076,0,Supervised online adaptive DL IDS
+t15,paper_078,1,Unsupervised NDAE feature learning feeding a supervised classifier
+t15,paper_079,2,AE/VAE anomaly detection on network flows for unknown attacks
+t15,paper_088,2,Statistical ARFIMA network traffic anomaly detection without labels
+t15,paper_089,2,Online unsupervised network anomaly detection via clustering
+t15,paper_091,1,Rare association rule mining for anomaly patterns in packets
+t15,paper_093,0,Snort signature-based NIDS performance study
+t15,paper_097,1,Conditional VAE IDS using labels; close to unsupervised methods
+t15,paper_110,1,Sparse autoencoder unsupervised features plus supervised SVM
+t15,paper_130,0,Survey of mostly supervised models on CSE-CIC-IDS2018
+t15,paper_142,2,Anomaly-based flow classifier trained on benign traffic only (EFC)
+t15,paper_145,2,Study of autoencoders for unsupervised network intrusion detection
+t15,paper_163,2,Quantized autoencoder unsupervised anomaly detection on network traffic
+t15,paper_166,0,Supervised hybrid DL IoT IDS
+m01,paper_001,0,Anomaly-based DL but no autoencoder
+m01,paper_002,0,No autoencoder used
+m01,paper_016,2,Sparse autoencoder-based anomaly IDS for IoT
+m01,paper_017,0,No autoencoder used
+m01,paper_019,2,Attention stacked sparse autoencoder is core (feature extraction)
+m01,paper_021,2,Unsupervised autoencoder-based intrusion detection
+m01,paper_022,2,Autoencoder reconstruction-error anomaly NIDS
+m01,paper_023,2,Unsupervised autoencoder anomaly detection on traffic images
+m01,paper_030,0,"Isolation Forest/GAN/Transformer, no autoencoder"
+m01,paper_032,0,No autoencoder used
+m01,paper_040,0,No autoencoder used
+m01,paper_045,1,Autoencoder one of several models in ensemble
+m01,paper_060,2,Autoencoder+LSTM anomaly detection for IoMT
+m01,paper_062,0,No autoencoder used
+m01,paper_073,0,No autoencoder used
+m01,paper_078,2,Non-symmetric deep autoencoder for NIDS
+m01,paper_079,2,AE/VAE flow anomaly detection
+m01,paper_082,0,No autoencoder used
+m01,paper_088,0,No autoencoder used
+m01,paper_091,0,No autoencoder used
+m01,paper_092,0,No autoencoder used
+m01,paper_097,2,Conditional variational autoencoder IDS for IoT
+m01,paper_109,1,Autoencoder anomaly detector used in FL case study
+m01,paper_110,2,Sparse autoencoder with SVM for NIDS
+m01,paper_139,2,Autoencoder for zero-day attack detection
+m01,paper_144,0,No autoencoder used
+m01,paper_145,2,Systematic analysis of autoencoders for NIDS
+m01,paper_152,1,Stacked autoencoder only for dimensionality reduction
+m01,paper_163,2,Quantized autoencoder anomaly IDS for IoT
+m02,paper_005,2,Hybrid CNN-LSTM IDS for smart grid
+m02,paper_006,2,Hybrid CNN-LSTM IDS for IIoT
+m02,paper_007,2,Hybrid CNN-LSTM IDS on mixed datasets
+m02,paper_008,2,Hybrid CNN-LSTM with attention IDS
+m02,paper_009,2,Hybrid CNN-LSTM IDS for smart grids
+m02,paper_010,1,Hybrid RF-LSTM; LSTM hybrid but no CNN
+m02,paper_011,0,CNN-only profiling IDS
+m02,paper_012,2,Hybrid CNN-LSTM DDoS IDS
+m02,paper_013,2,Hybrid CNN-LSTM with attention for IoT IDS
+m02,paper_014,2,Improved CNN-LSTM IDS for IoT
+m02,paper_019,1,Autoencoder + BiLSTM hybrid; no CNN
+m02,paper_025,1,LSTM IDS review discussing hybrid models
+m02,paper_027,0,CNN-only IDS web application
+m02,paper_029,1,DL IDS review including hybrid models
+m02,paper_032,1,DL IDS survey covering hybrid CNN/LSTM combinations
+m02,paper_039,2,CNN and LSTM combined IDS for IoT
+m02,paper_042,1,TCN-BiGRU hybrid; CNN-BiGRU only a baseline
+m02,paper_043,1,CNN+RNN+LSTM hybrid one of compared models
+m02,paper_047,2,"Ensemble integrating CNN, LSTM and attention"
+m02,paper_048,1,Hybrid CNN-RNN; close neighbour of CNN-LSTM
+m02,paper_053,2,Hybrid CNN-LSTM NIDS core model
+m02,paper_059,2,Hybrid CNN-LSTM IDS on UNSW-NB15
+m02,paper_062,1,CNN+LSTM one of six compared models
+m02,paper_118,2,Hybrid Conv-LSTM IDS with Spark ML
+m02,paper_170,0,Optimized LSTM-only anomaly IDS
+m02,paper_171,2,Attention-CNN-LSTM intrusion detection model
+m03,paper_001,0,Deep anomaly model; no random forest
+m03,paper_002,0,DL DDoS detection; no random forest
+m03,paper_005,0,CNN-LSTM smart grid IDS; no random forest
+m03,paper_006,0,CNN-LSTM IIoT IDS; no random forest
+m03,paper_007,0,CNN-LSTM mixed-dataset IDS; no random forest
+m03,paper_008,0,CNN-LSTM-attention IDS; no random forest
+m03,paper_009,1,Random forest only a comparison baseline
+m03,paper_010,2,Hybrid random forest and LSTM IDS
+m03,paper_011,0,CNN profiling IDS; no random forest
+m03,paper_012,0,CNN-LSTM DDoS IDS; no random forest
+m03,paper_013,0,CNN-LSTM attention WSN IDS; no random forest
+m03,paper_014,0,CNN-LSTM IoT IDS; no random forest
+m03,paper_016,0,Autoencoder-CNN IoT IDS; no random forest
+m03,paper_017,1,RFE feature selection; RF classifier in keywords
+m03,paper_019,0,Sparse autoencoder IDS; no random forest
+m03,paper_022,0,"Autoencoder with isolation forest, not random forest"
+m03,paper_094,1,Random forest only a comparison baseline
+m03,paper_100,0,"Isolation forest, not random forest"
+m03,paper_106,2,Two-stage IDS classifies flows with modified random forest
+m03,paper_110,1,Random forest only a comparison baseline
+m03,paper_115,1,Random forest one of many compared SDN classifiers
+m03,paper_121,1,Random forest one of several classifiers used
+m03,paper_127,2,SMOTE with random forest classifier for WSN IDS
+m03,paper_140,0,"C4.5 consolidated tree, not random forest"
+m03,paper_146,1,RF one of three tree classifiers compared
+m03,paper_148,1,RF one of three classifiers; gives best accuracy
+m03,paper_150,0,ANN with resampling; no random forest
+m03,paper_153,2,Improved random forest is the core classifier
+m03,paper_156,1,Random forest one member of voting ensemble
+m03,paper_157,2,RF feature importance and RF classifier for DDoS
+m03,paper_162,1,RF used as a feature-selection filter
+m03,paper_172,1,RF one of many compared models; best accuracy
+m04,paper_006,0,CNN-LSTM IIoT IDS; no GNN
+m04,paper_011,0,CNN network profiling IDS; no GNN
+m04,paper_016,0,Autoencoder-CNN IoT IDS; no GNN
+m04,paper_021,0,Autoencoder convolutional recurrent IDS; no GNN
+m04,paper_025,0,LSTM cloud IDS review; no GNN
+m04,paper_027,0,CNN IDS; no GNN
+m04,paper_029,0,DL IDS review; GNN not covered in abstract
+m04,paper_033,0,CNN NIDS; no GNN
+m04,paper_034,0,deep learning IDS on CSE-CIC-IDS2018; no graph neural network
+m04,paper_037,0,CNN early detection; no GNN
+m04,paper_038,0,DL NIDS review of CNN/LSTM; no GNN
+m04,paper_047,0,Ensemble DNN IDS; no GNN
+m04,paper_056,0,CNN-BiLSTM IDS; no GNN
+m04,paper_058,0,Lightweight CNN DDoS; no GNN
+m04,paper_059,0,CNN-LSTM IDS; no GNN
+m04,paper_062,0,DNN/CNN/RNN/LSTM on CSE-CIC-IDS2018; no graph neural networks
+m04,paper_063,0,DNN NIDS; no GNN
+m04,paper_066,0,Transfer learning CNN IDS; no GNN
+m04,paper_067,0,Transformer continual-learning IDS; no GNN
+m04,paper_072,2,E-GraphSAGE GNN-based NIDS for IoT
+m04,paper_087,1,"Graph spectral decomposition for intrusion detection, not a GNN"
+m04,paper_094,0,RNN IDS; no GNN
+m04,paper_097,0,Conditional VAE IoT IDS; no GNN
+m04,paper_099,0,Feature selection cloud IDS; no GNN
+m04,paper_105,0,CNN IDS; no GNN
+m04,paper_108,0,GRU IDS; no GNN
+m04,paper_111,0,GRU SDN IDS; no GNN
+m04,paper_120,0,DNN benchmark across datasets; no graph neural networks
+m04,paper_122,0,LuNet CNN-RNN; no GNN
+m04,paper_131,0,CNN DoS IDS; no GNN
+m04,paper_147,0,XAI NIDS; no GNN
+m04,paper_152,0,Bi-LSTM attention IDS; no GNN
+m04,paper_155,0,Deep Q-learning IDS; no GNN
+m04,paper_159,0,fully connected network for IoT IDS; no graph neural network
+m04,paper_181,2,Hybrid graph convolutional network and transformer NIDS
+m05,paper_001,0,Anomaly DL model; no transformer
+m05,paper_010,0,RF-LSTM hybrid; no transformer
+m05,paper_011,0,CNN-based IDS; no transformer
+m05,paper_012,0,CNN-LSTM IDS; no transformer
+m05,paper_014,0,CNN-LSTM IoT IDS; no transformer
+m05,paper_016,0,Autoencoder-CNN IDS; no transformer
+m05,paper_017,0,RFE with random forest; no transformer
+m05,paper_019,1,Attention-based autoencoder IDS; attention but not transformer
+m05,paper_021,0,Convolutional recurrent autoencoder; no transformer
+m05,paper_022,0,Autoencoder/isolation forest; no transformer
+m05,paper_025,0,LSTM IDS review; no transformer
+m05,paper_027,0,CNN IDS app; no transformer
+m05,paper_030,1,Transformer is one component of a fused anomaly model
+m05,paper_032,1,DL IDS survey covering transformers among models
+m05,paper_033,0,CNN IDS on NF-BoT-IoT; no transformer
+m05,paper_034,0,DL NIDS; no transformer
+m05,paper_035,0,RNN/GRU fog-cloud IDS; no transformer
+m05,paper_042,2,TabTransformer-based hybrid federated IDS
+m05,paper_047,1,Attention-based CNN-LSTM ensemble; transformers only discussed
+m05,paper_067,2,Transformer-based adaptive IDS with continual learning
+m05,paper_072,0,GNN-based IDS; no transformer
+m05,paper_079,0,VAE anomaly IDS; no transformer
+m05,paper_086,0,Logistic regression SCADA IDS; no transformer
+m05,paper_095,0,Trust-based WSN IDS; no transformer
+m05,paper_099,0,Feature selection ML IDS in cloud; no transformer
+m05,paper_106,0,Bat algorithm and random forest SD-IoT IDS; no transformer
+m05,paper_131,0,CNN DoS IDS; no transformer
+m05,paper_140,0,Decision tree IDS; no transformer
+m05,paper_142,0,Energy-based flow classifier; no transformer
+m05,paper_144,0,ML anomaly IDS for IoMT; no transformer
+m05,paper_161,2,FlowTransformer framework for transformer-based NIDS
+m05,paper_179,2,Fine-tuned BERT transformer embeddings for IoT intrusion detection
+m05,paper_181,2,Hybrid graph convolution and transformer encoder NIDS
+m06,paper_002,0,No GAN used
+m06,paper_006,0,No GAN used
+m06,paper_013,0,No GAN used
+m06,paper_014,0,No GAN used
+m06,paper_016,0,No GAN used
+m06,paper_021,0,No GAN used
+m06,paper_025,0,No GAN used
+m06,paper_029,0,No GAN used
+m06,paper_030,1,GAN one of three fused components for anomaly detection
+m06,paper_032,0,No GAN used
+m06,paper_034,0,No GAN used
+m06,paper_038,0,No GAN used
+m06,paper_043,0,No GAN used
+m06,paper_051,0,No GAN used
+m06,paper_057,0,LLM survey; no GAN for IDS
+m06,paper_058,0,No GAN used
+m06,paper_059,0,No GAN used
+m06,paper_063,0,No GAN used
+m06,paper_067,0,No GAN used
+m06,paper_069,2,GAN framework IDSGAN against intrusion detection
+m06,paper_072,0,No GAN used
+m06,paper_075,0,No GAN used
+m06,paper_086,0,No GAN used
+m06,paper_094,0,No GAN used
+m06,paper_095,0,No GAN used
+m06,paper_097,0,No GAN used
+m06,paper_099,0,No GAN used
+m06,paper_107,0,"Adversarial explanation, no GAN"
+m06,paper_122,0,Hierarchical CNN+RNN (LuNet); no GANs
+m06,paper_127,0,"SMOTE oversampling, no GAN"
+m06,paper_132,2,GAN-assisted IDS generating synthetic samples
+m06,paper_164,0,No GAN used
+m06,paper_165,0,GANs only mentioned; uses SMOTE
+m07,paper_001,0,No reinforcement learning in the paper
+m07,paper_002,0,No reinforcement learning in the paper
+m07,paper_005,0,No reinforcement learning in the paper
+m07,paper_006,0,No reinforcement learning in the paper
+m07,paper_007,0,No reinforcement learning in the paper
+m07,paper_008,0,No reinforcement learning in the paper
+m07,paper_009,0,No reinforcement learning in the paper
+m07,paper_010,0,No reinforcement learning in the paper
+m07,paper_012,0,No reinforcement learning in the paper
+m07,paper_016,0,No reinforcement learning in the paper
+m07,paper_021,0,No reinforcement learning in the paper
+m07,paper_022,0,No reinforcement learning in the paper
+m07,paper_027,0,No reinforcement learning in the paper
+m07,paper_029,0,No reinforcement learning in the paper
+m07,paper_032,0,No reinforcement learning in the paper
+m07,paper_033,0,No reinforcement learning in the paper
+m07,paper_034,0,No reinforcement learning in the paper
+m07,paper_035,0,No reinforcement learning in the paper
+m07,paper_036,0,No reinforcement learning in the paper
+m07,paper_045,0,No reinforcement learning in the paper
+m07,paper_053,0,Hybrid CNN-LSTM on NSL-KDD; no reinforcement learning
+m07,paper_062,0,DNN/CNN/RNN/LSTM comparison; no reinforcement learning
+m07,paper_066,0,No reinforcement learning in the paper
+m07,paper_067,0,No reinforcement learning in the paper
+m07,paper_073,0,No reinforcement learning in the paper
+m07,paper_075,0,Pragmatic assessment of ML for NID; no reinforcement learning
+m07,paper_076,0,Multi-agent continual and federated DL IDS; not reinforcement learning
+m07,paper_078,0,No reinforcement learning in the paper
+m07,paper_094,0,No reinforcement learning in the paper
+m07,paper_099,0,No reinforcement learning in the paper
+m07,paper_107,0,Adversarial explanations for IDS misclassifications; no RL
+m07,paper_110,0,No reinforcement learning in the paper
+m07,paper_131,0,No reinforcement learning in the paper
+m07,paper_151,0,CICIDS2017 dataset troubleshooting; no reinforcement learning
+m07,paper_152,0,No reinforcement learning in the paper
+m07,paper_155,2,Deep Q-learning reinforcement learning NIDS
+m07,paper_156,0,No reinforcement learning in the paper
+m07,paper_168,0,No reinforcement learning in the paper
+m07,paper_169,0,XAI framework for IDS; no reinforcement learning
+m07,paper_172,0,No reinforcement learning in the paper
+m07,paper_173,0,No reinforcement learning in the paper
+m07,paper_180,0,Edge explainable metaheuristic-optimized IDS; no reinforcement learning
+m08,paper_001,0,No XGBoost in method
+m08,paper_002,0,No XGBoost in method
+m08,paper_005,0,No XGBoost in method
+m08,paper_006,0,No XGBoost in method
+m08,paper_007,0,No XGBoost in method
+m08,paper_008,0,No XGBoost in method
+m08,paper_009,0,No XGBoost in method
+m08,paper_010,0,No XGBoost in method
+m08,paper_011,0,No XGBoost in method
+m08,paper_012,0,No XGBoost in method
+m08,paper_013,0,No XGBoost in method
+m08,paper_014,0,No XGBoost in method
+m08,paper_016,0,No XGBoost in method
+m08,paper_017,0,No XGBoost in method
+m08,paper_019,0,No XGBoost in method
+m08,paper_021,0,No XGBoost in method
+m08,paper_034,0,No XGBoost in method
+m08,paper_045,1,XGBoost among several ML/DL models (keywords)
+m08,paper_066,0,No XGBoost in method
+m08,paper_069,0,No XGBoost in method
+m08,paper_094,0,No XGBoost in method
+m08,paper_097,0,No XGBoost in method
+m08,paper_099,0,No XGBoost in method
+m08,paper_101,0,No XGBoost in method
+m08,paper_112,2,XGBoost IDS on NSL-KDD is main method
+m08,paper_117,0,No XGBoost in method
+m08,paper_127,0,SMOTE and random forest; no XGBoost
+m08,paper_129,2,PCA-firefly with XGBoost classifier
+m08,paper_136,2,XGBoost-based feature selection is the main method
+m08,paper_140,0,No XGBoost in method
+m08,paper_144,0,No XGBoost in method
+m08,paper_146,1,XGBoost one of three tree classifiers
+m08,paper_152,0,No XGBoost in method
+m08,paper_156,0,No XGBoost in method
+m08,paper_165,0,No XGBoost in method
+m08,paper_169,0,XAI framework benchmarking seven unnamed models; XGBoost not mentioned
+m08,paper_174,1,XGBoost one of two models explained with SHAP/LIME
+d01,paper_001,0,No CICIDS2017 experiments reported
+d01,paper_002,1,DL DDoS detection; CIC-IDS2017 one of three datasets
+d01,paper_005,0,"Smart grid DNP3/IEC104 datasets, not CICIDS2017"
+d01,paper_006,0,ToN-IoT dataset only
+d01,paper_008,0,UNSW-NB15 dataset only
+d01,paper_009,2,CNN-LSTM evaluated on CIC-IDS2017 and NSL-KDD
+d01,paper_010,2,RF-LSTM hybrid IDS on CICIDS2017
+d01,paper_012,0,NSL-KDD dataset only
+d01,paper_016,0,BoT-IoT dataset only
+d01,paper_022,0,NSL-KDD dataset only
+d01,paper_029,0,DL review; no CICIDS2017 experiments
+d01,paper_030,1,DL anomaly detection; CIC-IDS2017 one of four datasets
+d01,paper_032,0,Review; no CICIDS2017 experiments
+d01,paper_033,0,NF-BoT-IoT dataset only
+d01,paper_034,0,"CSE-CIC-IDS2018 dataset, not CICIDS2017"
+d01,paper_035,0,IoMT datasets only
+d01,paper_036,0,Survey; no CICIDS2017 experiments
+d01,paper_037,2,CNN early attack detection evaluated on CICIDS2017
+d01,paper_039,2,CNN-LSTM tested on CICIoT2023 and CICIDS2017
+d01,paper_045,2,DL/ML anomaly NIDS on CIC-IDS2017
+d01,paper_050,2,CNN-BiLSTM DDoS detection on CICIDS2017
+d01,paper_056,2,CNN-BiLSTM evaluated on CICIDS2017 and UNSW-NB15
+d01,paper_066,2,Transfer-learning CNN IDS on CICIDS2017
+d01,paper_078,0,KDD Cup 99 / NSL-KDD only
+d01,paper_080,2,Hybrid DL SDN detection on CICIDS2017
+d01,paper_094,0,NSL-KDD dataset only
+d01,paper_121,1,Autoencoder/PCA reduction on CICIDS2017 with ML classifiers
+d01,paper_123,0,Survey; no CICIDS2017 experiments
+d01,paper_133,0,NSL-KDD and BoT-IoT only
+d01,paper_139,2,Autoencoder zero-day detection on CICIDS2017 and NSL-KDD
+d01,paper_151,1,"Analyses CICIDS2017 dataset quality, not deep learning"
+d01,paper_155,0,NSL-KDD dataset only
+d01,paper_156,1,"CICIDS2017 used but ML ensemble with LIME, not DL"
+d01,paper_172,2,DL vs ML comparison on CICIDS2017
+d02,paper_002,1,NSL-KDD one of three datasets for DDoS DL
+d02,paper_009,2,CNN-LSTM evaluated on NSL-KDD and CIC-IDS2017
+d02,paper_012,2,CNN-LSTM DDoS model tested on NSL-KDD
+d02,paper_021,1,NSL-KDD one of three datasets for unsupervised AE
+d02,paper_022,2,Autoencoder anomaly NIDS on NSL-KDD
+d02,paper_027,2,CNN IDS trained on NSL-KDD
+d02,paper_030,1,NSL-KDD one of four datasets
+d02,paper_041,2,LSTM DoS detection on NSL-KDD and UNSW-NB15
+d02,paper_053,2,Hybrid DL NIDS experiments all on NSL-KDD
+d02,paper_059,0,uses UNSW-NB15; NSL-KDD only mentioned as older work
+d02,paper_066,1,NSL-KDD used only for secondary validation
+d02,paper_078,2,Stacked NDAE evaluated on KDD99 and NSL-KDD
+d02,paper_094,2,RNN-IDS evaluated on NSL-KDD
+d02,paper_108,2,GRU IDS evaluated on KDD99 and NSL-KDD
+d02,paper_110,2,Sparse AE + SVM evaluated on NSL-KDD
+d02,paper_111,2,GRU-RNN SDN IDS tested on NSL-KDD
+d02,paper_112,2,XGBoost IDS on NSL-KDD
+d02,paper_115,2,ML classifiers for SDN IDS compared on NSL-KDD
+d02,paper_119,2,DBN-based IDS evaluated on NSL-KDD and UNSW-NB15
+d02,paper_120,1,DNN on many datasets including NSL-KDD
+d02,paper_124,2,Feature selection and RNNs on NSL-KDD
+d02,paper_126,2,Ensemble ML fog IDS on NSL-KDD
+d02,paper_131,0,"Uses KDD99/CIC datasets, not NSL-KDD"
+d02,paper_133,2,DL DoS detection using NSL-KDD and BoT-IoT
+d02,paper_139,2,Autoencoder zero-day detection on NSL-KDD and CICIDS2017
+d02,paper_143,1,NSL-KDD one of four datasets
+d02,paper_145,1,NSL-KDD one of three datasets for autoencoders
+d02,paper_146,2,ML NIDS for SDN on NSL-KDD
+d02,paper_147,2,Explainable DNN IDS on NSL-KDD
+d02,paper_148,1,dataset listed for the paper; abstract names other datasets
+d02,paper_152,2,CNN-attention-BiLSTM tested on NSL-KDD
+d02,paper_153,2,EGA-PSO and random forest on NSL-KDD
+d02,paper_155,2,Deep Q-learning NIDS on NSL-KDD
+d03,paper_008,1,UNSW-NB15 used; RFE/PCA only a preprocessing step
+d03,paper_017,0,"Feature selection but on NSL-KDD, not UNSW-NB15"
+d03,paper_019,1,UNSW-NB15 one of several; AE feature extraction
+d03,paper_021,1,UNSW-NB15 one of three; no feature selection focus
+d03,paper_030,1,UNSW-NB15 one of four; no feature selection
+d03,paper_038,0,Survey; UNSW-NB15 only cited
+d03,paper_041,1,"Uses UNSW-NB15; LSTM DoS detection, no FS focus"
+d03,paper_043,1,Uses UNSW-NB15; no feature selection focus
+d03,paper_047,1,"Uses UNSW-NB15; ensemble DL, no FS focus"
+d03,paper_056,1,UNSW-NB15 one of two; PCA reduction secondary
+d03,paper_059,1,"Uses UNSW-NB15; CNN-LSTM, no FS focus"
+d03,paper_063,1,"Uses UNSW-NB15; extra-tree possibly for FS, abstract missing"
+d03,paper_068,1,Uses NF-UNSW-NB15 variant; no feature selection
+d03,paper_071,1,Standard NetFlow feature sets; UNSW-NB15 one of four
+d03,paper_086,0,"Feature selection but KDD99/ICS data, not UNSW-NB15"
+d03,paper_099,0,"Feature selection, no UNSW-NB15 experiments"
+d03,paper_102,0,"Feature selection, no UNSW-NB15 experiments"
+d03,paper_120,1,UNSW-NB15 one of many benchmark datasets
+d03,paper_128,2,Metaheuristic feature selection evaluated on UNSW-NB15
+d03,paper_135,1,FS comparison one stage; UNSW-NB15 one of two datasets
+d03,paper_136,2,Feature selection IDS on UNSW-NB15
+d03,paper_143,0,"Feature selection on other datasets, not UNSW-NB15"
+d03,paper_148,2,Feature clusters selected from UNSW-NB15 for IoT IDS
+d03,paper_150,1,UNSW-NB15 used; resampling not feature selection
+d03,paper_162,2,IGRF-RFE hybrid feature selection on UNSW-NB15
+d03,paper_165,2,Feature selection + LSTM; UNSW-NB15 among three datasets
+d03,paper_167,1,UNSW-NB15 one of three; PCA extraction
+d03,paper_168,0,Feature selection vs extraction on ToN-IoT only
+d03,paper_178,1,UNSW-NB15 one of three; FL not feature selection
+d04,paper_005,0,"Uses DNP3/IEC104 datasets, not ToN-IoT"
+d04,paper_006,2,Experiments on ToN-IoT only
+d04,paper_007,0,"Uses CIC-IDS2017/2018, not ToN-IoT"
+d04,paper_008,0,"Uses UNSW-NB15, not ToN-IoT"
+d04,paper_010,0,"Uses CIC-IDS2017, not ToN-IoT"
+d04,paper_013,0,"Uses IoTID20, not ToN-IoT"
+d04,paper_014,0,No ToN-IoT experiments stated
+d04,paper_016,0,"Uses BoT-IoT, not ToN-IoT"
+d04,paper_039,0,uses CICIoT2023 and CIC-IDS2017; not ToN-IoT
+d04,paper_049,0,"Uses CICIoT2023, not ToN-IoT"
+d04,paper_050,0,"Uses CIC-IDS2017, not ToN-IoT"
+d04,paper_051,0,"Uses own IoT device logs, not ToN-IoT"
+d04,paper_060,0,"Uses CICIoMT2024, not ToN-IoT"
+d04,paper_071,1,ToN-IoT one of eight datasets for NetFlow features
+d04,paper_072,1,ToN-IoT/NF-ToN-IoT among four evaluation datasets
+d04,paper_077,0,"CICIoT2023 dataset paper, not ToN-IoT"
+d04,paper_081,2,CNN IoT IDS evaluated on ToN-IoT
+d04,paper_104,0,IoT IDS review; no ToN-IoT experiments
+d04,paper_117,0,"Uses BoT-IoT, not ToN-IoT"
+d04,paper_133,0,Uses NSL-KDD and BoT-IoT
+d04,paper_136,0,uses UNSW-NB15 only; not ToN-IoT
+d04,paper_138,2,The TON_IoT dataset paper itself
+d04,paper_141,0,Survey; ToN-IoT at most cited
+d04,paper_143,0,"Uses CIC2017, NSL-KDD, BoT-IoT, KDD99"
+d04,paper_144,2,IoMT anomaly IDS evaluated on ToN-IoT
+d04,paper_148,0,"Uses UNSW-NB15, not ToN-IoT"
+d04,paper_151,0,CICIDS2017 dataset study; not ToN-IoT
+d04,paper_158,0,"Uses Edge-IIoTset, not ToN-IoT"
+d04,paper_159,0,No ToN-IoT experiments stated
+d04,paper_160,0,"Uses SDN-IoT datasets, not ToN-IoT"
+d04,paper_163,0,Uses own RT-IoT2022 dataset
+d04,paper_164,2,IoMT FL IDS evaluated on ToN-IoT and Edge-IIoTset
+d04,paper_166,2,Hybrid DL IDS trained on ToN-IoT and CICIoT2023
+d04,paper_168,2,Feature reduction study on ToN-IoT network data
+d04,paper_175,0,"Uses CICIoT2023, not ToN-IoT"
+d04,paper_179,0,No ToN-IoT experiments stated
+d04,paper_180,1,ToN-IoT one of three evaluation datasets
+d05,paper_006,0,"Uses ToN-IoT, not Bot-IoT"
+d05,paper_013,0,"Uses IoTID20, not Bot-IoT"
+d05,paper_014,0,No Bot-IoT experiments
+d05,paper_016,2,Deep learning IoT IDS evaluated on BoT-IoT
+d05,paper_033,2,CNN IDS on NF-BoT-IoT (NetFlow Bot-IoT)
+d05,paper_039,0,Uses CICIoT2023 and CIC-IDS2017
+d05,paper_051,0,Uses IoT device network logs dataset
+d05,paper_060,0,Uses CICIoMT2024
+d05,paper_071,1,Bot-IoT one of eight datasets standardised
+d05,paper_072,1,GNN IDS; Bot-IoT among four datasets
+d05,paper_077,0,CICIoT2023 dataset paper; not Bot-IoT
+d05,paper_081,0,Uses ToN-IoT
+d05,paper_097,0,No Bot-IoT experiments
+d05,paper_104,0,IoT IDS review; no Bot-IoT experiments
+d05,paper_106,0,SD-IoT IDS; no Bot-IoT experiments
+d05,paper_117,2,Hybrid ensemble IDS evaluated on BoT-IoT
+d05,paper_133,1,BoT-IoT listed with NSL-KDD; abstract does not detail it
+d05,paper_137,2,RDTIDS evaluated on CICIDS2017 and BoT-IoT
+d05,paper_138,0,TON_IoT dataset paper; not Bot-IoT
+d05,paper_141,0,IoT IDS survey; no Bot-IoT experiments
+d05,paper_143,1,BoT-IoT one of four evaluation datasets
+d05,paper_144,0,Uses ToN-IoT
+d05,paper_158,0,Uses Edge-IIoTset
+d05,paper_159,0,IoT DL IDS; no Bot-IoT experiments
+d05,paper_160,0,SDN-IoT datasets; not Bot-IoT
+d05,paper_165,0,"Uses NSL-KDD, CIC-IDS2017, UNSW-NB15"
+d05,paper_166,0,Uses ToN-IoT and CICIoT2023
+d05,paper_168,0,Uses ToN-IoT
+d05,paper_170,1,BoT-IoT one of four datasets
+d05,paper_171,1,BoT-IoT one of three datasets
+d05,paper_178,1,Bot-IoT one of three federated evaluation datasets
+d06,paper_002,0,"Uses NSL-KDD, CIC-IDS2017, CIC-DDoS2019; not 2018"
+d06,paper_007,2,CNN-LSTM evaluated on CIC-IDS2017 and CSE-CIC-IDS2018
+d06,paper_009,0,CIC-IDS2017 and NSL-KDD only
+d06,paper_010,0,CICIDS2017 only
+d06,paper_019,1,CSE-CIC-IDS2018 one of three datasets
+d06,paper_021,0,"NSL-KDD, UNSW-NB15, CIC-DDoS2019; not 2018"
+d06,paper_030,0,No CSE-CIC-IDS2018 experiments
+d06,paper_034,2,DL NIDS validated on CSE-CIC-IDS2018
+d06,paper_037,0,CICIDS2017 only
+d06,paper_039,0,CICIoT2023 and CICIDS2017 only
+d06,paper_040,2,DL IDS trained on CSE-CIC-IDS2018
+d06,paper_045,0,CIC-IDS2017 only
+d06,paper_058,0,CIC-DDoS2019 only
+d06,paper_062,2,DL anomaly IDS evaluated on CSE-CIC-IDS2018
+d06,paper_071,1,CSE-CIC-IDS2018 one of four datasets converted to NetFlow
+d06,paper_072,0,"NF-BoT-IoT and NF-ToN-IoT, not 2018"
+d06,paper_076,2,Online DL IDS evaluated on CIC-IDS2017 and CSE-CIC-IDS2018
+d06,paper_077,0,CICIoT2023 dataset paper; not 2018
+d06,paper_093,0,Snort performance study; no CSE-CIC-IDS2018
+d06,paper_101,0,Fuzzy interpolation IDS; dataset not CSE-CIC-IDS2018
+d06,paper_113,0,SD-5G IDS; no CSE-CIC-IDS2018
+d06,paper_125,0,SDN DDoS IDS; no CSE-CIC-IDS2018
+d06,paper_130,2,Survey of models evaluated on CSE-CIC-IDS2018
+d06,paper_131,1,CNN DoS IDS; CSE-CIC-IDS2018 one of four datasets
+d06,paper_140,0,"Uses NSL-KDD, CICIDS2017, ISCX2012; no CSE-CIC-IDS2018"
+d06,paper_151,1,CICIDS2017 analysis; CSE-CIC-IDS2018 listed as secondary dataset
+d06,paper_156,0,Uses CICIDS2017 only; no CSE-CIC-IDS2018
+d06,paper_160,0,"SDN-IoT datasets, not CSE-CIC-IDS2018"
+d06,paper_161,0,FlowTransformer; CSE-CIC-IDS2018 not mentioned
+d06,paper_167,1,CIC-IDS2018 one of three datasets
+d06,paper_174,0,UNSW-NB15 only
+d06,paper_178,0,"CIC-IDS2017, UNSW-NB15, BoT-IoT; not 2018"
+d06,paper_181,2,Graph-transformer NIDS evaluated on CSE-CIC-IDS2018
+d07,paper_002,0,No KDD Cup 99 usage
+d07,paper_005,0,Smart grid datasets; no KDD99
+d07,paper_009,0,CIC-IDS2017 and NSL-KDD; no KDD99
+d07,paper_011,2,CNN profiling IDS on KDD Cup 99
+d07,paper_012,0,NSL-KDD only
+d07,paper_013,0,IoTID20; no KDD99
+d07,paper_016,0,BoT-IoT; no KDD99
+d07,paper_038,1,DL NIDS survey discussing KDD99 results
+d07,paper_042,0,IoTID20; no KDD99
+d07,paper_053,0,NSL-KDD only
+d07,paper_066,0,CICIDS2017 and NSL-KDD; no KDD99
+d07,paper_068,0,uses NF-UNSW-NB15; not KDD Cup 99
+d07,paper_078,2,NDAE evaluated on KDD Cup 99 and NSL-KDD
+d07,paper_083,1,Gaussian similarity k-means applied to KDD/DARPA data
+d07,paper_086,2,SCADA IDS evaluated on KDD99 and ICS dataset
+d07,paper_107,1,"Explainability evaluated on 'NSL-KDD99', ambiguous KDD99 use"
+d07,paper_108,2,GRU IDS evaluated on KDD 99 and NSL-KDD
+d07,paper_110,1,Lists KDD99 but main evaluation is NSL-KDD
+d07,paper_112,0,XGBoost on NSL-KDD only; KDD Cup 99 not used
+d07,paper_115,1,dataset listed for the paper; abstract names other datasets
+d07,paper_120,2,"DNN tuned on KDDCup 99, then other datasets"
+d07,paper_126,0,NSL-KDD only
+d07,paper_131,2,CNN DoS IDS on KDD CUP 1999 and CSE-CIC-IDS2018
+d07,paper_132,0,"Uses NSL-KDD, not KDD Cup 99"
+d07,paper_135,1,dataset listed for the paper; abstract names other datasets
+d07,paper_137,1,dataset listed for the paper; abstract names other datasets
+d07,paper_138,0,TON_IoT dataset paper; KDD99 only cited
+d07,paper_139,0,NSL-KDD and CICIDS2017; no KDD99
+d07,paper_140,0,"NSL-KDD, ISCX, CICIDS2017; no KDD99"
+d07,paper_143,1,KDD99 one of four datasets
+d07,paper_145,1,dataset listed for the paper; abstract names other datasets
+d07,paper_146,0,SDN NIDS on NSL-KDD only; KDD Cup 99 not used
+d07,paper_148,1,dataset listed for the paper; abstract names other datasets
+d07,paper_150,2,Resampling for ANN on KDD99 and UNSW-NB15
+d07,paper_152,1,dataset listed for the paper; abstract names other datasets
+d07,paper_155,0,NSL-KDD only
+d07,paper_167,0,CIC and UNSW datasets; no KDD99
+d07,paper_170,1,Optimized LSTM; KDD99 one of four datasets
+e01,paper_001,0,not the requested paper
+e01,paper_002,0,not the requested paper
+e01,paper_005,0,not the requested paper
+e01,paper_006,0,not the requested paper
+e01,paper_008,0,not the requested paper
+e01,paper_009,0,not the requested paper
+e01,paper_010,0,not the requested paper
+e01,paper_012,0,not the requested paper
+e01,paper_035,0,not the requested paper
+e01,paper_038,0,not the requested paper
+e01,paper_041,0,not the requested paper
+e01,paper_048,0,not the requested paper
+e01,paper_049,0,not the requested paper
+e01,paper_050,0,not the requested paper
+e01,paper_058,0,not the requested paper
+e01,paper_060,0,not the requested paper
+e01,paper_062,0,not the requested paper
+e01,paper_065,0,not the requested paper
+e01,paper_067,0,not the requested paper
+e01,paper_076,0,not the requested paper
+e01,paper_085,0,not the requested paper
+e01,paper_109,0,not the requested paper
+e01,paper_125,0,not the requested paper
+e01,paper_131,0,not the requested paper
+e01,paper_133,0,not the requested paper
+e01,paper_134,2,the requested paper
+e01,paper_139,0,not the requested paper
+e01,paper_149,0,not the requested paper
+e01,paper_157,0,not the requested paper
+e01,paper_166,0,not the requested paper
+e01,paper_172,0,not the requested paper
+e01,paper_175,0,not the requested paper
+e01,paper_176,0,not the requested paper
+e02,paper_001,0,not the requested paper
+e02,paper_006,0,not the requested paper
+e02,paper_010,0,not the requested paper
+e02,paper_011,0,not the requested paper
+e02,paper_014,0,not the requested paper
+e02,paper_016,0,not the requested paper
+e02,paper_021,0,not the requested paper
+e02,paper_025,0,not the requested paper
+e02,paper_027,0,not the requested paper
+e02,paper_029,0,not the requested paper
+e02,paper_033,0,not the requested paper
+e02,paper_034,0,not the requested paper
+e02,paper_038,0,not the requested paper
+e02,paper_056,0,not the requested paper
+e02,paper_059,0,not the requested paper
+e02,paper_063,0,not the requested paper
+e02,paper_066,0,not the requested paper
+e02,paper_067,0,not the requested paper
+e02,paper_071,0,not the requested paper
+e02,paper_072,2,the requested paper
+e02,paper_081,0,not the requested paper
+e02,paper_087,0,not the requested paper
+e02,paper_093,0,not the requested paper
+e02,paper_097,0,not the requested paper
+e02,paper_106,0,not the requested paper
+e02,paper_117,0,not the requested paper
+e02,paper_129,0,not the requested paper
+e02,paper_137,0,not the requested paper
+e02,paper_138,0,not the requested paper
+e02,paper_148,0,not the requested paper
+e02,paper_155,0,not the requested paper
+e02,paper_158,0,not the requested paper
+e02,paper_159,0,not the requested paper
+e02,paper_160,0,not the requested paper
+e02,paper_165,0,not the requested paper
+e02,paper_181,0,not the requested paper
+e03,paper_030,0,not the requested paper
+e03,paper_057,0,not the requested paper
+e03,paper_083,0,not the requested paper
+e03,paper_091,0,not the requested paper
+e03,paper_092,2,the requested paper
+e03,paper_100,0,not the requested paper
+e03,paper_147,0,not the requested paper
+e03,paper_161,0,not the requested paper
+e03,paper_165,0,not the requested paper
+e03,paper_174,0,not the requested paper
+e03,paper_177,0,not the requested paper
+e03,paper_179,0,not the requested paper
+e04,paper_005,0,not the requested paper
+e04,paper_006,0,not the requested paper
+e04,paper_007,0,not the requested paper
+e04,paper_008,0,not the requested paper
+e04,paper_009,0,not the requested paper
+e04,paper_010,0,not the requested paper
+e04,paper_013,0,not the requested paper
+e04,paper_017,0,not the requested paper
+e04,paper_021,0,not the requested paper
+e04,paper_022,0,not the requested paper
+e04,paper_027,0,not the requested paper
+e04,paper_029,0,not the requested paper
+e04,paper_030,0,not the requested paper
+e04,paper_032,0,not the requested paper
+e04,paper_038,0,not the requested paper
+e04,paper_042,0,not the requested paper
+e04,paper_047,0,not the requested paper
+e04,paper_048,0,not the requested paper
+e04,paper_053,0,not the requested paper
+e04,paper_056,0,not the requested paper
+e04,paper_059,0,not the requested paper
+e04,paper_085,0,not the requested paper
+e04,paper_087,0,not the requested paper
+e04,paper_094,0,not the requested paper
+e04,paper_100,2,the requested paper
+e04,paper_117,0,not the requested paper
+e04,paper_127,0,not the requested paper
+e04,paper_137,0,not the requested paper
+e04,paper_148,0,not the requested paper
+e04,paper_153,0,not the requested paper
+e04,paper_162,0,not the requested paper
+e04,paper_172,0,not the requested paper
+e05,paper_001,0,not the requested paper
+e05,paper_002,0,not the requested paper
+e05,paper_006,0,not the requested paper
+e05,paper_008,0,not the requested paper
+e05,paper_010,0,not the requested paper
+e05,paper_016,0,not the requested paper
+e05,paper_022,0,not the requested paper
+e05,paper_029,0,not the requested paper
+e05,paper_033,0,not the requested paper
+e05,paper_034,0,not the requested paper
+e05,paper_035,0,not the requested paper
+e05,paper_036,0,not the requested paper
+e05,paper_037,0,not the requested paper
+e05,paper_038,0,not the requested paper
+e05,paper_040,0,not the requested paper
+e05,paper_041,0,not the requested paper
+e05,paper_045,0,not the requested paper
+e05,paper_053,0,not the requested paper
+e05,paper_062,0,not the requested paper
+e05,paper_067,0,not the requested paper
+e05,paper_078,2,the requested paper
+e05,paper_079,0,not the requested paper
+e05,paper_094,0,not the requested paper
+e05,paper_110,0,not the requested paper
+e05,paper_111,0,not the requested paper
+e05,paper_120,0,not the requested paper
+e05,paper_122,0,not the requested paper
+e05,paper_147,0,not the requested paper
+e05,paper_152,0,not the requested paper
+e05,paper_154,0,not the requested paper
+e05,paper_155,0,not the requested paper
+e05,paper_160,0,not the requested paper
+e05,paper_171,0,not the requested paper
+e05,paper_172,0,not the requested paper
+a01,paper_021,2,Julian Jang-Jaccard is an author
+a01,paper_155,2,Julian Jang-Jaccard is an author
+a01,paper_162,2,Julian Jang-Jaccard is an author
+a02,paper_071,2,Mohanad Sarhan is an author
+a02,paper_072,2,Mohanad Sarhan is an author
+a02,paper_161,2,Mohanad Sarhan is an author
+a03,paper_117,2,Ansam Khraisat is an author
+a03,paper_141,2,Ansam Khraisat is an author
+a04,paper_117,0,Mamoun Alazab is not an author
+a04,paper_120,2,Mamoun Alazab is an author
+a04,paper_129,2,Mamoun Alazab is an author
+a04,paper_141,0,Mamoun Alazab is not an author
+a05,paper_139,2,Hanan Hindy is an author

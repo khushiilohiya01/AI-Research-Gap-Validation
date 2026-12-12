@@ -473,22 +473,26 @@ class HybridVectorIndex:
 
     def search(self, query: str = "", year_from: Optional[int] = None, year_to: Optional[int] = None,
                author: Optional[str] = None, dataset: Optional[str] = None, paper_type: Optional[str] = None,
-               sort: str = "relevance", min_score: float = 0.4) -> Dict[str, Any]:
+               sort: str = "relevance", min_score: float = 0.4, max_results: int = 20) -> Dict[str, Any]:
         """
         Filters are applied first; the remaining papers are then ranked against the query.
         - Empty query: every paper that passes the filters (browse).
         - Query equal to a paper title: that paper first, then the related papers.
         - Query that is an author's name: that author's papers.
-        - Topic query: every paper scoring at least min_score, if the topic is covered at all.
+        - Topic query: rejected unless the topic is covered at all AND the best paper scores at
+          least min_score. An accepted query returns every paper scoring at least min_score and,
+          if that is fewer than max_results, fills up to max_results with the next-best papers
+          (listed in "lower_ids", shown as lower matches).
         Returns {"match_type": exact|topic|author|browse|none, "results": [(paper_id, score|None)],
-                 "exact_ids": [paper_id, ...]}.
+                 "exact_ids": [paper_id, ...], "lower_ids": [paper_id, ...]}.
         """
         query = (query or "").strip()
         candidates = [pid for pid in self.paper_ids
                       if self._passes_filters(self.papers_cache[pid], year_from, year_to, author, dataset, paper_type)]
 
         if not query:
-            return {"match_type": "browse", "results": self._sorted([(pid, None) for pid in candidates], sort), "exact_ids": []}
+            return {"match_type": "browse", "results": self._sorted([(pid, None) for pid in candidates], sort),
+                    "exact_ids": [], "lower_ids": []}
 
         norm_query = normalize_text(query)
         exact = [pid for pid in candidates if self.papers_cache[pid]["normalized_title"] == norm_query]
@@ -496,17 +500,26 @@ class HybridVectorIndex:
         if not exact:
             authors = self._author_matches(query, candidates)
             if authors and not self.is_on_topic(query):
-                return {"match_type": "author", "results": self._sorted([(pid, None) for pid in authors], sort), "exact_ids": []}
+                return {"match_type": "author", "results": self._sorted([(pid, None) for pid in authors], sort),
+                        "exact_ids": [], "lower_ids": []}
             if not self.is_on_topic(query):
-                return {"match_type": "none", "results": [], "exact_ids": []}
+                return {"match_type": "none", "results": [], "exact_ids": [], "lower_ids": []}
 
         scores = self.score_papers(query)
-        ranked = [(pid, round(scores[pid], 4)) for pid in candidates
-                  if pid not in exact and scores[pid] >= min_score]
+        ranked = sorted(((pid, round(scores[pid], 4)) for pid in candidates if pid not in exact),
+                        key=lambda r: (-scores[r[0]], r[0]))  # raw scores, so strong matches come first
+        # Rejection: the query is accepted only if its best paper reaches min_score
+        if not exact and (not ranked or scores[ranked[0][0]] < min_score):
+            return {"match_type": "none", "results": [], "exact_ids": [], "lower_ids": []}
+        # Showing results: every strong match, then lower matches only to fill up to max_results
+        strong = [r for r in ranked if scores[r[0]] >= min_score]
+        fill = max(0, max_results - len(exact) - len(strong))
+        lower = [pid for pid, _ in ranked[len(strong):len(strong) + fill]]
+        ranked = strong + ranked[len(strong):len(strong) + fill]
         ranked = self._sorted(ranked, sort)
         if exact:
             ranked = [(pid, 1.0) for pid in exact] + ranked
-        return {"match_type": "exact" if exact else "topic", "results": ranked, "exact_ids": exact}
+        return {"match_type": "exact" if exact else "topic", "results": ranked, "exact_ids": exact, "lower_ids": lower}
 
     def _sorted(self, results: List[Tuple[str, Optional[float]]], sort: str) -> List[Tuple[str, Optional[float]]]:
         def date(pid):
