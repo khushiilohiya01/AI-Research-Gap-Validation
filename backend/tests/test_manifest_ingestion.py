@@ -178,3 +178,36 @@ def test_skipped_papers_get_their_file_hash_backfilled(db, data_dir):
 
     assert results["skipped"] == 1
     assert db.query(Paper).one().file_hash == file_sha256(pdf)
+
+
+def test_abstract_fixes_survive_reingesting_from_the_pdf(db, data_dir):
+    # the PDF's own abstract is wrong; data/abstract_fixes.csv holds the verified one
+    pdf = make_pdf(data_dir / "paper.pdf", ["A Paper Title", "Published: 2024"] + BODY)
+    write_manifest(data_dir.parent / "manifest.csv", [{
+        "paper_id": "paper_042", "file_name": "paper.pdf", "title": "A Paper Title",
+        "publication_year": "2024", "paper_type": "experimental", "sha256": file_sha256(pdf), "verified_by": "doi",
+    }])
+    fixed = "The verified abstract, recovered from OpenAlex because the PDF has none."
+    with open(data_dir.parent / "abstract_fixes.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["paper_id", "problem", "source", "abstract"])
+        w.writerow(["paper_042", "empty", "OpenAlex by DOI 10.9999/x", fixed])
+
+    service = PaperIngestionService(data_dir=data_dir)
+    service.ingest_dataset(db)
+    p = db.query(Paper).one()
+    assert p.abstract == fixed
+    assert p.metadata_provenance["abstract_source"] == "OpenAlex by DOI 10.9999/x"
+
+    # re-ingesting from the PDF keeps the fix
+    service.ingest_dataset(db, reprocess_existing=True)
+    db.refresh(p)
+    assert p.abstract == fixed
+
+    # and reloading the manifest onto an existing paper restores it
+    p.abstract = "extracted text that is wrong"
+    db.commit()
+    results = service.apply_manifest_to_existing(db)
+    db.refresh(p)
+    assert p.abstract == fixed
+    assert any(c["field"] == "abstract" for c in results["changes"])

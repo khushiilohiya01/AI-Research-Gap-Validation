@@ -242,7 +242,7 @@ def clean_extracted_title(raw_title: str, filename: str = "") -> str:
         t = clean_title_from_filename(filename)
     return to_smart_title_case(t)
 
-_HEADING_NUMBER = r'(?:(?:\d+(?:\.\d+)*|[IVX]+|[A-H])[.):]?\s+)?'
+_HEADING_NUMBER = r'(?:(?:\d+(?:\.\d+)*|[IVX]+|[A-H])(?:[.):]\s*|\s+))?'  # "4. Methods", "4 Methods", "4.Methods"
 SECTION_HEADINGS = [
     # (section, heading phrase); a line must be the heading, not merely contain the word
     ("References", r'references|bibliography|acknowledge?ments?|funding|conflicts? of interest|author contributions|data availability'),
@@ -299,11 +299,52 @@ _SINGLE_WORD_HEADINGS = [("Results", r'evaluation|analysis|comparisons?|simulati
 _EXTRA_RES = [(n, re.compile(rf'^{_HEADING_NUMBER}(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _EXTRA_HEADINGS]
 _SINGLE_RES = [(n, re.compile(rf'^(?P<num>{_HEADING_NUMBER})(?:{p})\s*:?$', re.IGNORECASE)) for n, p in _SINGLE_WORD_HEADINGS]
 
+# Last resort for a top-level numbered heading ("4. Experimental Results and Discussion",
+# "IV. THE PROPOSED FRAMEWORK", "5. Experiments and Evaluation Metrics"): the exact phrases above
+# miss them because of the extra words, and then a whole chapter keeps the previous label.
+# Only "4." / "IV." headings count (not "3.2.1" sub-headings), and the first key word decides.
+_TOP_LEVEL_HEADING = re.compile(r'^(?:\d{1,2}(?:\.\s*|\s+)|[IVX]{1,5}\.\s*)(?P<title>[A-Z][^\d%=]{2,68})$')
+_TOP_LEVEL_KEYWORDS = [
+    ("Future Scope", r'future\s+(?:work|scope|directions?|research)|open\s+(?:issues|problems|challenges)'),
+    ("Conclusion", r'conclu'),
+    ("Limitations", r'limitations?|challenges'),
+    ("Related Work", r'related\s+work|literature|background|state\s+of\s+the\s+art|previous\s+work'),
+    ("Introduction", r'introduction'),
+    ("Results", r'results?\b'),
+    ("Experiments", r'experiment|setup|set-up|implementation|metrics|hyper-?parameter'),
+    ("Results", r'evaluation|discussion|performance|analysis|comparison'),
+    ("Dataset", r'datasets?\b|data\s+sets?\b|data\s+(?:collection|description|pre-?processing|preparation)'),
+    ("Methodology", r'method|proposed|approach|framework|architecture|model\b|models\b|algorithm|system\s+design'),
+]
+_TOP_LEVEL_KEYWORD_RES = [(n, re.compile(rf'(?i)\b(?:{p})')) for n, p in _TOP_LEVEL_KEYWORDS]
+
+
+def top_level_heading(text: str) -> Optional[str]:
+    """Section for a short, title-like top-level numbered heading, by its first key word."""
+    m = _TOP_LEVEL_HEADING.match(text)
+    if not m:
+        return None
+    title = m.group("title").strip()
+    words = title.split()
+    if len(words) > 8 or title[-1] in '.,;:' or re.search(r'[\[\]()]\s*$|\bet al\b|:\s*\S+\s+\S+', title):
+        return None  # "Data Pre-processing: After data collection, the ..." is a list item
+    long_words = [w for w in words if len(w) > 3]
+    if long_words and sum(w[0].isupper() for w in long_words) * 2 < len(long_words):
+        return None  # sentence case with several lowercase words: a list item, not a heading
+    for name, rx in _TOP_LEVEL_KEYWORD_RES:
+        if rx.search(title):
+            return name
+    return None
+
+
+def clean_heading_line(line: str) -> str:
+    """Some publishers put control characters and special spaces in headings ("5 \x07Conclusion and\xa0future work")."""
+    return re.sub(r'[\x00-\x08\x0b-\x1f\x7f -​  ]+', ' ', line).strip()
+
 
 def section_heading(line: str) -> Optional[str]:
     """The section a line opens (detect_section_heading plus the extra result / experiment headings)."""
-    # Some publishers put control characters and special spaces in headings ("5 \x07Conclusion and\xa0future work")
-    line = re.sub(r'[\x00-\x08\x0b-\x1f\x7f -​  ]+', ' ', line).strip()
+    line = clean_heading_line(line)
     found = detect_section_heading(line)
     if found:
         return found
@@ -323,6 +364,41 @@ def section_heading(line: str) -> Optional[str]:
         if rx.match(text) and (numbered or letters.isupper()):
             return name
     return None
+
+
+_ROMAN = {"I": 1, "V": 5, "X": 10}
+
+
+_SUB_HEADING = re.compile(r'^(\d{1,2})\.\d{1,2}(?:\.\d{1,2})?\.?\s+(?P<title>[A-Z][^\d%=:]{1,60})$')
+
+
+def sub_heading_label(line: str, chapter: int, chapter_label: str) -> Optional[str]:
+    """
+    Label for an unrecognised, title-like sub-heading of chapter `chapter` ("4.2 Data Splitting" in
+    "4. Methodology"): a clear key word in its own title ("5.2 Dataset Pre-processing" -> Dataset),
+    otherwise its chapter's label. None if the line is not such a sub-heading ("4.2 Mbps", a sentence).
+    """
+    m = _SUB_HEADING.match(re.sub(r'\s+', ' ', clean_ligatures(line)).strip())
+    if not m or int(m.group(1)) != chapter:
+        return None
+    title = m.group("title").strip()
+    if len(title.split()) > 8 or title[-1] in '.,;' or len(re.sub(r'[^A-Za-z]', '', title)) < 4:
+        return None
+    for name, rx in _TOP_LEVEL_KEYWORD_RES:
+        if name not in ("Methodology", "Introduction") and rx.search(title):  # "model" is too common to decide
+            return name
+    return chapter_label
+
+
+def top_level_number(line: str) -> Optional[Tuple[str, int]]:
+    """("arabic", 4) for "4. Results", ("roman", 4) for "IV. RESULTS", None for "3.2 ..." or no number."""
+    m = re.match(r'^\s*(?:(\d{1,2})(?:\.\s*|\s+)|([IVX]{1,5})\.\s*)[A-Za-z]', line)
+    if not m:
+        return None
+    if m.group(1):
+        return "arabic", int(m.group(1))
+    digits = [_ROMAN[c] for c in m.group(2)]
+    return "roman", sum(-d if i + 1 < len(digits) and d < digits[i + 1] else d for i, d in enumerate(digits))
 
 
 
@@ -469,6 +545,28 @@ def apply_manifest(data: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, Any
     return data
 
 
+def load_abstract_fixes(path: Optional[Path]) -> Dict[str, Dict[str, str]]:
+    """
+    data/abstract_fixes.csv: abstracts that PDF extraction gets wrong or can't find, fixed by hand
+    (from the PDF or OpenAlex). {paper_id: {"abstract", "source"}}. A missing file means no fixes.
+    """
+    if not path or not Path(path).exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {row["paper_id"].strip(): {"abstract": row["abstract"].strip(), "source": row["source"].strip()}
+                for row in csv.DictReader(f) if (row.get("paper_id") or "").strip() and (row.get("abstract") or "").strip()}
+
+
+def apply_abstract_fix(data: Dict[str, Any], fix: Optional[Dict[str, str]]) -> Dict[str, Any]:
+    """Use the fixed abstract (and record where it came from) instead of the extracted one."""
+    if fix:
+        data["abstract"] = fix["abstract"]
+        provenance = dict(data.get("metadata_provenance") or {})
+        provenance["abstract_source"] = fix["source"]
+        data["metadata_provenance"] = provenance
+    return data
+
+
 def is_valid_meta_title(meta_title: str) -> bool:
     if not meta_title:
         return False
@@ -608,6 +706,8 @@ def label_lines(pages: Sequence[str]) -> List[List[Tuple[str, bool]]]:
 
     labels: List[List[Tuple[str, bool]]] = []
     current = "General Content"
+    top_style, top_num = None, 0  # the paper's last top-level heading number ("arabic", 3)
+    chapter_label = None  # the label that top-level heading gave
     for p_idx, text in enumerate(pages):
         page_labels: List[Tuple[str, bool]] = []
         in_table = 0  # lines left inside a table, where a cell like "Method" is not a heading
@@ -621,6 +721,21 @@ def label_lines(pages: Sequence[str]) -> List[List[Tuple[str, bool]]]:
             heading = "References" if in_refs and (p_idx, l_idx) == last_ref else (None if in_refs else section_heading(line))
             if heading and in_table and not _NUMBERED_LINE.match(line.strip()) and not after_number:
                 heading = None
+            number = top_level_number(clean_heading_line(line))
+            if not heading and not in_refs and number and not re.match(r'^\s*\S+\t', line):  # "2.\t Fitness" is a list item
+                # "4. Experimental Results and Discussion": only when the number continues the paper's
+                # own top-level numbering, so numbered list items ("2. Create a Sequential Model") don't count
+                style, n = number
+                continues = (n <= 3) if top_style is None else (style == top_style and top_num < n <= top_num + 2)
+                if continues:
+                    heading = top_level_heading(re.sub(r'\s+', ' ', clean_ligatures(clean_heading_line(line))).strip())
+            if heading and number and (top_style is None or number[0] == top_style):
+                top_style, top_num = number
+                chapter_label = heading
+            elif not heading and not in_refs and top_style == "arabic" and current != chapter_label:
+                # "4.2 Data Splitting" after "4.1 Data Preprocessing" (Dataset) inside "4. Methodology":
+                # an unrecognised sub-heading returns to its own chapter's label
+                heading = sub_heading_label(clean_heading_line(line), top_num, chapter_label)
             if len(line.split()) >= 8:
                 in_table = 0  # a line of prose: the table is over
             in_table = max(in_table - 1, 0) if not heading else 0
@@ -748,6 +863,51 @@ def build_passages(pages: List[str]) -> Tuple[List[Dict[str, Any]], List[str]]:
 # ---------------------------------------------------------------------------
 # Corpus versions
 # ---------------------------------------------------------------------------
+# The abstract heading, also when printed with spaced letters ("a b s t r a c t", "A B S T R A C T")
+# at the start of a line, so the word inside a sentence ("an abstract representation") never counts
+_ABSTRACT_HEADING = re.compile(r'(?im)^[ \t]*(?:abstract|a\s+b\s+s\s+t\s+r\s+a\s+c\s+t)\b[\s:.—–-]*')
+# Lines that end the abstract
+_ABSTRACT_END = re.compile(r'(?i)^\s*(?:key\s?words?\b|index\s+terms\b|©|\(c\)\s*\d{4}|copyright\b|ccs\s+concepts\b|'
+                           r'additional\s+key\s+words\b|msc\b|https?://doi|publication\s+issue\b|'
+                           r'(?:\d+\.?\s*|[ivx]+\.?\s*)?introduction\b)')
+# Front-matter lines that can sit between the heading and the abstract text (journal side columns)
+_ABSTRACT_FRONT_MATTER = re.compile(r'(?i)^\s*(?:article\s+history|history|received|revised|accepted|published|available\s+online|'
+                                    r'rrevised|key\s?words?)\b')
+
+
+def extract_abstract(text: str) -> str:
+    """
+    The abstract from a paper's first pages: the text after the "Abstract" heading up to
+    Keywords / Index Terms / the copyright line / Introduction. Article-history and keyword
+    blocks that some journals print between the heading and the text are skipped.
+    Returns "" when the pages have no abstract heading.
+    """
+    m = _ABSTRACT_HEADING.search(text)
+    if not m:
+        return ""
+    lines = text[m.end():].split("\n")
+    body: List[str] = []
+    in_front_matter = False
+    for line in lines:
+        stripped = line.strip()
+        if not body:
+            # before the first line of prose: skip blanks, history lines and a keyword list
+            if not stripped:
+                continue
+            if _ABSTRACT_FRONT_MATTER.match(stripped):
+                in_front_matter = True
+                continue
+            if in_front_matter and len(stripped.split()) < 8:
+                continue
+        elif _ABSTRACT_END.match(stripped):
+            break
+        if stripped:
+            body.append(stripped)
+    abstract = " ".join(body)
+    abstract = re.sub(r'(\w)- (\w)', r'\1\2', abstract)  # words hyphenated across lines
+    return re.sub(r'\s+', ' ', abstract).strip()[:3000]
+
+
 def current_corpus_version(db: Session) -> Optional[CorpusVersion]:
     return db.query(CorpusVersion).order_by(CorpusVersion.version_id.desc()).first()
 
@@ -774,6 +934,8 @@ class PaperIngestionService:
         self.data_dir = Path(data_dir or settings.DATA_INPUT_DIR)
         # data/manifest.csv sits next to data/input
         self.manifest_path = Path(manifest_path) if manifest_path else self.data_dir.parent / "manifest.csv"
+        # hand-fixed abstracts live next to the manifest and are keyed by the manifest's paper_id
+        self.abstract_fixes_path = self.manifest_path.parent / "abstract_fixes.csv"
 
     def _manifest_index(self) -> Dict[str, Dict[str, Dict[str, Any]]]:
         entries = load_manifest(self.manifest_path)
@@ -931,13 +1093,8 @@ class PaperIngestionService:
         passages, removed_lines = build_passages(page_texts)
 
         # 6. Extract Abstract text cleanly
-        abstract = ""
-        abs_match = re.search(r'(?i)\babstract\b[:\s—–-]*([\s\S]*?)(?=(?:\b(?:1\.?\s+|I\.?\s+)?introduction\b|\bkeywords\b|\bindex terms\b))', two_pages_text)
-        if abs_match:
-            abstract = re.sub(r'\s+', ' ', abs_match.group(1)).strip()
-            if len(abstract) > 3000:
-                abstract = abstract[:3000]
-        elif any(s["section_name"] == "Abstract" for s in full_sections):
+        abstract = extract_abstract(two_pages_text)
+        if not abstract and any(s["section_name"] == "Abstract" for s in full_sections):
             abs_chunks = [s["text"] for s in full_sections if s["section_name"] == "Abstract"]
             abstract = " ".join(abs_chunks)[:3000]
 
@@ -1165,6 +1322,7 @@ class PaperIngestionService:
             "from_manifest": 0,
         }
         manifest = self._manifest_index()
+        abstract_fixes = load_abstract_fixes(self.abstract_fixes_path)
 
         # Ids only ever increase, so a new paper can never take over another paper's id
         existing_ids = [int(m.group(1)) for (pid,) in db.query(Paper.paper_id).all() if (m := re.match(r"paper_(\d+)$", pid))]
@@ -1193,6 +1351,7 @@ class PaperIngestionService:
                 entry = self._manifest_entry(manifest, file_path.name, sha, results)
                 if entry:
                     apply_manifest(data, entry)
+                    apply_abstract_fix(data, abstract_fixes.get(entry.get("paper_id") or ""))
                     results["from_manifest"] += 1
 
                 doi = normalize_doi(data["doi"])
@@ -1261,6 +1420,7 @@ class PaperIngestionService:
         Passages and summaries are left alone. Returns each changed value (old -> new).
         """
         manifest = self._manifest_index()
+        abstract_fixes = load_abstract_fixes(self.abstract_fixes_path)
         results = {"updated": 0, "unchanged": 0, "not_in_manifest": [], "manifest_mismatches": [],
                    "rejected_years": [], "duplicates": [], "changes": []}
         seen_hash: Dict[str, str] = {}
@@ -1287,8 +1447,9 @@ class PaperIngestionService:
             elif not year_in_range(entry["publication_year"]):
                 results["rejected_years"].append({"paper_id": paper.paper_id, "year": entry["publication_year"]})
             else:
-                data = apply_manifest({"metadata_provenance": paper.metadata_provenance}, entry)
-                for key in self._METADATA_FIELDS + ("metadata_provenance",):
+                data = apply_manifest({"metadata_provenance": paper.metadata_provenance, "abstract": paper.abstract}, entry)
+                apply_abstract_fix(data, abstract_fixes.get(entry.get("paper_id") or ""))
+                for key in self._METADATA_FIELDS + ("abstract", "metadata_provenance"):
                     old, new = getattr(paper, key), data.get(key)
                     if old != new:
                         if key not in ("normalized_title", "publisher_source_url", "metadata_provenance"):

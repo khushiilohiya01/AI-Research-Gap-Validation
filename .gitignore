@@ -11,9 +11,10 @@ __pycache__/
 node_modules/
 frontend/dist/
 
-# Data: publisher PDFs (copyrighted) and the local database; only the verified manifest is tracked
+# Data: publisher PDFs (copyrighted) and the local database; only the verified manifest and abstract fixes are tracked
 data/*
 !data/manifest.csv
+!data/abstract_fixes.csv
 *.db
 *.db-journal
 backend/embedding_cache.npz

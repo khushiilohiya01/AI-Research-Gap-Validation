@@ -250,6 +250,62 @@ def test_improved_headings_label_passages():
     assert labels[-3:] == ["References"] * 3
 
 
+def _labels_of(text: str) -> dict:
+    """{line: label} for a one-page paper."""
+    return {line: label for line, (label, _) in zip(text.split("\n"), label_lines([text])[0])}
+
+
+def test_top_level_headings_with_extra_words_open_their_section():
+    text = ("1. Introduction\nIntro text.\n"
+            "2. Background and Motivation\nOlder work.\n"
+            "3. The Proposed Methodology\nOur method.\n"
+            "4. Experimental Results and Discussion\nThe numbers.\n"
+            "IV.Methodology\nnot a heading in this arabic-numbered paper.")
+    labels = _labels_of(text)
+    assert labels["Older work."] == "Related Work"
+    assert labels["Our method."] == "Methodology"
+    assert labels["The numbers."] == "Results"
+
+
+def test_numbered_list_items_are_not_headings():
+    text = ("3. Methodology\nWe train the model in steps:\n"
+            "2. Create a Sequential Model\n"          # number does not continue 1, 2, 3
+            "1. Data Pre-processing: After data collection, the input is scaled\n"  # sentence after a colon
+            "Step text.")
+    labels = _labels_of(text)
+    assert labels["Step text."] == "Methodology"
+
+
+def test_heading_without_space_after_number():
+    assert section_heading("4.Methodology") == "Methodology"
+
+
+def test_unrecognised_sub_heading_returns_to_its_chapter_label():
+    # paper_022: "4.1 Data Preprocessing" (Dataset) must not swallow the rest of "4. Methodology"
+    text = ("4.Methodology\nOverview.\n"
+            "4.1 Data Preprocessing\nScaling.\n"
+            "4.2 Data Splitting\nTrain and test split.\n"
+            "4.3 Autoencoder Design and Training\nLayers.\n"
+            "4.4 Data Preprocessing\nMore scaling.\n"
+            "4.5 Limitation of the Study\nOnly one dataset.\n"   # its own title names the topic
+            "4.6 Threshold Selection\nThe cut-off.")
+    labels = _labels_of(text)
+    assert labels["Scaling."] == "Dataset"
+    assert labels["Train and test split."] == "Methodology"
+    assert labels["Layers."] == "Methodology"
+    assert labels["Only one dataset."] == "Limitations"
+    assert labels["The cut-off."] == "Methodology"
+
+
+def test_extract_abstract_stops_at_keywords_and_ignores_the_word_in_a_sentence():
+    from backend.app.services.ingestion import extract_abstract
+    page = ("A Title\nThis gives an abstract representation of traffic.\n"
+            "Abstract\nReceived 3 May 2021\n"
+            "Intrusion detection matters. We propose a hybrid model that works well.\n"
+            "Keywords: IDS, deep learning\n1. Introduction\nBody.")
+    assert extract_abstract(page) == "Intrusion detection matters. We propose a hybrid model that works well."
+
+
 def test_relabelling_keeps_passage_text_and_follows_the_new_labels():
     pages = ["Intro text that is long enough to be a passage of its own here.\n"
              "III. EVALUATION OF THE RESULTS\nThe detector reaches 99% accuracy on every test split we tried.\n"
