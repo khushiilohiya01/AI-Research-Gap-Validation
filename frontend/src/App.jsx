@@ -9,6 +9,7 @@ import ComparisonView from './components/ComparisonView';
 import GapValidationView from './components/GapValidationView';
 import ChatbotDrawer from './components/ChatbotDrawer';
 import AllPapersView from './components/AllPapersView';
+import PaperChatView from './components/PaperChatView';
 import { Confetti, Toast } from './components/Fun';
 import { X, ArrowRight } from 'lucide-react';
 
@@ -43,7 +44,9 @@ export default function App() {
   const [noMatchMessage, setNoMatchMessage] = useState(null);
 
   // Modals state
-  const [pdfModal, setPdfModal] = useState({ isOpen: false, paperId: null, title: '' });
+  const [pdfModal, setPdfModal] = useState({ isOpen: false, paperId: null, title: '', page: null });
+  // the paper chat page: which paper, and which tab to go back to
+  const [paperChat, setPaperChat] = useState({ paperId: null, title: '', returnTab: 'search' });
   const [summaryModal, setSummaryModal] = useState({ isOpen: false, paperId: null });
   const [isChatOpen, setIsChatOpen] = useState(false);
 
@@ -187,8 +190,15 @@ export default function App() {
     prevSelectedCount.current = selectedCount;
   }, [selectedCount, showToast, compareLimits]);
 
-  const handleOpenPdf = (paperId, title) => {
-    setPdfModal({ isOpen: true, paperId, title });
+  const handleOpenPdf = (paperId, title, page = null) => {
+    setPdfModal({ isOpen: true, paperId, title, page });
+  };
+
+  const handleOpenPaperChat = (paperId, title) => {
+    setSummaryModal({ isOpen: false, paperId: null });
+    setIsChatOpen(false); // one chatbot at a time: the paper chat page hides the dataset-wide one
+    setPaperChat({ paperId, title: title || '', returnTab: activeTab === 'paper-chat' ? paperChat.returnTab : activeTab });
+    setActiveTab('paper-chat');
   };
 
   const handleOpenSummary = (paperId) => {
@@ -226,6 +236,7 @@ export default function App() {
         isChatOpen={isChatOpen}
         theme={theme}
         toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        showChatButton={activeTab !== 'paper-chat'}
       />
 
       <nav className="tabs" aria-label="Main Navigation">
@@ -296,9 +307,20 @@ export default function App() {
                 onToggleSelect={handleToggleSelect}
                 onOpenPdf={handleOpenPdf}
                 onOpenSummary={handleOpenSummary}
+                onOpenChat={handleOpenPaperChat}
               />
             )}
           </div>
+        )}
+
+        {activeTab === 'paper-chat' && paperChat.paperId && (
+          <PaperChatView
+            key={paperChat.paperId}
+            paperId={paperChat.paperId}
+            paperTitle={paperChat.title}
+            onBack={() => setActiveTab(paperChat.returnTab)}
+            onOpenPdf={handleOpenPdf}
+          />
         )}
 
         {activeTab === 'comparison' && (
@@ -329,6 +351,7 @@ export default function App() {
             }}
             onOpenPdf={handleOpenPdf}
             onOpenSummary={handleOpenSummary}
+            onOpenChat={handleOpenPaperChat}
           />
         )}
       </main>
@@ -360,7 +383,7 @@ export default function App() {
         </div>
       )}
 
-      {!isChatOpen && (
+      {!isChatOpen && activeTab !== 'paper-chat' && (
         <button
           className="chat-fab"
           onClick={() => setIsChatOpen(true)}
@@ -382,7 +405,8 @@ export default function App() {
         <PdfViewerModal
           paperId={pdfModal.paperId}
           paperTitle={pdfModal.title}
-          onClose={() => setPdfModal({ isOpen: false, paperId: null, title: '' })}
+          page={pdfModal.page}
+          onClose={() => setPdfModal({ isOpen: false, paperId: null, title: '', page: null })}
         />
       )}
 
@@ -392,6 +416,7 @@ export default function App() {
           onClose={() => setSummaryModal({ isOpen: false, paperId: null })}
           onOpenPdf={handleOpenPdf}
           onStartGapValidation={handleStartGapValidation}
+          onOpenChat={handleOpenPaperChat}
         />
       )}
 

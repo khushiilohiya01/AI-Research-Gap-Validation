@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, BookOpen, Check, Plus } from 'lucide-react';
+import { FileText, BookOpen, Check, Plus, MessageCircle } from 'lucide-react';
 
 const TYPE_LABELS = { experimental: 'Experimental', survey: 'Survey', dataset: 'Dataset paper' };
 
@@ -10,7 +10,8 @@ export default function SearchResults({
   compareLimits = { min_papers: 2, max_papers: 4 },
   onToggleSelect,
   onOpenPdf,
-  onOpenSummary
+  onOpenSummary,
+  onOpenChat
 }) {
   const count = selectedPaperIds.length;
 
@@ -98,6 +99,12 @@ export default function SearchResults({
                   <BookOpen size={13} />
                   <span>Summary</span>
                 </button>
+                {onOpenChat && (
+                  <button className="btn btn-ghost btn-sm" onClick={() => onOpenChat(paper.paper_id, paper.title)} title="Chat with this paper">
+                    <MessageCircle size={13} />
+                    <span>Chat</span>
+                  </button>
+                )}
               </div>
             </article>
           );

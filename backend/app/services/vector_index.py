@@ -608,6 +608,58 @@ class HybridVectorIndex:
             matched.sort(key=lambda x: x["score"], reverse=True)
             return matched[:top_k]
 
+    # ------------------------------------------------------------------ one paper's passages
+    def search_paper_passages(self, db: Session, paper_id: str, query: str, top_k: int = 4,
+                              exclude_sections: Tuple[str, ...] = ("References",),
+                              section_boosts: Optional[Dict[str, float]] = None,
+                              chunk_boosts: Optional[Dict[str, float]] = None) -> List[Dict[str, Any]]:
+        """
+        The passages of ONE paper that best match the query, scored like paper search:
+        BM25 (0..1, divided by the best passage) blended with embedding similarity.
+        Passages from exclude_sections (References by default) are never returned.
+        section_boosts ({"Results": 0.3}) is added to the score of passages from those sections,
+        chunk_boosts ({chunk_id: 0.3}) to the score of single passages.
+        """
+        excluded = {s.lower() for s in exclude_sections}
+        chunks = [c for c in db.query(PaperSectionChunk).filter(PaperSectionChunk.paper_id == paper_id)
+                  .order_by(PaperSectionChunk.page_number, PaperSectionChunk.chunk_id).all()
+                  if (c.section_name or "").lower() not in excluded and (c.chunk_text or "").strip()]
+        if not chunks:
+            return []
+        texts = [f"{c.section_name}: {c.chunk_text}" for c in chunks]
+        bm25 = BM25Okapi([bm25_terms(t) or ["_"] for t in texts])
+        lexical = np.asarray(bm25.get_scores(bm25_terms(query)), dtype=float)
+        lexical = lexical / lexical.max() if lexical.max() > 0 else lexical
+        combined = lexical
+        semantic = self._passage_similarities(paper_id, [c.chunk_id for c in chunks], texts, query)
+        if semantic is not None:
+            # similarities spread to 0..1 within this paper, like the paper-level score
+            spread = np.clip((semantic - np.median(semantic)) / SEMANTIC_FULL_MARGIN, 0.0, 1.0)
+            combined = LEXICAL_WEIGHT * lexical + (1 - LEXICAL_WEIGHT) * spread
+        if section_boosts:
+            boosts = {k.lower(): v for k, v in section_boosts.items()}
+            combined = combined + np.array([boosts.get((c.section_name or "").lower(), 0.0) for c in chunks])
+        if chunk_boosts:
+            combined = combined + np.array([chunk_boosts.get(c.chunk_id, 0.0) for c in chunks])
+        order = np.argsort(-combined, kind="stable")[:top_k]
+        return [{"paper_id": paper_id, "chunk_id": chunks[i].chunk_id, "section_name": chunks[i].section_name,
+                 "page_number": chunks[i].page_number, "chunk_text": chunks[i].chunk_text, "score": float(combined[i])}
+                for i in order if combined[i] > 0]
+
+    def _passage_similarities(self, paper_id: str, chunk_ids: List[str], texts: List[str], query: str) -> Optional[np.ndarray]:
+        model = self._embedding_model()
+        if model is None:
+            return None
+        cache = self.__dict__.setdefault("_passage_vectors", {})
+        key = (paper_id, tuple(chunk_ids))
+        if key not in cache:
+            if len(cache) > 32:  # a few recently chatted papers are enough
+                cache.pop(next(iter(cache)))
+            cache[key] = model.encode(texts, normalize_embeddings=True, batch_size=16)
+        q = model.encode([EMBEDDING_QUERY_PREFIX + query], normalize_embeddings=True)[0]
+        return cache[key] @ q
+
+
 # Section names passages can carry (see ingestion.SECTION_HEADINGS); text before the
 # first recognised heading is "General Content"
 PASSAGE_SECTIONS = ["General Content", "Abstract", "Introduction", "Related Work", "Methodology", "Dataset",

@@ -1704,3 +1704,50 @@ button { font-family: inherit; }
   background: var(--surface-3, var(--primary-soft)); color: var(--ink-2); border: 1px solid var(--line);
 }
 .synth-box .empty-note { font-size: 0.88rem; color: var(--ink-3); font-style: italic; line-height: 1.5; }
+
+/* ---------- Paper chat (one paper) ---------- */
+.paper-chat-title { flex: 1; min-width: 0; }
+.paper-chat-title .sub { font-size: 0.78rem; font-weight: 800; color: var(--ink-3); }
+.paper-chat-title .section-title { margin: 0.1rem 0 0; }
+
+.paper-chat-box {
+  display: flex;
+  flex-direction: column;
+  height: min(68vh, 720px);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.paper-chat-box .bubble { max-width: 78%; }
+
+.paper-chat-empty { margin: auto; max-width: 420px; text-align: center; color: var(--ink-3); }
+.paper-chat-empty-emoji { font-size: 2rem; margin-bottom: 0.4rem; }
+
+.chat-cite-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.chat-cite-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.chat-cite-snippet { font-size: 0.78rem; color: var(--ink-3); line-height: 1.45; }
+
+.chat-check-warn { margin: 0.65rem 0 0; padding: 0.6rem 0.75rem; font-size: 0.8rem; }
+.chat-check-warn ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+
+.chat-answer-meta { margin-top: 0.55rem; font-size: 0.72rem; color: var(--ink-3); display: flex; align-items: center; gap: 0.2rem; }
+.chat-answer-meta .verified { display: inline-flex; align-items: center; gap: 0.25rem; }
+
+.paper-chat-error { margin: 0.5rem 1rem 0; }
+.paper-chat .alert-warn { margin-bottom: 1rem; }
+
+.chat-table-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.chat-table-notice svg { flex-shrink: 0; margin-top: 0.1rem; }

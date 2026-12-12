@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, FileText, Sparkles } from 'lucide-react';
+import { X, FileText, Sparkles, MessageCircle } from 'lucide-react';
 import { LoadingBlock } from './Fun';
 
 const QUIPS = [
@@ -52,7 +52,7 @@ function FieldText({ text }) {
   );
 }
 
-export default function PaperSummaryModal({ paperId, onClose, onOpenPdf, onStartGapValidation }) {
+export default function PaperSummaryModal({ paperId, onClose, onOpenPdf, onStartGapValidation, onOpenChat }) {
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -104,6 +104,12 @@ export default function PaperSummaryModal({ paperId, onClose, onOpenPdf, onStart
               <FileText size={14} />
               <span>PDF</span>
             </button>
+            {onOpenChat && (
+              <button className="btn btn-primary btn-sm" onClick={() => onOpenChat(paperId, summaryData?.title)}>
+                <MessageCircle size={14} />
+                <span>Chat with this paper</span>
+              </button>
+            )}
             <button className="icon-btn" onClick={onClose} aria-label="Close">
               <X size={18} />
             </button>

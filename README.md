@@ -1,8 +1,8 @@
 # AI Research Gap Validation System
 
 A local web app for exploring a collection of intrusion-detection research papers (2016–2026).
-You can search the papers, read a structured summary of each one with page references, compare 2–4 papers side by side, and check whether a proposed research gap is already covered.
-Everything runs offline: there are no LLM API keys and no external services.
+You can search the papers, read a structured summary of each one with page references, compare 2–4 papers side by side, check whether a proposed research gap is already covered, and chat with a single paper.
+Everything runs offline: there are no LLM API keys and no external services. The paper chatbot uses a local model through Ollama.
 
 ## Folder layout
 
@@ -10,7 +10,7 @@ Everything runs offline: there are no LLM API keys and no external services.
 backend/            FastAPI app (Python)
   app/agents/       search, summary, comparison, gap-validation and chat logic
   app/routes/       API endpoints (/api/...)
-  app/services/     PDF ingestion, summary extraction, search index
+  app/services/     PDF ingestion, summary extraction, search index, local LLM client
   app/models/       database tables (SQLAlchemy)
   app/schemas/      API request and response shapes
   tests/            pytest tests
@@ -18,8 +18,8 @@ frontend/           React + Vite web app
 data/
   manifest.csv      verified metadata for every paper (title, authors, year, type, datasets ...)
   input/            the PDFs (not in git)
-scripts/            collect_papers.py (find and download papers), load_manifest.py
-evaluation/         summary-quality audit and grading results
+scripts/            collect_papers.py (find and download papers), load_manifest.py, evaluate_chatbot.py
+evaluation/         summary-quality audit, grading results and chatbot evaluation
 ```
 
 ## Install and run
@@ -49,6 +49,55 @@ npm --prefix frontend run dev
 Then open http://localhost:5173.
 
 On first start, the backend creates `backend/research_gap.db` and adds any missing columns. It then builds the search index, and the first run downloads the sentence-embedding model once.
+
+## Chatbot
+
+Every paper has a **Chat** button: in the search results, in the Library and in its summary window. It opens a chat page for that paper only.
+The answers come from that paper's own passages (the References section is left out). Each answer cites pages like `[p. 5]`; click one to open the PDF at that page.
+The backend then checks every answer: the cited pages must be among the passages it sent, and every number must appear on a cited page. If a check fails, it asks the model once more with a stricter instruction. If the answer still fails, the page shows a warning and lists what failed. If the paper does not answer the question, the reply is "This paper does not cover that."
+
+The model runs on your own computer with [Ollama](https://ollama.com). No API key is needed.
+
+1. Install Ollama from https://ollama.com/download. It starts in the background after installing.
+2. Download the model (about 3 GB, one time only):
+
+   ```powershell
+   ollama pull qwen3.5:4b
+   ```
+
+3. Check that it is there:
+
+   ```powershell
+   ollama list
+   ```
+
+4. Start the backend and the frontend as shown above, then click **Chat** on any paper.
+
+On a laptop CPU an answer takes about 30–60 seconds. If Ollama is not running, the chat page shows a banner saying so; start Ollama and click **Check again**.
+
+Optional settings go in a `.env` file in the project root. The defaults are shown here:
+
+```
+LLM_PROVIDER=ollama
+OLLAMA_URL=http://localhost:11434
+OLLAMA_MODEL=qwen3.5:4b
+LLM_TIMEOUT_SECONDS=180
+CHAT_TOP_K=4
+CHAT_HISTORY_TURNS=2
+CHAT_MAX_ANSWER_TOKENS=300
+```
+
+To re-run the chatbot evaluation (20 questions on 5 papers, with Ollama running), use the command below. It writes `evaluation/chatbot/results.csv`:
+
+```powershell
+python scripts/evaluate_chatbot.py
+```
+
+If Windows Smart App Control blocks a SQLAlchemy file at start-up (`DLL load failed ... Application Control policy`), set this before starting the backend or the tests:
+
+```powershell
+$env:DISABLE_SQLALCHEMY_CEXT_RUNTIME = '1'
+```
 
 ## Adding papers
 

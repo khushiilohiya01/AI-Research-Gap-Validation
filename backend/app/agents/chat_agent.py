@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from backend.app.models.paper import Paper
 from backend.app.models.chunk import PaperSectionChunk
 from backend.app.models.analysis import PaperAnalysis
-from backend.app.models.conversation import ChatMessage
+from backend.app.models.conversation import ResearchChatMessage as ChatMessage
 from backend.app.schemas.chat import ChatResponse, CitationItem
 from backend.app.services.vector_index import hybrid_index
 

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { FileText, BookOpen, Search, ArrowRight, ShieldCheck } from 'lucide-react';
+import { FileText, BookOpen, Search, ArrowRight, ShieldCheck, MessageCircle } from 'lucide-react';
 
 export default function AllPapersView({
   papers,
   onSearchTitle,
   onOpenPdf,
-  onOpenSummary
+  onOpenSummary,
+  onOpenChat
 }) {
   const [filterText, setFilterText] = useState("");
   const [year, setYear] = useState(null);
@@ -82,6 +83,12 @@ export default function AllPapersView({
                   <BookOpen size={13} />
                   <span>Summary</span>
                 </button>
+                {onOpenChat && (
+                  <button className="btn btn-ghost btn-sm" onClick={() => onOpenChat(paper.paper_id, paper.title)} title="Chat with this paper">
+                    <MessageCircle size={13} />
+                    <span>Chat</span>
+                  </button>
+                )}
                 <span className="spacer" />
                 <button
                   className="btn btn-primary btn-sm"

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Moon, Sun, MessageCircle } from 'lucide-react';
 
-export default function Navbar({ indexedCount, toggleChat, isChatOpen, theme, toggleTheme }) {
+export default function Navbar({ indexedCount, toggleChat, isChatOpen, theme, toggleTheme, showChatButton = true }) {
   return (
     <header className="topbar">
       <div className="brand">
@@ -26,14 +26,16 @@ export default function Navbar({ indexedCount, toggleChat, isChatOpen, theme, to
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </button>
 
-        <button
-          className={`btn ${isChatOpen ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={toggleChat}
-          title="Chat with the dataset-wide research assistant"
-        >
-          <MessageCircle size={16} />
-          <span>Ask the bot</span>
-        </button>
+        {showChatButton && (
+          <button
+            className={`btn ${isChatOpen ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={toggleChat}
+            title="Chat with the dataset-wide research assistant"
+          >
+            <MessageCircle size={16} />
+            <span>Ask the bot</span>
+          </button>
+        )}
       </div>
     </header>
   );
