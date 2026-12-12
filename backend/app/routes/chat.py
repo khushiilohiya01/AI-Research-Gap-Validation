@@ -8,31 +8,14 @@ from backend.app.database import get_db
 from backend.app.models.conversation import ChatMessage, ChatSession
 from backend.app.models.paper import Paper
 from backend.app.schemas.chat import (
-    ChatRequest, ChatResponse, ChatStatus, PaperChatAnswer, PaperChatMessage, PaperChatQuestion,
+    ChatStatus, PaperChatAnswer, PaperChatMessage, PaperChatQuestion,
     PaperChatSession, PaperChatSessionCreate,
 )
-from backend.app.agents.chat_agent import conversational_agent
 from backend.app.agents.paper_chat_agent import paper_chat_agent
 from backend.app.services.ingestion import current_corpus_version
 from backend.app.services.llm import LLMError, get_llm_client
 
-router = APIRouter(prefix="", tags=["Research Chatbot"])
-
-@router.post("/chat", response_model=ChatResponse)
-def chat_with_research_corpus(req: ChatRequest, db: Session = Depends(get_db)):
-    """
-    Conversational research assistant answering queries grounded in the whole indexed paper dataset,
-    providing passage-level citations and explicit missing evidence handling.
-    """
-    if not req.question or len(req.question.strip()) < 2:
-        raise HTTPException(status_code=400, detail="Chat 'question' cannot be empty.")
-    
-    return conversational_agent.run(
-        db=db,
-        question=req.question.strip(),
-        conversation_id=req.conversation_id,
-        context_paper_ids=req.context_paper_ids
-    )
+router = APIRouter(prefix="", tags=["Paper Chatbot"])
 
 
 # ---------------------------------------------------------------- paper chatbot (one paper)

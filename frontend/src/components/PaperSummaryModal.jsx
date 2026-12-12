@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, FileText, Sparkles, MessageCircle } from 'lucide-react';
+import { X, FileText, MessageCircle } from 'lucide-react';
 import { LoadingBlock } from './Fun';
 
 const QUIPS = [
@@ -16,8 +16,8 @@ const TILES = {
   datasets: { emoji: '🗂️', title: 'Datasets' },
   experimental_setup: { emoji: '🔬', title: 'Experimental setup' },
   results: { emoji: '📈', title: 'Results' },
-  limitations: { emoji: '🧱', title: 'Limitations', validate: true },
-  future_work: { emoji: '🔮', title: 'Future work', validate: true },
+  limitations: { emoji: '🧱', title: 'Limitations' },
+  future_work: { emoji: '🔮', title: 'Future work' },
 };
 
 const LONG_FIELD = 600; // characters shown before "Show more"
@@ -52,7 +52,7 @@ function FieldText({ text }) {
   );
 }
 
-export default function PaperSummaryModal({ paperId, onClose, onOpenPdf, onStartGapValidation, onOpenChat }) {
+export default function PaperSummaryModal({ paperId, onClose, onOpenPdf, onOpenChat }) {
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -143,19 +143,6 @@ export default function PaperSummaryModal({ paperId, onClose, onOpenPdf, onStart
                             </span>
                           )}
                         </h4>
-                        {t.validate && reported && (
-                          <button
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => {
-                              onClose();
-                              onStartGapValidation(paperId, f.text);
-                            }}
-                            title="Check whether later papers addressed this"
-                          >
-                            <Sparkles size={12} />
-                            <span>Validate</span>
-                          </button>
-                        )}
                       </div>
                       <FieldText text={f.text} />
                       {f.page_refs.length > 0 && (

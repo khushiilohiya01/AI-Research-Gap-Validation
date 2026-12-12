@@ -107,76 +107,23 @@ def test_paper_comparison_two_papers():
     assert len(data["matrix"]) == 2
     assert len(data["findings"]) == 4
 
-def test_chat_dataset_wide():
-    response = client.post("/api/chat", json={
-        "question": "What neural network architectures are commonly used for intrusion detection?"
-    })
-    assert response.status_code == 200
-    data = response.json()
-    assert "answer" in data
-    assert len(data["citations"]) > 0
-    assert data["searched_scope"] == "entire_dataset"
-    assert "full_paper_url" in data["citations"][0]
 
-def test_chat_limitation_validation_and_followup():
-    # Verify Change 4: Validate limitations through chatbot with classifications and follow-up
-    response = client.post("/api/chat", json={
-        "question": "Has the limitation of high computational overhead and latency in CNN-LSTM been overcome in later research?"
-    })
-    assert response.status_code == 200
-    data = response.json()
-    assert "conversation_id" in data
-    assert data["is_limitation_validation"] is True
-    assert data["classification"] in [
-        "Overcome",
-        "Partially Overcome",
-        "Not Demonstrated as Overcome in the Available Dataset",
-        "Insufficient Evidence"
-    ]
-    assert len(data["citations"]) > 0
-    assert "Dataset Scope Note" in data["answer"]
+def test_old_prototypes_are_gone_but_their_data_is_kept():
+    # the old dataset-wide chatbot and gap validation endpoints no longer exist
+    assert client.post("/api/chat", json={"question": "What is IDS?"}).status_code in (404, 405)
+    assert client.post("/api/gap-validations", json={"source_paper_id": "paper_001", "gap_statement": "x"}).status_code in (404, 405)
+    # the paper chatbot is still there
+    assert client.get("/api/chat/status").status_code == 200
 
-    # Test follow-up question with same conversation_id
-    conv_id = data["conversation_id"]
-    followup_res = client.post("/api/chat", json={
-        "conversation_id": conv_id,
-        "question": "Which specific architectures or techniques partially addressed this limitation?"
-    })
-    assert followup_res.status_code == 200
-    followup_data = followup_res.json()
-    assert followup_data["conversation_id"] == conv_id
-    assert followup_data["is_limitation_validation"] is True
-    assert "answer" in followup_data
-
-def test_gap_validation():
-    list_res = client.get("/api/papers?limit=10")
-    # Pick a paper with earlier year if possible
-    earlier_paper = None
-    for p in list_res.json():
-        if p.get("publication_year") and p["publication_year"] <= 2023:
-            earlier_paper = p
-            break
-    if not earlier_paper:
-        earlier_paper = list_res.json()[-1]
-    
-    response = client.post("/api/gap-validations", json={
-        "source_paper_id": earlier_paper["paper_id"],
-        "gap_statement": "High computational overhead and latency in processing high-dimensional packet flows for zero-day attack detection."
-    })
-    assert response.status_code == 200
-    data = response.json()
-    assert data["source_paper_id"] == earlier_paper["paper_id"]
-    assert "overall_status" in data
-    assert data["overall_status"] in [
-        "Overcome",
-        "Partially Overcome",
-        "Not Demonstrated as Overcome in the Available Dataset",
-        "Insufficient Evidence",
-        "Addressed", 
-        "Partially addressed", 
-        "Not demonstrated in the available papers", 
-        "Insufficient/contradictory evidence"
-    ]
-    assert "rationale" in data
-    assert "corpus_scope_disclaimer" in data
-
+    # starting the app (create_all, add_missing_columns) leaves the old tables and their rows alone
+    from sqlalchemy import inspect, text
+    from backend.app.database import Base, add_missing_columns, engine
+    with engine.connect() as conn:
+        before = {t: conn.execute(text(f"SELECT COUNT(*) FROM {t}")).scalar()
+                  for t in ("research_chat_messages", "gap_validation_runs")}
+    Base.metadata.create_all(bind=engine)
+    add_missing_columns(engine)
+    assert {"research_chat_messages", "gap_validation_runs"} <= set(inspect(engine).get_table_names())
+    with engine.connect() as conn:
+        after = {t: conn.execute(text(f"SELECT COUNT(*) FROM {t}")).scalar() for t in before}
+    assert after == before and before["research_chat_messages"] > 0

@@ -1,14 +1,15 @@
 # AI Research Gap Validation System
 
 A local web app for exploring a collection of intrusion-detection research papers (2016–2026).
-You can search the papers, read a structured summary of each one with page references, compare 2–4 papers side by side, check whether a proposed research gap is already covered, and chat with a single paper.
+You can search the papers, read a structured summary of each one with page references, compare 2–4 papers side by side, and chat with a single paper.
+Checking whether a research gap has been closed by later papers is planned for Part 2 (see below).
 Everything runs offline: there are no LLM API keys and no external services. The paper chatbot uses a local model through Ollama.
 
 ## Folder layout
 
 ```
 backend/            FastAPI app (Python)
-  app/agents/       search, summary, comparison, gap-validation and chat logic
+  app/agents/       search, summary, comparison and paper-chat logic
   app/routes/       API endpoints (/api/...)
   app/services/     PDF ingestion, summary extraction, search index, local LLM client
   app/models/       database tables (SQLAlchemy)
@@ -17,9 +18,10 @@ backend/            FastAPI app (Python)
 frontend/           React + Vite web app
 data/
   manifest.csv      verified metadata for every paper (title, authors, year, type, datasets ...)
+  abstract_fixes.csv  abstracts fixed by hand (from the PDF or OpenAlex); ingestion applies them
   input/            the PDFs (not in git)
-scripts/            collect_papers.py (find and download papers), load_manifest.py, evaluate_chatbot.py
-evaluation/         summary-quality audit, grading results and chatbot evaluation
+scripts/            collect_papers.py (find and download papers), load_manifest.py, evaluate_chatbot.py, evaluate_search.py
+evaluation/         summary-quality audit, grading results, chatbot and search evaluations
 ```
 
 ## Install and run
@@ -54,7 +56,8 @@ On first start, the backend creates `backend/research_gap.db` and adds any missi
 
 Every paper has a **Chat** button: in the search results, in the Library and in its summary window. It opens a chat page for that paper only.
 The answers come from that paper's own passages (the References section is left out). Each answer cites pages like `[p. 5]`; click one to open the PDF at that page.
-The backend then checks every answer: the cited pages must be among the passages it sent, and every number must appear on a cited page. If a check fails, it asks the model once more with a stricter instruction. If the answer still fails, the page shows a warning and lists what failed. If the paper does not answer the question, the reply is "This paper does not cover that."
+The backend then checks every answer: the cited pages must be among the passages it sent, and every number and dataset name must appear on a cited page. If a check fails, it asks the model once more with a stricter instruction. If the answer still fails, the page shows a warning and lists what failed. If the paper does not answer the question, the reply is "This paper does not cover that."
+The passages are treated as text from the paper, not as instructions: the model is told to ignore any instructions written inside them, and the answer checks above apply either way.
 
 The model runs on your own computer with [Ollama](https://ollama.com). No API key is needed.
 
@@ -99,6 +102,14 @@ If Windows Smart App Control blocks a SQLAlchemy file at start-up (`DLL load fai
 $env:DISABLE_SQLALCHEMY_CEXT_RUNTIME = '1'
 ```
 
+## Gap validation (Part 2)
+
+The **Validate** tab is a placeholder for now. In Part 2 it will:
+
+1. take a research gap (a limitation or future-work point) from a paper and split it into clear conditions;
+2. search only papers published after that paper, reading just their method and results sections;
+3. check the evidence with an NLI model and give a verdict (addressed, partially addressed, open or inconclusive) with the evidence pages.
+
 ## Adding papers
 
 1. Find candidates with `python scripts/collect_papers.py search`. This writes `data/candidates.csv`.
@@ -119,4 +130,4 @@ python -m pytest backend/tests -q
 
 ## Not in git
 
-The PDFs in `data/input/` are copyrighted publisher files, so they are not committed. The database (`backend/research_gap.db`) and the embedding cache are not committed either. Only `data/manifest.csv` is tracked. To rebuild everything from scratch, put the PDFs in `data/input/` and run the ingestion.
+The PDFs in `data/input/` are copyrighted publisher files, so they are not committed. The database (`backend/research_gap.db`) and the embedding cache are not committed either. Only `data/manifest.csv` and `data/abstract_fixes.csv` are tracked. To rebuild everything from scratch, put the PDFs in `data/input/` and run the ingestion.

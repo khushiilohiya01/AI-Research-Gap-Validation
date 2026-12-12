@@ -6,11 +6,10 @@ import { EMPTY_FILTERS, hasActiveFilters } from './components/SearchFilters';
 import PdfViewerModal from './components/PdfViewerModal';
 import PaperSummaryModal from './components/PaperSummaryModal';
 import ComparisonView from './components/ComparisonView';
-import GapValidationView from './components/GapValidationView';
-import ChatbotDrawer from './components/ChatbotDrawer';
+import ValidateComingSoon from './components/ValidateComingSoon';
 import AllPapersView from './components/AllPapersView';
 import PaperChatView from './components/PaperChatView';
-import { Confetti, Toast } from './components/Fun';
+import { Toast } from './components/Fun';
 import { X, ArrowRight } from 'lucide-react';
 
 function getInitialTheme() {
@@ -24,7 +23,7 @@ function getInitialTheme() {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('search'); // 'search', 'browse', 'comparison', 'gap-validation'
+  const [activeTab, setActiveTab] = useState('search'); // 'search', 'browse', 'comparison', 'gap-validation', 'paper-chat'
   const [papers, setPapers] = useState([]);
   const [indexedCount, setIndexedCount] = useState(0);
 
@@ -48,15 +47,10 @@ export default function App() {
   // the paper chat page: which paper, and which tab to go back to
   const [paperChat, setPaperChat] = useState({ paperId: null, title: '', returnTab: 'search' });
   const [summaryModal, setSummaryModal] = useState({ isOpen: false, paperId: null });
-  const [isChatOpen, setIsChatOpen] = useState(false);
-
-  // Gap validation preload state
-  const [gapPreload, setGapPreload] = useState({ sourcePaperId: '', gapStatement: '' });
 
   // Delight state
   const [theme, setTheme] = useState(getInitialTheme);
   const [toast, setToast] = useState(null);
-  const [confettiKey, setConfettiKey] = useState(0);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -72,14 +66,6 @@ export default function App() {
     const t = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(t);
   }, [toast]);
-
-  const celebrate = useCallback(() => setConfettiKey((k) => k + 1), []);
-
-  useEffect(() => {
-    if (!confettiKey) return;
-    const t = setTimeout(() => setConfettiKey(0), 3500);
-    return () => clearTimeout(t);
-  }, [confettiKey]);
 
   // Load papers and filter menus on mount
   useEffect(() => {
@@ -196,18 +182,12 @@ export default function App() {
 
   const handleOpenPaperChat = (paperId, title) => {
     setSummaryModal({ isOpen: false, paperId: null });
-    setIsChatOpen(false); // one chatbot at a time: the paper chat page hides the dataset-wide one
     setPaperChat({ paperId, title: title || '', returnTab: activeTab === 'paper-chat' ? paperChat.returnTab : activeTab });
     setActiveTab('paper-chat');
   };
 
   const handleOpenSummary = (paperId) => {
     setSummaryModal({ isOpen: true, paperId });
-  };
-
-  const handleStartGapValidation = (sourcePaperId, gapStatement) => {
-    setGapPreload({ sourcePaperId, gapStatement });
-    setActiveTab('gap-validation');
   };
 
   const handleTriggerCompare = () => {
@@ -232,11 +212,8 @@ export default function App() {
     <div className="app-shell">
       <Navbar
         indexedCount={indexedCount}
-        toggleChat={() => setIsChatOpen(!isChatOpen)}
-        isChatOpen={isChatOpen}
         theme={theme}
         toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        showChatButton={activeTab !== 'paper-chat'}
       />
 
       <nav className="tabs" aria-label="Main Navigation">
@@ -267,7 +244,6 @@ export default function App() {
               queryText={queryText}
               onQueryTextChange={setQueryText}
               onGoTo={setActiveTab}
-              onOpenChat={() => setIsChatOpen(true)}
               filters={filters}
               filterOptions={filterOptions}
               onFiltersChange={setFilters}
@@ -333,13 +309,7 @@ export default function App() {
         )}
 
         {activeTab === 'gap-validation' && (
-          <GapValidationView
-            initialSourcePaperId={gapPreload.sourcePaperId}
-            initialGapStatement={gapPreload.gapStatement}
-            allPapers={papers}
-            onOpenPdf={handleOpenPdf}
-            onCelebrate={celebrate}
-          />
+          <ValidateComingSoon />
         )}
 
         {activeTab === 'browse' && (
@@ -383,24 +353,6 @@ export default function App() {
         </div>
       )}
 
-      {!isChatOpen && activeTab !== 'paper-chat' && (
-        <button
-          className="chat-fab"
-          onClick={() => setIsChatOpen(true)}
-          aria-label="Open AI Research Chatbot"
-        >
-          <span aria-hidden="true">🤖</span>
-          <span className="chat-fab-hint">Ask the research bot</span>
-        </button>
-      )}
-
-      <ChatbotDrawer
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-        onOpenPdf={handleOpenPdf}
-        indexedCount={indexedCount}
-      />
-
       {pdfModal.isOpen && (
         <PdfViewerModal
           paperId={pdfModal.paperId}
@@ -415,13 +367,11 @@ export default function App() {
           paperId={summaryModal.paperId}
           onClose={() => setSummaryModal({ isOpen: false, paperId: null })}
           onOpenPdf={handleOpenPdf}
-          onStartGapValidation={handleStartGapValidation}
           onOpenChat={handleOpenPaperChat}
         />
       )}
 
       <Toast toast={toast} />
-      {confettiKey > 0 && <Confetti key={confettiKey} />}
     </div>
   );
 }

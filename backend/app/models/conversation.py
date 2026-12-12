@@ -2,19 +2,8 @@ from datetime import datetime
 from sqlalchemy import Column, String, Text, DateTime, JSON, Integer, ForeignKey
 from backend.app.database import Base
 
-
-class ResearchChatMessage(Base):
-    """Messages of the dataset-wide research chatbot (POST /api/chat)."""
-    __tablename__ = "research_chat_messages"
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    conversation_id = Column(String(64), nullable=False, index=True)
-    role = Column(String(32), nullable=False)  # "user" or "assistant"
-    message_text = Column(Text, nullable=False)
-    cited_paper_ids = Column(JSON, nullable=True)
-    cited_chunk_ids = Column(JSON, nullable=True)
-    evidence_citations = Column(JSON, nullable=True)  # List of {paper_id, title, page, quote}
-    timestamp = Column(DateTime, default=datetime.utcnow)
+# The old dataset-wide chatbot's table "research_chat_messages" stays in the database with its rows,
+# but no model or code uses it any more (SQLAlchemy never drops a table that has no model).
 
 
 class ChatSession(Base):

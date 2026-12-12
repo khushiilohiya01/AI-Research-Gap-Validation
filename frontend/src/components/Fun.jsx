@@ -1,42 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
-
-const CONFETTI_COLORS = ['#6c5ce7', '#8f80ff', '#c4bcff', '#4b3fc4'];
-
-// One burst of falling confetti; re-mount with a new key to fire again.
-export function Confetti({ pieces = 90 }) {
-  const bits = useMemo(
-    () =>
-      Array.from({ length: pieces }, (_, i) => ({
-        left: Math.random() * 100,
-        dx: `${(Math.random() - 0.5) * 240}px`,
-        rot: `${Math.random() * 900 - 450}deg`,
-        dur: `${1.6 + Math.random() * 1.4}s`,
-        delay: `${Math.random() * 0.35}s`,
-        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-        round: Math.random() > 0.6,
-      })),
-    [pieces]
-  );
-
-  return (
-    <div className="confetti" aria-hidden="true">
-      {bits.map((b, i) => (
-        <i
-          key={i}
-          style={{
-            left: `${b.left}%`,
-            background: b.color,
-            borderRadius: b.round ? '50%' : undefined,
-            '--dx': b.dx,
-            '--rot': b.rot,
-            '--dur': b.dur,
-            '--delay': b.delay,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+import React, { useEffect, useState } from 'react';
 
 export function Toast({ toast }) {
   if (!toast) return null;

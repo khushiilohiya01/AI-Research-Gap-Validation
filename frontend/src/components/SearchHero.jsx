@@ -13,12 +13,12 @@ const SAMPLE_TOPICS = [
 const JOURNEY = [
   { emoji: '🔍', tint: 'var(--primary-soft)', title: 'Find papers', text: 'Search a topic, a title or an author, and narrow it down with filters.', tab: 'search' },
   { emoji: '⚖️', tint: 'var(--primary-soft)', title: 'Pick & compare', text: 'Tap {range} papers to line up methods, results and limits side by side.', tab: 'search' },
-  { emoji: '🧪', tint: 'var(--primary-soft)', title: 'Validate a gap', text: 'Check whether a limitation was solved by later research.', tab: 'gap-validation' },
-  { emoji: '🤖', tint: 'var(--primary-soft)', title: 'Ask the bot', text: 'Chat with every paper at once — answers come with citations.', tab: 'chat' },
+  { emoji: '💬', tint: 'var(--primary-soft)', title: 'Chat with a paper', text: 'Open a paper and ask about it — every answer cites its pages.', tab: 'search' },
+  { emoji: '🧪', tint: 'var(--primary-soft)', title: 'Validate a gap', text: 'Coming in Part 2: check whether later papers closed a gap.', tab: 'gap-validation' },
 ];
 
 export default function SearchHero({
-  onSearch, isLoading, papers = [], hasResults, onGoTo, onOpenChat,
+  onSearch, isLoading, papers = [], hasResults, onGoTo,
   filters, filterOptions, onFiltersChange, queryText, onQueryTextChange,
   compareLimits = { min_papers: 2, max_papers: 4 }
 }) {
@@ -45,8 +45,7 @@ export default function SearchHero({
   };
 
   const handleJourney = (step) => {
-    if (step.tab === 'chat') onOpenChat();
-    else if (step.tab === 'search') document.getElementById('hero-search')?.focus();
+    if (step.tab === 'search') document.getElementById('hero-search')?.focus();
     else onGoTo(step.tab);
   };
 
@@ -59,7 +58,7 @@ export default function SearchHero({
       {!hasResults && (
         <p className="hero-sub">
           Search a topic, a paper title or an author. Filter by year, dataset or paper type,
-          compare what you find, and check whether research gaps have been closed since.
+          compare what you find, and chat with any paper about its pages.
         </p>
       )}
 

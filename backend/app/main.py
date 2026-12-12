@@ -13,7 +13,6 @@ from backend.app.routes import (
     summaries_router,
     comparisons_router,
     chat_router,
-    gap_validations_router
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -45,7 +44,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version="1.0.0",
-    description="Dataset-grounded research assistant for Intrusion Detection System literature with research-gap validation.",
+    description="Dataset-grounded research assistant for Intrusion Detection System literature.",
     lifespan=lifespan
 )
 
@@ -64,7 +63,6 @@ app.include_router(research_router, prefix="/api")
 app.include_router(summaries_router, prefix="/api")
 app.include_router(comparisons_router, prefix="/api")
 app.include_router(chat_router, prefix="/api")
-app.include_router(gap_validations_router, prefix="/api")
 
 @app.get("/health")
 def health_check():
