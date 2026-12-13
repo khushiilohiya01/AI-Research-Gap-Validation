@@ -1,0 +1,4929 @@
+{
+ "paper_022": {
+  "paper_id": "paper_022",
+  "title": "Anomaly Based Network Intrusion Detection Using Autoencoders",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 307.2,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 135.5,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: The paper addresses practical issues such as threshold selection, sensitivity to latent anomalies, and high-dimensional network data while avoiding reliance on specific attack signatures [p. 2]. It aims to test an anomaly-driven scheme's ability to learn normal network behavior rather than identifying particular intrusion signatures [p. 2].\n\nCONTRIBUTION: The study proposes a hybrid ensemble structure combining a deep autoencoder trained only on normal traffic with a latent-space Isolation Forest applied to the autoencoder's representations [p. 3]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 96.5,
+    "passages_sent": [
+     {
+      "page": 7,
+      "section": "Experiments"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The proposed hybrid framework integrates a deep autoencoder with latent-space Isolation Forest scoring and a weighted ensemble combination to detect network intrusions [p. 5]. This system uses data preprocessing, autoencoder training, anomaly scoring, weight optimization, and threshold selection to achieve high detection accuracy while reducing false alarms [p. 5]. The autoencoder is designed as a feedforward architecture with a 16-dimensional latent layer trained to minimize mean squared error on normal traffic [p. 6].\n\nDATASETS: The experiments are conducted on the NSL-KDD dataset, specifically using the KDDTrain+ subset for training and testing [p. 4]. Data is internally split into a training set containing only normal data, a validation set for threshold tuning (normal-only), and a test set containing mixed normal and attack traffic [p. 6]. Preprocessing involves robust scaling for numerical features and one-hot encoding for categorical features, with the autoencoder trained exclusively on normal samples [p. 4].\n\nEXPERIMENTAL SETUP: The dataset is split into approximately 60% training, 20% validation for weight tuning, and 20% final testing, using stratification to maintain attack-to-normal ratios [p. 6]. Evaluation metrics include accuracy, precision, F1 score, and ROC-AUC to measure detection effectiveness and reduce false alarms [p. 7]. The autoencoder uses a mean squared error loss function, while the Isolation Forest provides anomaly scores that are combined via weighted ensemble scoring [p. 5]. Threshold selection is optimized using the Youden index to distinguish between normal and abnormal behavior [p. 4]."
+   },
+   {
+    "name": "results",
+    "seconds": 45.8,
+    "passages_sent": [
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: On the nslKDD dataset test set, the proposed hybrid ensemble framework achieved an accuracy of 95.53%, a macro F1-score of 0.9551, and a ROC-AUC of 0.9867 [p. 8][p. 10]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 29.4,
+    "passages_sent": [
+     {
+      "page": 12,
+      "section": "Future Scope"
+     },
+     {
+      "page": 11,
+      "section": "Future Scope"
+     },
+     {
+      "page": 12,
+      "section": "Future Scope"
+     },
+     {
+      "page": 12,
+      "section": "Future Scope"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Extending to Other Datasets, Real-Time Deployment, Connection with Other Models, Explain ability [p. 12]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "The paper addresses the need for a detection scheme that learns normal network behavior to identify anomalies rather than identifying particular attack signatures [p. 2]. It also aims to solve practical issues regarding threshold selection, sensitivity to latent anomalies, and handling high-dimensional network data [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "The study proposes a hybrid ensemble structure combining a deep autoencoder trained only on normal traffic with a latent-space Isolation Forest applied to the autoencoder's representations [p. 3].",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "cites page(s) 3 that were not in the passages"
+    ],
+    "not_found": false,
+    "cited_pages": [
+     3
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The proposed hybrid framework integrates a deep autoencoder with latent-space Isolation Forest scoring and a weighted ensemble combination to detect network intrusions [p. 5]. This system uses data preprocessing, autoencoder training, anomaly scoring, weight optimization, and threshold selection to achieve high detection accuracy while reducing false alarms [p. 5]. The autoencoder is designed as a feedforward architecture with a 16-dimensional latent layer trained to minimize mean squared error on normal traffic [p. 6].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5,
+     6
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The experiments are conducted on the NSL-KDD dataset, specifically using the KDDTrain+ subset for training and testing [p. 4]. Data is internally split into a training set containing only normal data, a validation set for threshold tuning (normal-only), and a test set containing mixed normal and attack traffic [p. 6]. Preprocessing involves robust scaling for numerical features and one-hot encoding for categorical features, with the autoencoder trained exclusively on normal samples [p. 4].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     4,
+     6
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "The dataset is split into approximately 60% training, 20% validation for weight tuning, and 20% final testing, using stratification to maintain attack-to-normal ratios [p. 6]. Evaluation metrics include accuracy, precision, F1 score, and ROC-AUC to measure detection effectiveness and reduce false alarms [p. 7]. The autoencoder uses a mean squared error loss function, while the Isolation Forest provides anomaly scores that are combined via weighted ensemble scoring [p. 5]. Threshold selection is optimized using the Youden index to distinguish between normal and abnormal behavior [p. 4].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "On the nslKDD dataset test set, the proposed hybrid ensemble framework achieved an accuracy of 95.53%, a macro F1-score of 0.9551, and a ROC-AUC of 0.9867 [p. 8][p. 10].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8,
+     10
+    ],
+    "sent_pages": [
+     8,
+     10
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     11,
+     12
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Extending to Other Datasets, Real-Time Deployment, Connection with Other Models, Explain ability [p. 12].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     12
+    ],
+    "sent_pages": [
+     11,
+     12
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_023": {
+  "paper_id": "paper_023",
+  "title": "Unsupervised Network Anomaly Detection with Autoencoders and Traffic Images",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 553.7,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 147.5,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: The inherent disparity between normal and anomalous data flows hinders supervised learning methods, which often fail to identify unfamiliar abnormal behaviors [2]. Additionally, Autoencoder-based detectors trained on normal traffic are prone to generalization problems where unseen abnormal patterns can be correctly retrieved by reconstruction-based approaches [3].\nCONTRIBUTION: This paper proposes a new image-based representation of network traffic that highlights the presence of attacks, thus requiring a low-complexity anomaly detector [4]. It also provides a quantitative comparison between different types of 2D representations and compares anomaly detectors with different complexities [4]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 225.8,
+    "passages_sent": [
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 3,
+      "section": "Methodology"
+     },
+     {
+      "page": 4,
+      "section": "Methodology"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: Both architectures consist of symmetrical encoder and decoder components where the encoder compresses input images to a latent vector and the decoder reconstructs the image [p. 3]. If the model is a VAE, two latent vectors are estimated using a reparametrization procedure, whereas an AE uses a single latent vector [p. 3]. The encoder comprises three convolutional blocks that extract spatial features using 2D convolution, batch normalization, and ELU activation functions [p. 3].\n\nDATASETS: The UGR'16 dataset consists of two subsets: calibration and test, where the calibration capture contains real background network traffic for training normality models [p. 4]. The test capture includes clean traffic and anomalous flows generated by combining background traffic with controlled attack traffic [p. 4]. Three classes of attack were considered: DoS, scan, and botnet, but only DoS and scan categories were selected since the effect of botnet was not taken into account in prior work [p. 4].\n\nEXPERIMENTAL SETUP: The validation set is obtained by sampling 10% of the training set, while for testing, images are generated from the test set [p. 4]. In this work, 320,000 images were generated from the calibration set with a 1-second time window, and 70,462 images were generated from the test set [p. 4]. The validation set contains 60,000 normal images, 1,676 DoS11 samples, 4,596 DoS53 samples, 992 Scan11 attacks, and 3,198 Scan44 representations [p. 4]. All methods employ IC as input, where images are of shape H = 256 and W = 256 [p. 4]."
+   },
+   {
+    "name": "results",
+    "seconds": 89.8,
+    "passages_sent": [
+     {
+      "page": 3,
+      "section": "Results"
+     },
+     {
+      "page": 4,
+      "section": "Results"
+     },
+     {
+      "page": 5,
+      "section": "Results"
+     },
+     {
+      "page": 5,
+      "section": "Results"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESULTS: Not found in the paper."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 90.6,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Conclusion"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "LIMITATIONS: [p. 5] A possible drawback of the proposed approach is that 1-second chunks of traffic data could be insufficient to capture long-term attacks in a complex network, e.g., scan attacks.\nFUTURE WORK: [p. 5] As a future work, the introduction of temporal information will be explored, thus analyzing the evolution of network status."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "The inherent disparity between normal and anomalous data flows hinders supervised learning methods, which often fail to identify unfamiliar abnormal behaviors [2]. Additionally, Autoencoder-based detectors trained on normal traffic are prone to generalization problems where unseen abnormal patterns can be correctly retrieved by reconstruction-based approaches [3].",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "the answer has no page citation",
+     "number(s) 2, 3 do not appear in the cited passages"
+    ],
+    "not_found": false,
+    "cited_pages": [],
+    "sent_pages": [
+     1
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "This paper proposes a new image-based representation of network traffic that highlights the presence of attacks, thus requiring a low-complexity anomaly detector [4]. It also provides a quantitative comparison between different types of 2D representations and compares anomaly detectors with different complexities [4].",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "the answer has no page citation",
+     "number(s) 4 do not appear in the cited passages"
+    ],
+    "not_found": false,
+    "cited_pages": [],
+    "sent_pages": [
+     1
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "Both architectures consist of symmetrical encoder and decoder components where the encoder compresses input images to a latent vector and the decoder reconstructs the image [p. 3]. If the model is a VAE, two latent vectors are estimated using a reparametrization procedure, whereas an AE uses a single latent vector [p. 3]. The encoder comprises three convolutional blocks that extract spatial features using 2D convolution, batch normalization, and ELU activation functions [p. 3].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     3
+    ],
+    "sent_pages": [
+     3,
+     4
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "The UGR'16 dataset consists of two subsets: calibration and test, where the calibration capture contains real background network traffic for training normality models [p. 4]. The test capture includes clean traffic and anomalous flows generated by combining background traffic with controlled attack traffic [p. 4]. Three classes of attack were considered: DoS, scan, and botnet, but only DoS and scan categories were selected since the effect of botnet was not taken into account in prior work [p. 4].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     4
+    ],
+    "sent_pages": [
+     3,
+     4
+    ],
+    "attempt": 2
+   },
+   "experimental_setup": {
+    "text": "The validation set is obtained by sampling 10% of the training set, while for testing, images are generated from the test set [p. 4]. In this work, 320,000 images were generated from the calibration set with a 1-second time window, and 70,462 images were generated from the test set [p. 4]. The validation set contains 60,000 normal images, 1,676 DoS11 samples, 4,596 DoS53 samples, 992 Scan11 attacks, and 3,198 Scan44 representations [p. 4]. All methods employ IC as input, where images are of shape H = 256 and W = 256 [p. 4].",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "number(s) 320,000, 70,462, 60,000, 1,676, 4,596, 3,198 do not appear in the cited passages"
+    ],
+    "not_found": false,
+    "cited_pages": [
+     4
+    ],
+    "sent_pages": [
+     3,
+     4
+    ],
+    "attempt": 2
+   },
+   "results": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     3,
+     4,
+     5
+    ],
+    "attempt": 2
+   },
+   "limitations": {
+    "text": "[p. 5] A possible drawback of the proposed approach is that 1-second chunks of traffic data could be insufficient to capture long-term attacks in a complex network, e.g., scan attacks.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     1,
+     4,
+     5
+    ],
+    "attempt": 2
+   },
+   "future_work": {
+    "text": "[p. 5] As a future work, the introduction of temporal information will be explored, thus analyzing the evolution of network status.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     1,
+     4,
+     5
+    ],
+    "attempt": 2
+   }
+  }
+ },
+ "paper_038": {
+  "paper_id": "paper_038",
+  "title": "Deep Learning-Based Network Intrusion Detection Systems",
+  "paper_type": "survey",
+  "model": "qwen3.5:4b",
+  "seconds": 190.1,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 45.7,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESEARCH PROBLEM: Traditional intrusion detection systems fail to provide timely protection when facing complex temporal data or rapidly evolving attacks like zero-day threats [p. 2].\nCONTRIBUTION: This paper proposes a deep learning-based network intrusion detection system that combines CNN and LSTM networks to extract spatiotemporal features from network traffic [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 62.2,
+    "passages_sent": [
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 8,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The paper proposes using AutoML to automatically optimize Network Intrusion Detection Systems (NIDS) through Neural Architecture Search (NAS) and automated hyperparameter tuning [p. 7]. This approach eliminates manual tuning by evaluating numerous potential network structures and adjusting parameters like learning rates and batch sizes [p. 7]. The method leverages hybrid CNN-LSTM models to enhance feature capture for high-dimensional traffic data and sequence modeling for long attack patterns [p. 7].\n\nDATASETS: Not found in the paper.\n\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 43.8,
+    "passages_sent": [
+     {
+      "page": 9,
+      "section": "Conclusion"
+     },
+     {
+      "page": 5,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: The MultinomialNB model achieved approximately 72% accuracy on the CICIDS2017 dataset [p. 4]; Random Forest, J48, and Logistic Regression models achieved roughly 96% to 98% accuracy on the CICIDS2017 dataset [p. 4]; CNN and LSTM models achieved between 96% and 98.5% accuracy on the CICIDS2017 dataset [p. 4]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 38.4,
+    "passages_sent": [
+     {
+      "page": 9,
+      "section": "Conclusion"
+     },
+     {
+      "page": 9,
+      "section": "Conclusion"
+     },
+     {
+      "page": 8,
+      "section": "Dataset"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Innovative network architecture design including attention mechanisms and residual connections; model lightweight and efficient algorithms for resource-constrained environments; Automated Machine Learning (AutoML) combined with reinforcement learning for dynamic adaptation to changing network environments [p. 9]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Traditional intrusion detection systems fail to provide timely protection when facing complex temporal data or rapidly evolving attacks like zero-day threats [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "This paper proposes a deep learning-based network intrusion detection system that combines CNN and LSTM networks to extract spatiotemporal features from network traffic [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "The paper proposes using AutoML to automatically optimize Network Intrusion Detection Systems (NIDS) through Neural Architecture Search (NAS) and automated hyperparameter tuning [p. 7]. This approach eliminates manual tuning by evaluating numerous potential network structures and adjusting parameters like learning rates and batch sizes [p. 7]. The method leverages hybrid CNN-LSTM models to enhance feature capture for high-dimensional traffic data and sequence modeling for long attack patterns [p. 7].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     7
+    ],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "The MultinomialNB model achieved approximately 72% accuracy on the CICIDS2017 dataset [p. 4]; Random Forest, J48, and Logistic Regression models achieved roughly 96% to 98% accuracy on the CICIDS2017 dataset [p. 4]; CNN and LSTM models achieved between 96% and 98.5% accuracy on the CICIDS2017 dataset [p. 4].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     4
+    ],
+    "sent_pages": [
+     4,
+     5,
+     7,
+     9
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     8,
+     9
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Innovative network architecture design including attention mechanisms and residual connections; model lightweight and efficient algorithms for resource-constrained environments; Automated Machine Learning (AutoML) combined with reinforcement learning for dynamic adaptation to changing network environments [p. 9].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     9
+    ],
+    "sent_pages": [
+     2,
+     8,
+     9
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_048": {
+  "paper_id": "paper_048",
+  "title": "Deep Learning-Based Cyber Attack Detection Using Hybrid CNN-RNN Architectures",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 289.4,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 97.1,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Traditional signature-based security mechanisms are insufficient for modern threat environments due to the increased complexity and frequency of cyber attacks [p. 1].\nCONTRIBUTION: This paper proposes a Hybrid CNN–RNN architecture that integrates spatial feature extraction with temporal behavior modeling to detect complex, evolving, and zero-day cyber attacks [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 76.6,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Results"
+     },
+     {
+      "page": 6,
+      "section": "Conclusion"
+     },
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 5,
+      "section": "Results"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "General Content"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The paper proposes a deep learning-based cyber attack detection framework using a hybrid Convolutional Neural Network–Recurrent Neural Network (CNN–RNN) architecture [p. 1]. This integrated strategy combines CNN-based spatial feature extraction with RNN-based temporal dependency modeling to capture complex and evolving attack behaviors [p. 6]. The approach enables accurate identification of both known and unknown cyber threats in real time by analyzing network traffic comprehensively [p. 1].\n\nDATASETS: Not found in the paper.\n\nEXPERIMENTAL SETUP: The dataset was divided into training, validation, and testing subsets following a stratified sampling strategy with k-fold cross-validation employed to assess model robustness [p. 5]. Model performance was evaluated using Accuracy, Precision, Recall, F1-score, and False Alarm Rate (FAR) across comparative experiments against baseline models including standalone CNN, standalone RNN, and traditional machine learning classifiers [p. 5]."
+   },
+   {
+    "name": "results",
+    "seconds": 81.5,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Results"
+     },
+     {
+      "page": 5,
+      "section": "Results"
+     },
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 6,
+      "section": "Conclusion"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESULTS: Not found in the paper"
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 34.2,
+    "passages_sent": [
+     {
+      "page": 6,
+      "section": "Conclusion"
+     },
+     {
+      "page": 6,
+      "section": "Conclusion"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Not found in the paper."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Traditional signature-based security mechanisms are insufficient for modern threat environments due to the increased complexity and frequency of cyber attacks [p. 1].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "This paper proposes a Hybrid CNN–RNN architecture that integrates spatial feature extraction with temporal behavior modeling to detect complex, evolving, and zero-day cyber attacks [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The paper proposes a deep learning-based cyber attack detection framework using a hybrid Convolutional Neural Network–Recurrent Neural Network (CNN–RNN) architecture [p. 1]. This integrated strategy combines CNN-based spatial feature extraction with RNN-based temporal dependency modeling to capture complex and evolving attack behaviors [p. 6]. The approach enables accurate identification of both known and unknown cyber threats in real time by analyzing network traffic comprehensively [p. 1].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     6
+    ],
+    "sent_pages": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "The dataset was divided into training, validation, and testing subsets following a stratified sampling strategy with k-fold cross-validation employed to assess model robustness [p. 5]. Model performance was evaluated using Accuracy, Precision, Recall, F1-score, and False Alarm Rate (FAR) across comparative experiments against baseline models including standalone CNN, standalone RNN, and traditional machine learning classifiers [p. 5].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     5,
+     6
+    ],
+    "attempt": 2
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2,
+     6
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2,
+     6
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_049": {
+  "paper_id": "paper_049",
+  "title": "Deep Learning-Based Classification of IoT DDoS Attacks Using CNN-LSTM",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 320.2,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 99.1,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Traditional signature-based Intrusion Detection Systems often fail to detect evolving and sophisticated attacks because they rely on pre-defined rules that cannot adapt to new attack variants [p. 2].\nCONTRIBUTION: This study proposes a hybrid CNN-LSTM model to detect and classify IoT DDoS attacks efficiently using the CICIoT2023 dataset, achieving robust detection performance with an accuracy of 95% [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 125.0,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: The proposed hybrid CNN-LSTM model extracts localized spatial patterns and temporal dependencies to classify IoT-DDoS attacks [p. 6]. Preprocessing includes null value removal, encoding techniques like label and one-hot encoding, Min-Max scaling or Z-score normalization, outlier detection via Z-score filtering or interquartile range analysis, and dataset balancing using SMOTE [p. 5]. Recursive Feature Elimination is applied to retain the most influential attributes before training [p. 5].\n\nDATASETS: Not found in the paper.\n\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 63.0,
+    "passages_sent": [
+     {
+      "page": 6,
+      "section": "Results"
+     },
+     {
+      "page": 6,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 6,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: The proposed CNN-LSTM model achieved an average Accuracy of 0.940, Precision of 0.964, Recall of 0.940, F1-Score of 0.929, and Matthews Correlation Coefficient of 0.938 across five K-Fold validation splits as shown in Table I on page 8 [p. 8]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 33.1,
+    "passages_sent": [
+     {
+      "page": 8,
+      "section": "Conclusion"
+     },
+     {
+      "page": 8,
+      "section": "Conclusion"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Enhancing real-time applicability and scalability by integrating lightweight CNN-LSTM variants suitable for edge devices, improving interpretability to provide actionable insights to network administrators, addressing class imbalance through advanced data augmentation and synthetic generation techniques, and combining the model with online learning strategies and multi-source IoT datasets [p. 8]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Traditional signature-based Intrusion Detection Systems often fail to detect evolving and sophisticated attacks because they rely on pre-defined rules that cannot adapt to new attack variants [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "This study proposes a hybrid CNN-LSTM model to detect and classify IoT DDoS attacks efficiently using the CICIoT2023 dataset, achieving robust detection performance with an accuracy of 95% [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The proposed hybrid CNN-LSTM model extracts localized spatial patterns and temporal dependencies to classify IoT-DDoS attacks [p. 6]. Preprocessing includes null value removal, encoding techniques like label and one-hot encoding, Min-Max scaling or Z-score normalization, outlier detection via Z-score filtering or interquartile range analysis, and dataset balancing using SMOTE [p. 5]. Recursive Feature Elimination is applied to retain the most influential attributes before training [p. 5].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5,
+     6
+    ],
+    "sent_pages": [
+     5,
+     6
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "The proposed CNN-LSTM model achieved an average Accuracy of 0.940, Precision of 0.964, Recall of 0.940, F1-Score of 0.929, and Matthews Correlation Coefficient of 0.938 across five K-Fold validation splits as shown in Table I on page 8 [p. 8].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8
+    ],
+    "sent_pages": [
+     6,
+     8
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     6,
+     8
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Enhancing real-time applicability and scalability by integrating lightweight CNN-LSTM variants suitable for edge devices, improving interpretability to provide actionable insights to network administrators, addressing class imbalance through advanced data augmentation and synthetic generation techniques, and combining the model with online learning strategies and multi-source IoT datasets [p. 8].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8
+    ],
+    "sent_pages": [
+     2,
+     6,
+     8
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_071": {
+  "paper_id": "paper_071",
+  "title": "Towards a Standard Feature Set for Network Intrusion Detection System Datasets",
+  "paper_type": "dataset",
+  "model": "qwen3.5:4b",
+  "seconds": 259.0,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 59.5,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 4,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESEARCH PROBLEM: The lack of a standard feature set in currently available Network Intrusion Detection System (NIDS) datasets limits the ability to evaluate machine learning models' generalisation across multiple datasets and creates a gap between academic research and practical deployment [p. 1]. Additionally, complex feature extraction often yields irrelevant features due to a lack of security events, hindering reliable evaluation methods [p. 2].\n\nCONTRIBUTION: This paper explores two variants of NetFlow-based feature sets along with their proprietary feature sets to address these limitations [p. 2]. It proposes a standard and common feature set that allows datasets to be merged into a universal comprehensive source of data, thereby granting control over the security information presented by NIDS datasets [p. 4]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 83.2,
+    "passages_sent": [
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 4,
+      "section": "Dataset"
+     },
+     {
+      "page": 5,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 5,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The paper proposes a standard feature set for Network Intrusion Detection System datasets by extracting 43 NetFlow version 9 features using the nProbe tool from publicly available pcap files [p. 4]. Two label features are created by matching flow identifiers to ground truth attack events, resulting in text flow output formatted as CSV files [p. 4]. This approach generates expanded versions of existing datasets and a universal merged dataset named NF-UQ-NIDS-v2 [p. 5].\n\nDATASETS: The paper uses four well-known datasets (UNSW-NB15, BoT-IoT, ToN-IoT, and CSE-CIC-IDS2018) to generate its own datasets, including a merged dataset NF-UQ-NIDS-v2 [p. 5].\n\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 83.2,
+    "passages_sent": [
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: The proposed method achieved an accuracy of 99.64% using the NF-ToN-IoT-v2 dataset [p. 8], a DR of 96.89% and FAR of 0.31% with 21.75 µs per sample prediction on the NF-CSE-CIC-IDS2018-v2 dataset [p. 8], an accuracy of 99.35% compared to CSE-CIC-IDS2018 (98.31%) and NF-CSE-CIC-IDS2018 (95.33%) datasets [p. 8], an accuracy of 97.90%, DR of 97.12%, FAR of 0.52% with 14.18 µs prediction time on the merged NF-UQ-NIDS-v2 dataset [p. 8], an accuracy of 99.99% and F1 score of 1.00 when applied to the extended NetFlow feature set compared to the basic set [p. 10], a DR ranging between 99% to 100% for most attacks with an accuracy of 96.90% and F1 score of 0.98 on the NF-CSE-CIC-IDS2018-v2 dataset [p. 10], an AUC of 0.9845 using the NF-UNSW-NB15-v2 dataset [p. 8], the highest possible detection accuracy and F1 score with a FAR of 3.90 µs prediction time on the NF-BoT-IoT-v2 dataset [p. 8]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 33.2,
+    "passages_sent": [
+     {
+      "page": 11,
+      "section": "Conclusion"
+     },
+     {
+      "page": 12,
+      "section": "Conclusion"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Not found in the paper."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "The lack of a standard feature set in currently available Network Intrusion Detection System (NIDS) datasets limits the ability to evaluate machine learning models' generalisation across multiple datasets and creates a gap between academic research and practical deployment [p. 1]. Additionally, complex feature extraction often yields irrelevant features due to a lack of security events, hindering reliable evaluation methods [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2,
+     4
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "This paper explores two variants of NetFlow-based feature sets along with their proprietary feature sets to address these limitations [p. 2]. It proposes a standard and common feature set that allows datasets to be merged into a universal comprehensive source of data, thereby granting control over the security information presented by NIDS datasets [p. 4].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2,
+     4
+    ],
+    "sent_pages": [
+     1,
+     2,
+     4
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "The paper proposes a standard feature set for Network Intrusion Detection System datasets by extracting 43 NetFlow version 9 features using the nProbe tool from publicly available pcap files [p. 4]. Two label features are created by matching flow identifiers to ground truth attack events, resulting in text flow output formatted as CSV files [p. 4]. This approach generates expanded versions of existing datasets and a universal merged dataset named NF-UQ-NIDS-v2 [p. 5].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     4,
+     5
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The paper uses four well-known datasets (UNSW-NB15, BoT-IoT, ToN-IoT, and CSE-CIC-IDS2018) to generate its own datasets, including a merged dataset NF-UQ-NIDS-v2 [p. 5].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "The proposed method achieved an accuracy of 99.64% using the NF-ToN-IoT-v2 dataset [p. 8], a DR of 96.89% and FAR of 0.31% with 21.75 µs per sample prediction on the NF-CSE-CIC-IDS2018-v2 dataset [p. 8], an accuracy of 99.35% compared to CSE-CIC-IDS2018 (98.31%) and NF-CSE-CIC-IDS2018 (95.33%) datasets [p. 8], an accuracy of 97.90%, DR of 97.12%, FAR of 0.52% with 14.18 µs prediction time on the merged NF-UQ-NIDS-v2 dataset [p. 8], an accuracy of 99.99% and F1 score of 1.00 when applied to the extended NetFlow feature set compared to the basic set [p. 10], a DR ranging between 99% to 100% for most attacks with an accuracy of 96.90% and F1 score of 0.98 on the NF-CSE-CIC-IDS2018-v2 dataset [p. 10], an AUC of 0.9845 using the NF-UNSW-NB15-v2 dataset [p. 8], the highest possible detection accuracy and F1 score with a FAR of 3.90 µs prediction time on the NF-BoT-IoT-v2 dataset [p. 8].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8,
+     10
+    ],
+    "sent_pages": [
+     8,
+     10
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     10,
+     11,
+     12
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     10,
+     11,
+     12
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_072": {
+  "paper_id": "paper_072",
+  "title": "E-GraphSAGE: A Graph Neural Network based Intrusion Detection System for IoT",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 289.0,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 84.1,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Current Network Intrusion Detection Systems (NIDS) for IoT have limitations that E-GraphSAGE aims to overcome by capturing both edge features and topological information [p. 1].\nCONTRIBUTION: The paper proposes E-GraphSAGE, a GNN-based NIDS that incorporates edge features and topological patterns for detecting malicious network flows [p. 1]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 54.5,
+    "passages_sent": [
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Methodology"
+     },
+     {
+      "page": 8,
+      "section": "Methodology"
+     },
+     {
+      "page": 8,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: Not found in the paper.\nDATASETS: The paper uses four publicly available NIDS datasets consisting of different types of labelled attack flows and benign network flows, including ToN-IoT, BoT-IoT, NF-TON-IoT, and NF-BoT-IoT [p. 6].\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 63.4,
+    "passages_sent": [
+     {
+      "page": 7,
+      "section": "Results"
+     },
+     {
+      "page": 6,
+      "section": "Results"
+     },
+     {
+      "page": 7,
+      "section": "Results"
+     },
+     {
+      "page": 6,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: The E-GraphSAGE classifier achieved 99.99% Accuracy, 1.00 Precision, 1.00 F1-Score, 99.99% Recall, and 0.00% FAR on the BoT-IoT dataset; 93.57% Accuracy, 1.00 Precision, 0.97 F1-Score, 93.43% Recall, and 0.38% FAR on the NF-BoT-IoT dataset; 97.87% Accuracy, 1.00 Precision, 0.99 F1-Score, 97.86% Recall, and 1.92% FAR on the ToN-IoT dataset (using a randomly sampled subset of 10%); and 99.69% Accuracy, 1.00 Precision, 1.00 F1-Score, 99.85% Recall, and 0.15% FAR on the NF-ToN-IoT dataset [p. 7]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 87.1,
+    "passages_sent": [
+     {
+      "page": 8,
+      "section": "Future Scope"
+     },
+     {
+      "page": 8,
+      "section": "Future Scope"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: In the future, we plan to apply neighbourhood sampling techniques to improve the run-time of the proposed E-GraphSAGE model, particularly exploring non-uniform sampling techniques [p. 8], and it is worth investigating explainable graph neural network algorithms, such as GNNExplainer [24] [p. 8]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Current Network Intrusion Detection Systems (NIDS) for IoT have limitations that E-GraphSAGE aims to overcome by capturing both edge features and topological information [p. 1].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "The paper proposes E-GraphSAGE, a GNN-based NIDS that incorporates edge features and topological patterns for detecting malicious network flows [p. 1].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The paper uses four publicly available NIDS datasets consisting of different types of labelled attack flows and benign network flows, including ToN-IoT, BoT-IoT, NF-TON-IoT, and NF-BoT-IoT [p. 6].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     6
+    ],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "The E-GraphSAGE classifier achieved 99.99% Accuracy, 1.00 Precision, 1.00 F1-Score, 99.99% Recall, and 0.00% FAR on the BoT-IoT dataset; 93.57% Accuracy, 1.00 Precision, 0.97 F1-Score, 93.43% Recall, and 0.38% FAR on the NF-BoT-IoT dataset; 97.87% Accuracy, 1.00 Precision, 0.99 F1-Score, 97.86% Recall, and 1.92% FAR on the ToN-IoT dataset (using a randomly sampled subset of 10%); and 99.69% Accuracy, 1.00 Precision, 1.00 F1-Score, 99.85% Recall, and 0.15% FAR on the NF-ToN-IoT dataset [p. 7].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     7
+    ],
+    "sent_pages": [
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     8
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "In the future, we plan to apply neighbourhood sampling techniques to improve the run-time of the proposed E-GraphSAGE model, particularly exploring non-uniform sampling techniques [p. 8], and it is worth investigating explainable graph neural network algorithms, such as GNNExplainer [24] [p. 8].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8
+    ],
+    "sent_pages": [
+     1,
+     8
+    ],
+    "attempt": 2
+   }
+  }
+ },
+ "paper_075": {
+  "paper_id": "paper_075",
+  "title": "SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 190.8,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 57.2,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESEARCH PROBLEM: Scientific advances in ML for Network Intrusion Detection are met with skepticism by practitioners due to the limited scope of research papers that overlook practical deployment factors like hardware [p. 1]. Relying on single performance metrics can be misleading as high F1 scores may conceal suboptimal false positive rates, and existing datasets like CICIDS17 are flawed or perform poorly against unknown attacks [p. 2].\n\nCONTRIBUTION: The paper aims to change the evaluation methodology adopted by research on ML for NID to remove practitioner skepticism toward scientific solutions [p. 2]. It proposes four major contributions revolving around specific research questions, including elucidating business relationships and validating factors contributing to the real value of ML-NIDS through direct practitioner opinions [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 60.5,
+    "passages_sent": [
+     {
+      "page": 10,
+      "section": "Experiments"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 10,
+      "section": "Dataset"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 12,
+      "section": "Dataset"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: Not found in the paper.\nDATASETS: The datasets used are CTU13, Argus, NB15, Zeek, UF-NB15, nProbe, CICIDS17, FlowMeter, and GTCS [p. 10].\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 36.5,
+    "passages_sent": [
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: Not found in the paper."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 36.5,
+    "passages_sent": [
+     {
+      "page": 14,
+      "section": "Conclusion"
+     },
+     {
+      "page": 14,
+      "section": "Conclusion"
+     },
+     {
+      "page": 14,
+      "section": "Conclusion"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: The questionnaire design could introduce bias because each question had a 'negative' answer and the viewpoint of the population went against the authors' theses [p. 13].\nFUTURE WORK: Future work should improve evaluations by embracing the proposed guidelines and using the provided resources [p. 14]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Scientific advances in ML for Network Intrusion Detection are met with skepticism by practitioners due to the limited scope of research papers that overlook practical deployment factors like hardware [p. 1]. Relying on single performance metrics can be misleading as high F1 scores may conceal suboptimal false positive rates, and existing datasets like CICIDS17 are flawed or perform poorly against unknown attacks [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "The paper aims to change the evaluation methodology adopted by research on ML for NID to remove practitioner skepticism toward scientific solutions [p. 2]. It proposes four major contributions revolving around specific research questions, including elucidating business relationships and validating factors contributing to the real value of ML-NIDS through direct practitioner opinions [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     10,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The datasets used are CTU13, Argus, NB15, Zeek, UF-NB15, nProbe, CICIDS17, FlowMeter, and GTCS [p. 10].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     10
+    ],
+    "sent_pages": [
+     10,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     10,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     8
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "The questionnaire design could introduce bias because each question had a 'negative' answer and the viewpoint of the population went against the authors' theses [p. 13].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     13,
+     14
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Future work should improve evaluations by embracing the proposed guidelines and using the provided resources [p. 14].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     14
+    ],
+    "sent_pages": [
+     13,
+     14
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_076": {
+  "paper_id": "paper_076",
+  "title": "A multi-agent adaptive deep learning framework for online intrusion detection",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 338.2,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 85.7,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "Abstract"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Existing deep learning intrusion detection systems face shortcomings regarding practical online adaptability to changing attack and benign patterns [p. 1].\nCONTRIBUTION: The paper proposes a novel multi-agent framework using continual deep anomaly detectors and federated learning to address network concept drift [p. 1]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 143.9,
+    "passages_sent": [
+     {
+      "page": 12,
+      "section": "Dataset"
+     },
+     {
+      "page": 12,
+      "section": "Dataset"
+     },
+     {
+      "page": 11,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Methodology"
+     },
+     {
+      "page": 9,
+      "section": "Methodology"
+     },
+     {
+      "page": 13,
+      "section": "Experiments"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: The proposed framework is a multi-agent IDS where each agent independently detects intrusions and continuously adapts to new flows and patterns [p. 7]. Each agent consists of a sub-model that learns new traffic behavior using deep IDS capabilities, with detection methods operating at both flow and packet levels depending on the chosen architecture [p. 7]. The framework employs a multi-agent federated learning architecture to address distributed requirements while facilitating knowledge sharing [p. 9].\nDATASETS: The paper uses the CIC-IDS2017 and CSE-CIC-IDS2018 datasets, split so that 64% of flows are used for training, 16% for validating hyperparameters, and 20% for testing [p. 12].\nEXPERIMENTAL SETUP: The experiments use a grid search procedure to obtain best hyperparameter values including training batch size, epochs, and regularization coefficients [p. 13]. Evaluation involves two scenarios to test the ability of models to learn new anomalies, where known attacks are defined as attack classes the model has previously been adapted to [p. 13]."
+   },
+   {
+    "name": "results",
+    "seconds": 77.2,
+    "passages_sent": [
+     {
+      "page": 11,
+      "section": "Results"
+     },
+     {
+      "page": 11,
+      "section": "Results"
+     },
+     {
+      "page": 13,
+      "section": "Experiments"
+     },
+     {
+      "page": 13,
+      "section": "Experiments"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESULTS: Not found in the paper."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 31.5,
+    "passages_sent": [
+     {
+      "page": 21,
+      "section": "Future Scope"
+     },
+     {
+      "page": 23,
+      "section": "Future Scope"
+     },
+     {
+      "page": 21,
+      "section": "Future Scope"
+     },
+     {
+      "page": 21,
+      "section": "Future Scope"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Developing an unsupervised version of the proposed online adaptive anomaly detection framework [p. 23]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Existing deep learning intrusion detection systems face shortcomings regarding practical online adaptability to changing attack and benign patterns [p. 1].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "The paper proposes a novel multi-agent framework using continual deep anomaly detectors and federated learning to address network concept drift [p. 1].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The proposed framework is a multi-agent IDS where each agent independently detects intrusions and continuously adapts to new flows and patterns [p. 7]. Each agent consists of a sub-model that learns new traffic behavior using deep IDS capabilities, with detection methods operating at both flow and packet levels depending on the chosen architecture [p. 7]. The framework employs a multi-agent federated learning architecture to address distributed requirements while facilitating knowledge sharing [p. 9].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     7,
+     9
+    ],
+    "sent_pages": [
+     7,
+     9,
+     11,
+     12,
+     13
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "The paper uses the CIC-IDS2017 and CSE-CIC-IDS2018 datasets, split into 64% for training, 16% for validating hyperparameters, and 20% for testing [p. 12].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     12
+    ],
+    "sent_pages": [
+     7,
+     9,
+     11,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "The experiments employ a grid search procedure to determine optimal hyperparameters including batch size, epochs, and regularization coefficients, with chosen values presented in Table 3 [p. 13]. Evaluation involves two scenarios to test the ability of models to learn new anomalies, distinguishing between known attacks (previously adapted) and novel ones, using CNN and LSTM architectures trained with the Adam optimizer [p. 12][p. 13].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     12,
+     13
+    ],
+    "sent_pages": [
+     7,
+     9,
+     11,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     11,
+     13
+    ],
+    "attempt": 2
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     21,
+     23
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Developing an unsupervised version of the proposed online adaptive anomaly detection framework [p. 23].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     23
+    ],
+    "sent_pages": [
+     21,
+     23
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_077": {
+  "paper_id": "paper_077",
+  "title": "CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment",
+  "paper_type": "dataset",
+  "model": "qwen3.5:4b",
+  "seconds": 269.1,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 88.2,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Not found in the paper.\nCONTRIBUTION: Not found in the paper."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 84.2,
+    "passages_sent": [
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 16,
+      "section": "Dataset"
+     },
+     {
+      "page": 14,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The dataset is produced by executing attacks against IoT devices using tools listed in Table 2, capturing the resulting network traffic in pcap format with Wireshark, and labeling each capture. Network traffic data are then processed by converting pcap files to csv files using TCPDUMP, extracting features with DPKT, and performing data cleaning to remove incomplete packets. Finally, all subfiles are combined into a single processed csv dataset using Pandas to represent the combination of features for each data chunk [p. 13].\n\nDATASETS: The paper uses a dataset composed of captures of all attacks alongside benign traffic, totaling about 548 GB worth of traffic data. This large dataset is split into smaller chunks of 10 MB to perform conversion in parallel before feature extraction and storage in separate csv files [p. 13].\n\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 51.5,
+    "passages_sent": [
+     {
+      "page": 18,
+      "section": "Results"
+     },
+     {
+      "page": 17,
+      "section": "Results"
+     },
+     {
+      "page": 19,
+      "section": "Results"
+     },
+     {
+      "page": 17,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: Not found in the paper."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 45.2,
+    "passages_sent": [
+     {
+      "page": 22,
+      "section": "Conclusion"
+     },
+     {
+      "page": 22,
+      "section": "Conclusion"
+     },
+     {
+      "page": 20,
+      "section": "Results"
+     },
+     {
+      "page": 19,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: The multiclass classification performance degrades for three classes (Benign, Recon, and spooﬁng) because the underlying traffic for those scenarios can be similar [p. 20].\nFUTURE WORK: Future works include the optimization of ML models, the analysis of features and how they influence different ML models, the interpretation of classifications, the analysis of transferability based on the comparison to other datasets, exploring why classification mistakes occur due to similar data patterns, tailoring directions to address issues related to individual attacks or categories, and further exploring the phenomenon of degrading performance for specific classes [p. 22][p. 20][p. 19]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The dataset is produced by executing attacks against IoT devices using tools listed in Table 2, capturing the resulting network traffic in pcap format with Wireshark, and labeling each capture. Network traffic data are then processed by converting pcap files to csv files using TCPDUMP, extracting features with DPKT, and performing data cleaning to remove incomplete packets. Finally, all subfiles are combined into a single processed csv dataset using Pandas to represent the combination of features for each data chunk [p. 13].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     13,
+     14,
+     16
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The paper uses a dataset composed of captures of all attacks alongside benign traffic, totaling about 548 GB worth of traffic data. This large dataset is split into smaller chunks of 10 MB to perform conversion in parallel before feature extraction and storage in separate csv files [p. 13].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     13,
+     14,
+     16
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     13,
+     14,
+     16
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     17,
+     18,
+     19
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "The multiclass classification performance degrades for three classes (Benign, Recon, and spooﬁng) because the underlying traffic for those scenarios can be similar [p. 20].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     20
+    ],
+    "sent_pages": [
+     19,
+     20,
+     22
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Future works include the optimization of ML models, the analysis of features and how they influence different ML models, the interpretation of classifications, the analysis of transferability based on the comparison to other datasets, exploring why classification mistakes occur due to similar data patterns, tailoring directions to address issues related to individual attacks or categories, and further exploring the phenomenon of degrading performance for specific classes [p. 22][p. 20][p. 19].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     19,
+     20,
+     22
+    ],
+    "sent_pages": [
+     19,
+     20,
+     22
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_078": {
+  "paper_id": "paper_078",
+  "title": "A Deep Learning Approach to Network Intrusion Detection",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 321.0,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 102.1,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Current Network Intrusion Detection Systems face concerns regarding high human interaction requirements and decreasing detection accuracy [p. 1]. Additionally, existing techniques require vast quantities of training data, which is challenging in heterogeneous and dynamic environments [p. 4].\nCONTRIBUTION: The paper proposes a novel non-symmetric deep auto-encoder (NDAE) for unsupervised feature learning that reduces data dimensionality non-symmetrically [p. 2]. It also introduces a classification model combining stacked NDAEs with the Random Forest algorithm to reduce training time while improving or matching detection results [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 136.7,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: [p. 5] The proposed model combines two stacked NDAEs, each with three hidden layers containing neurons equal to the number of features, with a Random Forest Classifier. These parameters were determined by cross-validating numerous combinations until the most effective structure was identified to allow performance evaluation without overfitting risk.\n\nDATASETS: [p. 6] The paper uses the KDD Cup '99 dataset subset, which contains 494,021 training records and 311,029 testing records. This 10% subset was selected to provide a suitable representation with reduced computational requirements.\n\nEXPERIMENTAL SETUP: [p. 5] The experiments used the 10-fold cross-validation approach on the NSL-KDD dataset using Scikit Learn, resulting in a performance evaluation of 0.995999 +/- 0.000556."
+   },
+   {
+    "name": "results",
+    "seconds": 48.3,
+    "passages_sent": [
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     },
+     {
+      "page": 6,
+      "section": "Results"
+     },
+     {
+      "page": 9,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: For the 5-Class NSL-KDD Classification test set, the proposed model achieved a total accuracy rate of 85.42%, an f-score of 87.37%, a recall of 85.42%, and a precision of 100.00% [p. 9]; for the 5-Class KDD Cup '99 Classification test set, the proposed model achieved an average accuracy of 97.85% [p. 8]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 34.0,
+    "passages_sent": [
+     {
+      "page": 9,
+      "section": "Future Scope"
+     },
+     {
+      "page": 9,
+      "section": "Future Scope"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: assess and extend the capability of our model to handle zero-day attacks and expand upon existing evaluations by utilising real-world backbone network traffic [p. 9]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Current Network Intrusion Detection Systems face concerns regarding high human interaction requirements and decreasing detection accuracy [p. 1]. Additionally, existing techniques require vast quantities of training data, which is challenging in heterogeneous and dynamic environments [p. 4].",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "cites page(s) 4 that were not in the passages"
+    ],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     4
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "The paper proposes a novel non-symmetric deep auto-encoder (NDAE) technique for unsupervised feature learning that provides non-symmetric data dimensionality reduction [p. 2]. It further introduces a classification model utilizing stacked NDAEs combined with the Random Forest algorithm to reduce training time while improving or matching detection results [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "[p. 5] The proposed model combines two stacked NDAEs, each with three hidden layers containing neurons equal to the number of features, with a Random Forest Classifier. These parameters were determined by cross-validating numerous combinations until the most effective structure was identified to allow performance evaluation without overfitting risk.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     5,
+     6,
+     7
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "[p. 6] The paper uses the KDD Cup '99 dataset subset, which contains 494,021 training records and 311,029 testing records. This 10% subset was selected to provide a suitable representation with reduced computational requirements.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     6
+    ],
+    "sent_pages": [
+     5,
+     6,
+     7
+    ],
+    "attempt": 2
+   },
+   "experimental_setup": {
+    "text": "[p. 5] The experiments used the 10-fold cross-validation approach on the NSL-KDD dataset using Scikit Learn, resulting in a performance evaluation of 0.995999 +/- 0.000556.",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "dataset name(s) NSL-KDD do not appear in the cited passages"
+    ],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     5,
+     6,
+     7
+    ],
+    "attempt": 2
+   },
+   "results": {
+    "text": "For the 5-Class NSL-KDD Classification test set, the proposed model achieved a total accuracy rate of 85.42%, an f-score of 87.37%, a recall of 85.42%, and a precision of 100.00% [p. 9]; for the 5-Class KDD Cup '99 Classification test set, the proposed model achieved an average accuracy of 97.85% [p. 8].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8,
+     9
+    ],
+    "sent_pages": [
+     6,
+     8,
+     9
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     9
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "assess and extend the capability of our model to handle zero-day attacks and expand upon existing evaluations by utilising real-world backbone network traffic [p. 9].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     9
+    ],
+    "sent_pages": [
+     1,
+     9
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_090": {
+  "paper_id": "paper_090",
+  "title": "Privacy Preserving Architectures for Collaborative Intrusion Detection",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 195.7,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 93.0,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Collaboration among multiple organizations is imperative for contemporary intrusion detection, but privacy concerns hinder the benefit of global threat intelligence [p. 1]. Contemporary privacy preserving methods based on anonymization are prone to inferential attacks and other shortcomings [p. 2].\nCONTRIBUTION: This paper identifies real world privacy problems as precise use cases, relevant cryptographic technologies, and discusses privacy preserving architectures for collaborative intrusion detection [p. 1]. The authors believe leveraging recent advances in cryptographic technologies would aide to better privacy preserving intrusion detection [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 49.1,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 4,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Conclusion"
+     },
+     {
+      "page": 6,
+      "section": "Limitations"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The paper proposes architectures using Secure Multi-party Computation (SMC) to aggregate network events and perform correlation without any single server accessing entire inputs [p. 5]. It also suggests using Private Information Retrieval (PIR) for threat intelligence lookups where users keep browsing history private while querying a cloud service [p. 4]. These distributed nodes can be run by consortiums of organizations such as Intelligence Sharing and Analysis Centers to share results in a privacy-preserving manner [p. 6].\nDATASETS: Not found in the paper.\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 27.4,
+    "passages_sent": [
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 3,
+      "section": "Introduction"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Limitations"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: Not found in the paper"
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 26.2,
+    "passages_sent": [
+     {
+      "page": 6,
+      "section": "Conclusion"
+     },
+     {
+      "page": 5,
+      "section": "Limitations"
+     },
+     {
+      "page": 5,
+      "section": "Limitations"
+     },
+     {
+      "page": 6,
+      "section": "Limitations"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: experimentally evaluate these proposed architectures in order to validate whether their feasibility in real world [p. 6]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Collaboration among multiple organizations is imperative for contemporary intrusion detection, but privacy concerns hinder the benefit of global threat intelligence [p. 1]. Contemporary privacy preserving methods based on anonymization are prone to inferential attacks and other shortcomings [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "This paper identifies real world privacy problems as precise use cases, relevant cryptographic technologies, and discusses privacy preserving architectures for collaborative intrusion detection [p. 1]. The authors believe leveraging recent advances in cryptographic technologies would aide to better privacy preserving intrusion detection [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The paper proposes architectures using Secure Multi-party Computation (SMC) to aggregate network events and perform correlation without any single server accessing entire inputs [p. 5]. It also suggests using Private Information Retrieval (PIR) for threat intelligence lookups where users keep browsing history private while querying a cloud service [p. 4]. These distributed nodes can be run by consortiums of organizations such as Intelligence Sharing and Analysis Centers to share results in a privacy-preserving manner [p. 6].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     4,
+     5,
+     6
+    ],
+    "sent_pages": [
+     2,
+     4,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     4,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     4,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     3,
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     5,
+     6
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "experimentally evaluate these proposed architectures in order to validate whether their feasibility in real world [p. 6].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     6
+    ],
+    "sent_pages": [
+     5,
+     6
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_097": {
+  "paper_id": "paper_097",
+  "title": "Conditional Variational Autoencoder for Prediction and Feature Recovery Applied to Intrusion Detection in IoT",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 298.8,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 98.6,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Intrusion detection systems for Internet of Things networks require methods that can handle increasing attack variety and information sensitivity while providing fast and accurate analysis [p. 1]. Existing approaches often rely on signature-based databases or unsupervised anomaly detection, but there is a need for a method that integrates intrusion labels directly into the architecture to improve classification results [p. 1].\n\nCONTRIBUTION: The paper proposes Intrusion Detection CVAE (ID-CVAE), a conditional variational autoencoder where intrusion labels are included inside the decoder layers to achieve better classification than familiar classifiers [p. 1]. This method uses a single model trained with all data irrespective of labels, allowing it to perform feature reconstruction from incomplete training datasets [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 76.6,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 4,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 7,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The proposed ID-CVAE method uses the NSL-KDD dataset with 116 features and a five-class label as an extra input to the decoder block, differing from standard VAEs by incorporating labels into the prediction process [p. 5]. It employs a multivariate Gaussian distribution for q(Z/X) with a standard normal prior, and a multivariate Bernoulli distribution for p(bX/Z, L) where the output mean serves as the final prediction bX [p. 7]. The model optimizes an Evidence Lower Bound (ELBO) consisting of KL divergence regularization and log likelihood to approximate the input X and output bX [p. 5].\n\nDATASETS: The paper uses the NSL-KDD dataset, which provides samples with 116 features and a class label with five possible values associated with each sample [p. 5].\n\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 91.7,
+    "passages_sent": [
+     {
+      "page": 12,
+      "section": "Results"
+     },
+     {
+      "page": 7,
+      "section": "Results"
+     },
+     {
+      "page": 9,
+      "section": "Results"
+     },
+     {
+      "page": 12,
+      "section": "Results"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESULTS: Not found in the paper."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 32.0,
+    "passages_sent": [
+     {
+      "page": 15,
+      "section": "Future Scope"
+     },
+     {
+      "page": 14,
+      "section": "Future Scope"
+     },
+     {
+      "page": 15,
+      "section": "Future Scope"
+     },
+     {
+      "page": 15,
+      "section": "Future Scope"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Investigate alternative variants such as ladder VAE and structured VAE to explore their ability to learn the probability distribution of NIDS features [p. 15]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Intrusion detection systems for Internet of Things networks require methods that can handle increasing attack variety and information sensitivity while providing fast and accurate analysis [p. 1]. Existing approaches often rely on signature-based databases or unsupervised anomaly detection, but there is a need for a method that integrates intrusion labels directly into the architecture to improve classification results [p. 1].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "The paper proposes Intrusion Detection CVAE (ID-CVAE), a conditional variational autoencoder where intrusion labels are included inside the decoder layers to achieve better classification than familiar classifiers [p. 1]. This method uses a single model trained with all data irrespective of labels, allowing it to perform feature reconstruction from incomplete training datasets [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The proposed ID-CVAE method uses the NSL-KDD dataset with 116 features and a five-class label as an extra input to the decoder block, differing from standard VAEs by incorporating labels into the prediction process [p. 5]. It employs a multivariate Gaussian distribution for q(Z/X) with a standard normal prior, and a multivariate Bernoulli distribution for p(bX/Z, L) where the output mean serves as the final prediction bX [p. 7]. The model optimizes an Evidence Lower Bound (ELBO) consisting of KL divergence regularization and log likelihood to approximate the input X and output bX [p. 5].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5,
+     7
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The paper uses the NSL-KDD dataset, which provides samples with 116 features and a class label with five possible values associated with each sample [p. 5].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5
+    ],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     7,
+     9,
+     12
+    ],
+    "attempt": 2
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     14,
+     15
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Investigate alternative variants such as ladder VAE and structured VAE to explore their ability to learn the probability distribution of NIDS features [p. 15].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     15
+    ],
+    "sent_pages": [
+     14,
+     15
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_112": {
+  "paper_id": "paper_112",
+  "title": "Effective Intrusion Detection System Using XGBoost",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 329.6,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 95.3,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: Not found in the paper.\nCONTRIBUTION: Not found in the paper."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 139.3,
+    "passages_sent": [
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 11,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 11,
+      "section": "Dataset"
+     },
+     {
+      "page": 10,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: The classification model used XGBoost on the NSL-KDD dataset after concatenating train and test data [p. 6]. Python and Anaconda were used to run the code with various parameters set before execution [p. 6]. Results included a confusion matrix, precision, ROC, and accuracy [p. 6].\n\nDATASETS: The NSL-KDD dataset was used as an effective benchmark because it is an upgrade of the KDD dataset that removes its drawbacks [p. 11]. The train and test datasets were concatenated to form one combined file containing 41 features plus a labelling feature [p. 6]. This conversion led to a drop in memory space, with the combined dataset accounting for about 44.8 MB [p. 11].\n\nEXPERIMENTAL SETUP: The train and test data were concatenated into one set containing 41 features and a 42nd feature representing \"normal\" or \"anomaly\" labels [p. 6]. The concatenated data was converted to all numeric types so the XGBoost algorithm could be deployed [p. 6]. Evaluation metrics calculated included confusion matrix, precision, ROC, accuracy, recall, sensitivity, selectivity, and F-score [p. 6]."
+   },
+   {
+    "name": "results",
+    "seconds": 57.7,
+    "passages_sent": [
+     {
+      "page": 14,
+      "section": "Results"
+     },
+     {
+      "page": 13,
+      "section": "Results"
+     },
+     {
+      "page": 14,
+      "section": "Results"
+     },
+     {
+      "page": 14,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: The combined dataset generated an accuracy of 98.98% using only two parameters (\"test size\" = 0.33 and \"seed\" = 7) [p. 14], but when the number of splits reached 8, the accuracy, precision, and recall dipped to values where Accuracy = (TP + TN)/(TP + FP + TN + FN) = 98.70% [p. 14], Precision = TP/(TP + FP) = 98.41% [p. 14], Recall = TP/(TP + FN) = 99.11% [p. 14], and F1_Score = 2*(Recall*Precision)/(Recall + Precision) = 98.76% [p. 14]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 37.3,
+    "passages_sent": [
+     {
+      "page": 22,
+      "section": "Conclusion"
+     },
+     {
+      "page": 22,
+      "section": "Conclusion"
+     },
+     {
+      "page": 20,
+      "section": "Conclusion"
+     },
+     {
+      "page": 22,
+      "section": "Conclusion"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Future research could be set up which can help in initiating models designed to detect intrusions [p. 20]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The classification model used XGBoost on the NSL-KDD dataset after concatenating train and test data [p. 6]. Python and Anaconda were used to run the code with various parameters set before execution [p. 6]. Results included a confusion matrix, precision, ROC, and accuracy [p. 6].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     6
+    ],
+    "sent_pages": [
+     6,
+     10,
+     11
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "The NSL-KDD dataset was used as an effective benchmark because it is an upgrade of the KDD dataset that removes its drawbacks [p. 11]. The train and test datasets were concatenated to form one combined file containing 41 features plus a labelling feature [p. 6]. This conversion led to a drop in memory space, with the combined dataset accounting for about 44.8 MB [p. 11].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     6,
+     11
+    ],
+    "sent_pages": [
+     6,
+     10,
+     11
+    ],
+    "attempt": 2
+   },
+   "experimental_setup": {
+    "text": "The train and test data were concatenated into one set containing 41 features and a 42nd feature representing \"normal\" or \"anomaly\" labels [p. 6]. The concatenated data was converted to all numeric types so the XGBoost algorithm could be deployed [p. 6]. Evaluation metrics calculated included confusion matrix, precision, ROC, accuracy, recall, sensitivity, selectivity, and F-score [p. 6].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     6
+    ],
+    "sent_pages": [
+     6,
+     10,
+     11
+    ],
+    "attempt": 2
+   },
+   "results": {
+    "text": "The combined dataset generated an accuracy of 98.98% using only two parameters (\"test size\" = 0.33 and \"seed\" = 7) [p. 14], but when the number of splits reached 8, the accuracy, precision, and recall dipped to values where Accuracy = (TP + TN)/(TP + FP + TN + FN) = 98.70% [p. 14], Precision = TP/(TP + FP) = 98.41% [p. 14], Recall = TP/(TP + FN) = 99.11% [p. 14], and F1_Score = 2*(Recall*Precision)/(Recall + Precision) = 98.76% [p. 14].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     14
+    ],
+    "sent_pages": [
+     13,
+     14
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     20,
+     22
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Future research could be set up which can help in initiating models designed to detect intrusions [p. 20].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     20
+    ],
+    "sent_pages": [
+     20,
+     22
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_125": {
+  "paper_id": "paper_125",
+  "title": "SDN-Based Intrusion Detection System for Early Detection and Mitigation of DDoS Attacks",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 374.1,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 47.2,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 1,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESEARCH PROBLEM: The paper addresses network security vulnerabilities introduced by Internet of Things (IoT) devices and the urgent need to mitigate Distributed Denial of Service (DDoS) attacks that exploit these weaknesses [p. 1].\nCONTRIBUTION: The authors propose an open and scalable SDN-based solution that detects DDoS attacks by comparing expected normal traffic trends against monitored traffic trends at each potential source, then creates flow rules via the SDN controller to block malicious traffic [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 132.9,
+    "passages_sent": [
+     {
+      "page": 3,
+      "section": "Methodology"
+     },
+     {
+      "page": 3,
+      "section": "Methodology"
+     },
+     {
+      "page": 3,
+      "section": "Methodology"
+     },
+     {
+      "page": 4,
+      "section": "Methodology"
+     },
+     {
+      "page": 7,
+      "section": "Methodology"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: The proposed system integrates an Intrusion Detection System (IDS) within a Software-Defined Networking (SDN) architecture at the client side to detect and mitigate DDoS attacks through three phases: detection, communication, and mitigation [p. 3]. It operates by classifying packets into flows, where the IDS determines if a flow is \"good\" or \"bad\" using pre-configured rules, and the SDN controller installs corresponding forwarding or dropping rules in the switch based on this classification [p. 3]. The implementation uses three Virtual Machines: VM A containing the SDN Ryu controller and Snort IDS, VM B acting as the switch with port mirroring, and VM C representing online services [p. 4].\nDATASETS: Not found in the paper.\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 107.5,
+    "passages_sent": [
+     {
+      "page": 14,
+      "section": "Results"
+     },
+     {
+      "page": 12,
+      "section": "Results"
+     },
+     {
+      "page": 11,
+      "section": "Results"
+     },
+     {
+      "page": 8,
+      "section": "Results"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESULTS: Scenario I (Table 4, p. 11) shows an average DDoS mitigation time of 4.8 seconds, average RTT of 0.596 ms, and 0% packet loss; Scenario II (Table 5, p. 12) shows an average DDoS mitigation time of 2.2 seconds, average RTT of 0.511 ms, and 0% packet loss; Scenario III (Table 6, p. 14) shows an average DDoS mitigation time of 2.2 seconds, average RTT of 0.516 ms, and 0% packet loss."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 86.6,
+    "passages_sent": [
+     {
+      "page": 15,
+      "section": "Conclusion"
+     },
+     {
+      "page": 15,
+      "section": "Conclusion"
+     },
+     {
+      "page": 15,
+      "section": "Conclusion"
+     },
+     {
+      "page": 15,
+      "section": "Conclusion"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "LIMITATIONS: The SDN controller becomes very congested if too many control events are originated by the IDS module and destined to the SDN controller [p. 15].\nFUTURE WORK: Adding the capability to \"forget\" ex-malicious devices so they are not permanently blocked after a DDoS attack is enabled in some degree by that device [p. 15]; complementing the rule-based detection mechanism with machine learning techniques to detect new and sophisticated cyber-attacks [p. 15]; building a defense mechanism as close as possible to the attack source via collaboration among various service providers using a federation of SDN controllers [p. 15]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "The paper addresses network security vulnerabilities introduced by Internet of Things (IoT) devices and the urgent need to mitigate Distributed Denial of Service (DDoS) attacks that exploit these weaknesses [p. 1].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "The authors propose an open and scalable SDN-based solution that detects DDoS attacks by comparing expected normal traffic trends against monitored traffic trends at each potential source, then creates flow rules via the SDN controller to block malicious traffic [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "The proposed system integrates an Intrusion Detection System (IDS) within a Software-Defined Networking (SDN) architecture at the client side, operating via a loop control among three components: the network, the IDS, and the controller [p. 3]. It consists of three critical phases where the detection phase identifies DDoS attacks, the communication phase alerts the controller, and the mitigation phase involves transferring flow rules to local switches to block malicious traffic [p. 3]. The system classifies packets into flows, requests rules from the SDN controller if none exist, and installs either forwarding or dropping rules based on whether the flow is deemed \"well behaved\" or \"bad\" by the IDS using pre-configured rules [p. 3].\n\nDATASEETS: Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     3
+    ],
+    "sent_pages": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "attempt": 2
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Scenario I (Table 4, p. 11) shows an average DDoS mitigation time of 4.8 seconds, average RTT of 0.596 ms, and 0% packet loss; Scenario II (Table 5, p. 12) shows an average DDoS mitigation time of 2.2 seconds, average RTT of 0.511 ms, and 0% packet loss; Scenario III (Table 6, p. 14) shows an average DDoS mitigation time of 2.2 seconds, average RTT of 0.516 ms, and 0% packet loss.",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "the answer has no page citation",
+     "number(s) 4, 11, 4.8, 0.596, 0, 5, 12, 2.2, 0.511, 6, 14, 0.516 do not appear in the cited passages"
+    ],
+    "not_found": false,
+    "cited_pages": [],
+    "sent_pages": [
+     8,
+     11,
+     12,
+     14
+    ],
+    "attempt": 2
+   },
+   "limitations": {
+    "text": "The SDN controller becomes very congested if too many control events are originated by the IDS module and destined to the SDN controller [p. 15].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     15
+    ],
+    "sent_pages": [
+     15
+    ],
+    "attempt": 2
+   },
+   "future_work": {
+    "text": "Adding the capability to \"forget\" ex-malicious devices so they are not permanently blocked after a DDoS attack is enabled in some degree by that device [p. 15]; complementing the rule-based detection mechanism with machine learning techniques to detect new and sophisticated cyber-attacks [p. 15]; building a defense mechanism as close as possible to the attack source via collaboration among various service providers using a federation of SDN controllers [p. 15].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     15
+    ],
+    "sent_pages": [
+     15
+    ],
+    "attempt": 2
+   }
+  }
+ },
+ "paper_129": {
+  "paper_id": "paper_129",
+  "title": "A Novel PCA-Firefly Based XGBoost Classification Model for Intrusion Detection in Networks Using GPU",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 253.9,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 56.2,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESEARCH PROBLEM: Existing IDS frameworks rely on pre-defined signatures that require customization to meet organizational needs, while hardware-based IDS is resource-expensive and impractical for full network coverage [p. 2]. Inability to strategically optimize IDS usage exposes important resources to adversarial attacks, and current software-based systems face issues with handling data traffic requiring rigorous maintenance [p. 2]. A dimensionality reduction mechanism is needed to help classifiers choose the most important attributes while eliminating those with a negative impact on performance [p. 2].\n\nCONTRIBUTION: The paper proposes a novel model that uses a PCA-based firefly algorithm to effectively select the most relevant attributes from an IDS dataset [p. 2]. These selected features are then trained using an XGBoost classifier, which is implemented on a reduced dataset for classification [p. 1]. The performance of this proposed PCA-Firefly-XGBoost model is evaluated against state-of-the-art machine learning approaches to demonstrate its superiority [p. 1]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 119.8,
+    "passages_sent": [
+     {
+      "page": 7,
+      "section": "Methodology"
+     },
+     {
+      "page": 8,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     },
+     {
+      "page": 8,
+      "section": "Methodology"
+     },
+     {
+      "page": 8,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: The proposed method uses a hybrid of PCA and firefly algorithm for dimensionality reduction and feature selection to train an XGBoost classifier [p. 7]. The PCA step eliminates redundant attributes while the firefly algorithm finds local optima simultaneously to select the most relevant features [p. 7]. Finally, the reduced dataset is trained using the XGBoost classifier which utilizes parallel processing and regularization to avoid overfitting [p. 8].\nDATASETS: Not found in the paper.\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 42.3,
+    "passages_sent": [
+     {
+      "page": 11,
+      "section": "Results"
+     },
+     {
+      "page": 9,
+      "section": "Results"
+     },
+     {
+      "page": 9,
+      "section": "Results"
+     },
+     {
+      "page": 10,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: Not found in the paper."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 35.5,
+    "passages_sent": [
+     {
+      "page": 14,
+      "section": "Future Scope"
+     },
+     {
+      "page": 14,
+      "section": "Future Scope"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: Implementing similar approaches towards intrusion prevention systems along with honeypots [p. 14]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Existing IDS frameworks rely on pre-defined signatures that require customization to meet organizational needs, while hardware-based IDS is resource-expensive and impractical for full network coverage [p. 2]. Inability to strategically optimize IDS usage exposes important resources to adversarial attacks, and current software-based systems face issues with handling data traffic requiring rigorous maintenance [p. 2]. A dimensionality reduction mechanism is needed to help classifiers choose the most important attributes while eliminating those with a negative impact on performance [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "The paper proposes a novel model that uses a PCA-based firefly algorithm to effectively select the most relevant attributes from an IDS dataset [p. 2]. These selected features are then trained using an XGBoost classifier, which is implemented on a reduced dataset for classification [p. 1]. The performance of this proposed PCA-Firefly-XGBoost model is evaluated against state-of-the-art machine learning approaches to demonstrate its superiority [p. 1].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "The proposed method uses a hybrid of PCA and firefly algorithm for dimensionality reduction and feature selection to train an XGBoost classifier [p. 7]. The PCA step eliminates redundant attributes while the firefly algorithm finds local optima simultaneously to select the most relevant features [p. 7]. Finally, the reduced dataset is trained using the XGBoost classifier which utilizes parallel processing and regularization to avoid overfitting [p. 8].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     7,
+     8
+    ],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 2
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     7,
+     8
+    ],
+    "attempt": 2
+   },
+   "results": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     9,
+     10,
+     11
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     2,
+     14
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Implementing similar approaches towards intrusion prevention systems along with honeypots [p. 14].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     14
+    ],
+    "sent_pages": [
+     2,
+     14
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_141": {
+  "paper_id": "paper_141",
+  "title": "A critical review of intrusion detection systems in the internet of things: techniques, deployment strategy, validation strategy, attacks, public datasets and challenges",
+  "paper_type": "survey",
+  "model": "qwen3.5:4b",
+  "seconds": 209.9,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 91.0,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "Abstract"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: No articles comprehensively reviewed IoT IDS, dataset problems, deployment strategies, IoT intrusion techniques, and different kinds of attack altogether [p. 2].\nCONTRIBUTION: This paper presents a unique IoT IDS taxonomy that classifies various kinds of IoT IDS based on intrusion techniques, deployment strategy, and validation strategy [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 50.4,
+    "passages_sent": [
+     {
+      "page": 12,
+      "section": "Dataset"
+     },
+     {
+      "page": 20,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 10,
+      "section": "Dataset"
+     },
+     {
+      "page": 8,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: Not found in the paper.\nDATASETS: Not found in the paper.\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 33.4,
+    "passages_sent": [
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 12,
+      "section": "Dataset"
+     },
+     {
+      "page": 9,
+      "section": "Dataset"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: Not found in the paper"
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 35.2,
+    "passages_sent": [
+     {
+      "page": 22,
+      "section": "Dataset"
+     },
+     {
+      "page": 22,
+      "section": "Dataset"
+     },
+     {
+      "page": 5,
+      "section": "Dataset"
+     },
+     {
+      "page": 24,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Not found in the paper.\nFUTURE WORK: More research is required right now in the direction of investigating principles and arrangements for characterizing learning techniques and adapting to test with true datasets from genuine physical conditions [p. 24]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "No articles comprehensively reviewed IoT IDS, dataset problems, deployment strategies, IoT intrusion techniques, and different kinds of attack altogether [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "This paper presents a unique IoT IDS taxonomy that classifies various kinds of IoT IDS based on intrusion techniques, deployment strategy, and validation strategy [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     7,
+     8,
+     10,
+     12,
+     20
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     7,
+     8,
+     10,
+     12,
+     20
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     7,
+     8,
+     10,
+     12,
+     20
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "Not found in the paper",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     7,
+     9,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     5,
+     22,
+     24
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "More research is required right now in the direction of investigating principles and arrangements for characterizing learning techniques and adapting to test with true datasets from genuine physical conditions [p. 24].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     24
+    ],
+    "sent_pages": [
+     5,
+     22,
+     24
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_144": {
+  "paper_id": "paper_144",
+  "title": "An Anomaly-Based Intrusion Detection System for Internet of Medical Things Networks",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 348.4,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 84.5,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: There is a significant research gap because no publicly available IoMT-specific dataset contains all useful information needed for effective ML-based detection models [p. 2].\nCONTRIBUTION: The paper proposes a novel hybrid AIDS tailored to the resource-constrained characteristics of IoMT edge networks that leverages host-based and network-based techniques to monitor logs and traffic while considering computational cost [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 115.4,
+    "passages_sent": [
+     {
+      "page": 9,
+      "section": "Dataset"
+     },
+     {
+      "page": 10,
+      "section": "Dataset"
+     },
+     {
+      "page": 6,
+      "section": "Experiments"
+     },
+     {
+      "page": 13,
+      "section": "Dataset"
+     },
+     {
+      "page": 10,
+      "section": "Dataset"
+     },
+     {
+      "page": 11,
+      "section": "Dataset"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: Not found in the paper.\nDATASETS: The authors utilized the \"benign powertrace\" and \"malicious powertrace\" datasets [p. 13], which were split into \"Processed\" and \"Train_Test\" folders containing files for \"Network\", \"IoT\", \"Linux\", and \"Windows\" types [p. 10].\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 98.6,
+    "passages_sent": [
+     {
+      "page": 21,
+      "section": "Results"
+     },
+     {
+      "page": 22,
+      "section": "Results"
+     },
+     {
+      "page": 22,
+      "section": "Results"
+     },
+     {
+      "page": 22,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: On the \"Train_Test edge network\" dataset using four-fold cross validation, the Decision Tree (DT) algorithm achieved an accuracy of 0.9997, precision of 0.9997, recall of 0.9991, and F1-score of 0.9994 [p. 21]; the Naive Bayes (NB) algorithm achieved an accuracy of 0.3444, precision of 0.2791, recall of 0.9997, and F1-score of 0.4364 [p. 21]; the Logistic Regression (LR) algorithm achieved an accuracy of 0.9870, precision of 0.9552, recall of 0.9955, and F1-score of 0.9750 [p. 21]; the Random Forest (RF) algorithm achieved an accuracy of 0.9996, precision of 0.9989, recall of 0.9995, and F1-score of 0.9992 [p. 21]; the K-Nearest Neighbors (KNN) algorithm achieved an accuracy of 0.9998, precision of 0.9995, recall of 0.9997, and F1-score of 0.9996 [p. 21]; and the Support Vector Machine (SVM) algorithm achieved an accuracy of 0.9873, precision of 0.9530, recall of 0.9993, and F1-score of 0.9756 [p. 21]. On the \"all_powertrace\" dataset using four-fold cross validation, the DT algorithm achieved an accuracy of 0.9889, precision of 0.9742, recall of 0.9587, and F1-score of 0.9664 [p. 22]; the NB algorithm achieved an accuracy of"
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 49.9,
+    "passages_sent": [
+     {
+      "page": 23,
+      "section": "Future Scope"
+     },
+     {
+      "page": 23,
+      "section": "Future Scope"
+     },
+     {
+      "page": 23,
+      "section": "Future Scope"
+     },
+     {
+      "page": 23,
+      "section": "Future Scope"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: Deep learning techniques were not considered because they are complex, heavyweight, and characterized by a high computational overhead [p. 23].\nFUTURE WORK: Extensive simulations will be carried out to identify appropriate hyperparameters and achieve a balance between performance and computational cost [p. 23]; develop a prototype to evaluate computational overhead on the gateway and sensors using DT, RF, and KNN algorithms on a Raspberry Pi 4 device [p. 23]; implement the monitoring and data acquisition component for an IoMT sensor connected to the gateway and evaluate its computational overhead [p. 23]; investigate the selection of appropriate hyperparameter values considering both performance and computational cost [p. 23]; extend the system from binary classification to multi-class classification by discerning specific attack types [p. 23]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "There is a significant research gap because no publicly available IoMT-specific dataset contains all useful information needed for effective ML-based detection models [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "The paper proposes a novel hybrid AIDS tailored to the resource-constrained characteristics of IoMT edge networks that leverages host-based and network-based techniques to monitor logs and traffic while considering computational cost [p. 2].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     9,
+     10,
+     11,
+     13
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "The authors utilized both the \"benign powertrace\" dataset and the \"malicious powertrace\" dataset for their experiments [p. 13].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     6,
+     9,
+     10,
+     11,
+     13
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     6,
+     9,
+     10,
+     11,
+     13
+    ],
+    "attempt": 2
+   },
+   "results": {
+    "text": "On the \"Train_Test edge network\" dataset using four-fold cross validation, the Decision Tree (DT) algorithm achieved an accuracy of 0.9997, precision of 0.9997, recall of 0.9991, and F1-score of 0.9994 [p. 21]; the Naive Bayes (NB) algorithm achieved an accuracy of 0.3444, precision of 0.2791, recall of 0.9997, and F1-score of 0.4364 [p. 21]; the Logistic Regression (LR) algorithm achieved an accuracy of 0.9870, precision of 0.9552, recall of 0.9955, and F1-score of 0.9750 [p. 21]; the Random Forest (RF) algorithm achieved an accuracy of 0.9996, precision of 0.9989, recall of 0.9995, and F1-score of 0.9992 [p. 21]; the K-Nearest Neighbors (KNN) algorithm achieved an accuracy of 0.9998, precision of 0.9995, recall of 0.9997, and F1-score of 0.9996 [p. 21]; and the Support Vector Machine (SVM) algorithm achieved an accuracy of 0.9873, precision of 0.9530, recall of 0.9993, and F1-score of 0.9756 [p. 21]. On the \"all_powertrace\" dataset using four-fold cross validation, the DT algorithm achieved an accuracy of 0.9889, precision of 0.9742, recall of 0.9587, and F1-score of 0.9664 [p. 22]; the NB algorithm achieved an accuracy of",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     21,
+     22
+    ],
+    "sent_pages": [
+     21,
+     22
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "Deep learning techniques were not considered because they are complex, heavyweight, and characterized by a high computational overhead [p. 23].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     23
+    ],
+    "sent_pages": [
+     23
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Extensive simulations will be carried out to identify appropriate hyperparameters and achieve a balance between performance and computational cost [p. 23]; develop a prototype to evaluate computational overhead on the gateway and sensors using DT, RF, and KNN algorithms on a Raspberry Pi 4 device [p. 23]; implement the monitoring and data acquisition component for an IoMT sensor connected to the gateway and evaluate its computational overhead [p. 23]; investigate the selection of appropriate hyperparameter values considering both performance and computational cost [p. 23]; extend the system from binary classification to multi-class classification by discerning specific attack types [p. 23].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     23
+    ],
+    "sent_pages": [
+     23
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_160": {
+  "paper_id": "paper_160",
+  "title": "Deep Learning Approach for SDN-Enabled Intrusion Detection System in IoT Networks",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 281.3,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 50.8,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "General Content"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESEARCH PROBLEM: Existing traditional intrusion detection systems are challenging when the network environment supports both traditional and IoT protocols within a centralized software-defined network architecture [p. 1]. These techniques lack behavioral or pattern learning capability, making the adaptation of anomaly-based techniques difficult in such environments [p. 2].\nCONTRIBUTION: The paper proposes a long short-term memory (LSTM) based approach for effective multiclass classification of network attacks in IoT networks using an SDN-supported intrusion detection system [p. 1]. It presents an extensive performance evaluation comparing deep learning architectures with classical support vector machines on two different SDN IoT datasets [p. 2]."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 158.0,
+    "passages_sent": [
+     {
+      "page": 15,
+      "section": "Methodology"
+     },
+     {
+      "page": 16,
+      "section": "Methodology"
+     },
+     {
+      "page": 12,
+      "section": "Experiments"
+     },
+     {
+      "page": 10,
+      "section": "Experiments"
+     },
+     {
+      "page": 10,
+      "section": "Experiments"
+     },
+     {
+      "page": 9,
+      "section": "Experiments"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "METHODOLOGY: The proposed method uses an LSTM model architecture to classify SDN IoT attacks into different categories, achieving high AUC scores in both binary and multiclass classification [p. 15]. Features extracted from the penultimate layer of this model are fed into a t-SNE visualization method to represent data in two dimensions, showing that normal and attack traffic form distinct clusters with minimal overlapping [p. 16].\n\nDATASETS: The paper uses Dataset DS1 for test experiments, which includes 25 features labeled as Normal, DoS, DDoS, Port Scanning, OS Fingerprinting, and Fuzzing [p. 10].\n\nEXPERIMENTAL SETUP: Experiments were conducted using the scikit-learn library, Keras API with TensorFlow backend, running on a 64-bit Ubuntu 20.04 LTS virtual machine with Intel Core i5-4210U CPU and Python scripts [p. 9]. The SVM model used an RBF kernel with default regularization parameter \"C\" of one and kernel coefficient \"gamma\" of scale, while DL models included DNN, CNN, and LSTM architectures with varying hidden layers [p. 10]. Performance was evaluated using Accuracy, Precision, and other statistical metrics defined in the paper [p. 9]."
+   },
+   {
+    "name": "results",
+    "seconds": 34.7,
+    "passages_sent": [
+     {
+      "page": 11,
+      "section": "Experiments"
+     },
+     {
+      "page": 12,
+      "section": "Experiments"
+     },
+     {
+      "page": 12,
+      "section": "Experiments"
+     },
+     {
+      "page": 13,
+      "section": "Experiments"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: The proposed LSTM4 model obtained the best precision in attack detection or binary classification on Dataset DS1 [p. 13]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 37.8,
+    "passages_sent": [
+     {
+      "page": 18,
+      "section": "Future Scope"
+     },
+     {
+      "page": 18,
+      "section": "Limitations"
+     },
+     {
+      "page": 18,
+      "section": "Limitations"
+     },
+     {
+      "page": 18,
+      "section": "Future Scope"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: The LSTM model requires large amounts of labeled data to train and has a long training time for real-time detection [p. 18].\nFUTURE WORK: To validate the proposed model in adversarial environment conditions and determine its performance to combat adversarial attacks [p. 18]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "Existing traditional intrusion detection systems are challenging when the network environment supports both traditional and IoT protocols within a centralized software-defined network architecture [p. 1]. These techniques lack behavioral or pattern learning capability, making the adaptation of anomaly-based techniques difficult in such environments [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "contribution": {
+    "text": "The paper proposes a long short-term memory (LSTM) based approach for effective multiclass classification of network attacks in IoT networks using an SDN-supported intrusion detection system [p. 1]. It presents an extensive performance evaluation comparing deep learning architectures with classical support vector machines on two different SDN IoT datasets [p. 2].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     1,
+     2
+    ],
+    "sent_pages": [
+     1,
+     2
+    ],
+    "attempt": 1
+   },
+   "methodology": {
+    "text": "The proposed method uses an LSTM model architecture to classify SDN IoT attacks into different categories, achieving high AUC scores in both binary and multiclass classification [p. 15]. Features extracted from the penultimate layer of this model are fed into a t-SNE visualization method to represent data in two dimensions, showing that normal and attack traffic form distinct clusters with minimal overlapping [p. 16].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     15,
+     16
+    ],
+    "sent_pages": [
+     9,
+     10,
+     12,
+     15,
+     16
+    ],
+    "attempt": 2
+   },
+   "datasets": {
+    "text": "The paper uses Dataset DS1 for test experiments, which includes 25 features labeled as Normal, DoS, DDoS, Port Scanning, OS Fingerprinting, and Fuzzing [p. 10].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     10
+    ],
+    "sent_pages": [
+     9,
+     10,
+     12,
+     15,
+     16
+    ],
+    "attempt": 2
+   },
+   "experimental_setup": {
+    "text": "Experiments were conducted using the scikit-learn library, Keras API with TensorFlow backend, running on a 64-bit Ubuntu 20.04 LTS virtual machine with Intel Core i5-4210U CPU and Python scripts [p. 9]. The SVM model used an RBF kernel with default regularization parameter \"C\" of one and kernel coefficient \"gamma\" of scale, while DL models included DNN, CNN, and LSTM architectures with varying hidden layers [p. 10]. Performance was evaluated using Accuracy, Precision, and other statistical metrics defined in the paper [p. 9].",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     9,
+     10
+    ],
+    "sent_pages": [
+     9,
+     10,
+     12,
+     15,
+     16
+    ],
+    "attempt": 2
+   },
+   "results": {
+    "text": "The proposed LSTM4 model obtained the best precision in attack detection or binary classification on Dataset DS1 [p. 13].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     11,
+     12,
+     13
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "The LSTM model requires large amounts of labeled data to train and has a long training time for real-time detection [p. 18].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     18
+    ],
+    "sent_pages": [
+     18
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "To validate the proposed model in adversarial environment conditions and determine its performance to combat adversarial attacks [p. 18].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     18
+    ],
+    "sent_pages": [
+     18
+    ],
+    "attempt": 1
+   }
+  }
+ },
+ "paper_181": {
+  "paper_id": "paper_181",
+  "title": "Network intrusion detection using a hybrid graph-based convolutional network and transformer architecture",
+  "paper_type": "experimental",
+  "model": "qwen3.5:4b",
+  "seconds": 242.8,
+  "calls": [
+   {
+    "name": "problem_contribution",
+    "seconds": 83.1,
+    "passages_sent": [
+     {
+      "page": 1,
+      "section": "Abstract"
+     },
+     {
+      "page": 3,
+      "section": "Introduction"
+     },
+     {
+      "page": 2,
+      "section": "Introduction"
+     },
+     {
+      "page": 3,
+      "section": "Introduction"
+     }
+    ],
+    "attempts": 2,
+    "raw_last": "RESEARCH PROBLEM: [p. 2] The majority of models depend on a large amount of attack instance data, but real-world network systems produce lower quality attack sample data, which limits the detection capabilities of deep intrusion detection models. [p. 3] Despite achieving high prediction accuracy, the Transformer-based model is unable to recognize intricate infiltration patterns in dispersed environments like cloud datacenters or difficult edge cloud systems.\nCONTRIBUTION: [p. 3] The study proposes a hybrid graph-based convolutional network and transformer architecture that demonstrates notable success in identifying network intrusions using self-attention processes. [p. 4] The paper presents a detailed methodology, experimental setup using the CIC-IDS 2018 dataset, and evaluates the resilience and strength of this hybrid model."
+   },
+   {
+    "name": "method_data_setup",
+    "seconds": 64.3,
+    "passages_sent": [
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 6,
+      "section": "Dataset"
+     },
+     {
+      "page": 5,
+      "section": "Dataset"
+     },
+     {
+      "page": 5,
+      "section": "Methodology"
+     },
+     {
+      "page": 7,
+      "section": "Dataset"
+     },
+     {
+      "page": 8,
+      "section": "Methodology"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "METHODOLOGY: The paper proposes a hybrid Graph Convolution Transformer Network (GConvTrans) that combines graph convolutions with a transformer encoder [p. 8]. This architecture applies a graph convolution layer to aggregate information from each node's immediate neighbors using a normalized adjacency matrix [p. 8]. A transformer encoder layer follows, and the combined structure includes a classification head for predictions [p. 8].\n\nDATASETS: The study uses network traffic data consisting of 80 features and over one million rows with 14 different classes, focusing on February 14th records [p. 5]. The dataset was partitioned into 60% training, 25% validation, and 15% test splits to prevent data leakage [p. 6].\n\nEXPERIMENTAL SETUP: Not found in the paper."
+   },
+   {
+    "name": "results",
+    "seconds": 42.3,
+    "passages_sent": [
+     {
+      "page": 9,
+      "section": "Results"
+     },
+     {
+      "page": 9,
+      "section": "Results"
+     },
+     {
+      "page": 11,
+      "section": "Results"
+     },
+     {
+      "page": 9,
+      "section": "Results"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "RESULTS: On the held-out test set, GConvTrans achieved a final loss of 0.1488 and an accuracy of 96.94% [p. 9]."
+   },
+   {
+    "name": "limitations_future",
+    "seconds": 53.1,
+    "passages_sent": [
+     {
+      "page": 13,
+      "section": "Limitations"
+     },
+     {
+      "page": 13,
+      "section": "Conclusion"
+     },
+     {
+      "page": 13,
+      "section": "Conclusion"
+     },
+     {
+      "page": 13,
+      "section": "Conclusion"
+     }
+    ],
+    "attempts": 1,
+    "raw_last": "LIMITATIONS: The study only analyzed one dataset (CIC-IDS 2018 Feb 14 subset) due to computation and storage shortfalls, which may limit generalizability [p. 13]; there is an absence of detailed baseline and ablation comparisons due to compute constraints [p. 13].\nFUTURE WORK: Future work should evaluate the model on multiple datasets with diverse attack types and traffic patterns to validate robustness and ensure broader applicability [p. 13]; planned experiments including GCN only, Transformer only, MLP, XGBoost, and hybrid variants with individual components removed are still pending [p. 13]; future work will focus on evaluating the proposed model on multiple datasets with diverse attack types and network traffic patterns to enhance generalizability [p. 13]; we plan to explore optimizations for real-time deployment in large-scale cloud and IoT environments, including lightweight model architectures and incremental learning approaches [p. 13]; investigating the integration of graph-based and transformer techniques may further improve detection accuracy while maintaining computational efficiency [p. 13]."
+   }
+  ],
+  "fields": {
+   "research_problem": {
+    "text": "[p. 2] The majority of models depend on a large amount of attack instance data, but real-world network systems produce lower quality attack sample data, which limits the detection capabilities of deep intrusion detection models. [p. 3] Despite achieving high prediction accuracy, the Transformer-based model is unable to recognize intricate infiltration patterns in dispersed environments like cloud datacenters or difficult edge cloud systems.",
+    "flag": "",
+    "retried": true,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     2,
+     3
+    ],
+    "sent_pages": [
+     1,
+     2,
+     3
+    ],
+    "attempt": 2
+   },
+   "contribution": {
+    "text": "[p. 3] The study proposes a hybrid graph-based convolutional network and transformer architecture that demonstrates notable success in identifying network intrusions using self-attention processes. [p. 4] The paper presents a detailed methodology, experimental setup using the CIC-IDS 2018 dataset, and evaluates the resilience and strength of this hybrid model.",
+    "flag": "check",
+    "retried": true,
+    "passed": false,
+    "problems": [
+     "cites page(s) 4 that were not in the passages"
+    ],
+    "not_found": false,
+    "cited_pages": [
+     3,
+     4
+    ],
+    "sent_pages": [
+     1,
+     2,
+     3
+    ],
+    "attempt": 2
+   },
+   "methodology": {
+    "text": "The paper proposes a hybrid Graph Convolution Transformer Network (GConvTrans) that combines graph convolutions with a transformer encoder [p. 8]. This architecture applies a graph convolution layer to aggregate information from each node's immediate neighbors using a normalized adjacency matrix [p. 8]. A transformer encoder layer follows, and the combined structure includes a classification head for predictions [p. 8].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     8
+    ],
+    "sent_pages": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "datasets": {
+    "text": "The study uses network traffic data consisting of 80 features and over one million rows with 14 different classes, focusing on February 14th records [p. 5]. The dataset was partitioned into 60% training, 25% validation, and 15% test splits to prevent data leakage [p. 6].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     5,
+     6
+    ],
+    "sent_pages": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "experimental_setup": {
+    "text": "Not found in the paper.",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": true,
+    "cited_pages": [],
+    "sent_pages": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "attempt": 1
+   },
+   "results": {
+    "text": "On the held-out test set, GConvTrans achieved a final loss of 0.1488 and an accuracy of 96.94% [p. 9].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     9
+    ],
+    "sent_pages": [
+     9,
+     11
+    ],
+    "attempt": 1
+   },
+   "limitations": {
+    "text": "The study only analyzed one dataset (CIC-IDS 2018 Feb 14 subset) due to computation and storage shortfalls, which may limit generalizability [p. 13]; there is an absence of detailed baseline and ablation comparisons due to compute constraints [p. 13].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     13
+    ],
+    "attempt": 1
+   },
+   "future_work": {
+    "text": "Future work should evaluate the model on multiple datasets with diverse attack types and traffic patterns to validate robustness and ensure broader applicability [p. 13]; planned experiments including GCN only, Transformer only, MLP, XGBoost, and hybrid variants with individual components removed are still pending [p. 13]; future work will focus on evaluating the proposed model on multiple datasets with diverse attack types and network traffic patterns to enhance generalizability [p. 13]; we plan to explore optimizations for real-time deployment in large-scale cloud and IoT environments, including lightweight model architectures and incremental learning approaches [p. 13]; investigating the integration of graph-based and transformer techniques may further improve detection accuracy while maintaining computational efficiency [p. 13].",
+    "flag": "",
+    "retried": false,
+    "passed": true,
+    "problems": [],
+    "not_found": false,
+    "cited_pages": [
+     13
+    ],
+    "sent_pages": [
+     13
+    ],
+    "attempt": 1
+   }
+  }
+ }
+}

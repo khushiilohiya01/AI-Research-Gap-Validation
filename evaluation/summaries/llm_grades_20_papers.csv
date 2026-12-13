@@ -1,0 +1,161 @@
+paper_id,field,paper_type,grade_rule,grade_llm,flag_llm,note_llm
+paper_022,contribution,experimental,correct,wrong,check,claim is on p.2 not cited p.3
+paper_022,datasets,experimental,correct,wrong,,robust scaling but paper uses standard scaling; weight-tuning validation split omitted
+paper_022,experimental_setup,experimental,partly,wrong,,MSE loss is on p.6 not cited p.5
+paper_022,future_work,experimental,correct,correct,,
+paper_022,limitations,experimental,correct,wrongly_not_found,,paper states single-dataset limitation on p.11
+paper_022,methodology,experimental,partly,correct,,
+paper_022,research_problem,experimental,correct,correct,,
+paper_022,results,experimental,partly,correct,,
+paper_023,contribution,experimental,partly,correct,check,reference numbers only
+paper_023,datasets,experimental,correct,correct,,
+paper_023,experimental_setup,experimental,partly,wrong,check,60000 normal and attack counts are test-set not validation
+paper_023,future_work,experimental,correct,correct,,
+paper_023,limitations,experimental,correct,correct,,
+paper_023,methodology,experimental,partly,correct,,
+paper_023,research_problem,experimental,wrong,correct,check,reference numbers differ from paper
+paper_023,results,experimental,correct,wrongly_not_found,,Table II reports results
+paper_038,contribution,survey,correct,wrong,,review paper that does not propose a system
+paper_038,datasets,survey,na,na,,
+paper_038,experimental_setup,survey,na,na,,
+paper_038,future_work,survey,partly,wrong,,attention and residual ideas are on p.8 not p.9
+paper_038,limitations,survey,correctly_not_found,correctly_not_found,,review has no own limitations section
+paper_038,methodology,survey,na,na,,
+paper_038,research_problem,survey,correct,correct,,
+paper_038,results,survey,na,na,,
+paper_048,contribution,experimental,correct,correct,,
+paper_048,datasets,experimental,correctly_not_found,correctly_not_found,,benchmark datasets never named
+paper_048,experimental_setup,experimental,partly,correct,,
+paper_048,future_work,experimental,correctly_not_found,correctly_not_found,,no future work section
+paper_048,limitations,experimental,correctly_not_found,correctly_not_found,,no own limitations stated
+paper_048,methodology,experimental,partly,correct,,
+paper_048,research_problem,experimental,wrong,correct,,
+paper_048,results,experimental,correct,wrongly_not_found,,Table 1 reports proposed model results
+paper_049,contribution,experimental,correct,wrong,,95% and proposal are on p.3 not cited p.2
+paper_049,datasets,experimental,correct,wrongly_not_found,,CICIoT2023 named in abstract
+paper_049,experimental_setup,experimental,partly,wrongly_not_found,,setup details stated Colab TensorFlow 5-fold
+paper_049,future_work,experimental,partly,correct,,
+paper_049,limitations,experimental,wrongly_not_found,correctly_not_found,,no own limitations stated
+paper_049,methodology,experimental,partly,correct,,
+paper_049,research_problem,experimental,partly,correct,,
+paper_049,results,experimental,correct,wrong,,Table I fold-5 row reported as five-fold average
+paper_071,contribution,dataset,correct,correct,,standard feature set and merge benefit match p.2 and p.4
+paper_071,datasets,dataset,correct,correct,,datasets and merged NF-UQ-NIDS-v2 match p.5
+paper_071,experimental_setup,dataset,correct,wrongly_not_found,,Section 4 gives Extra Trees 70/30 split and 5-fold CV
+paper_071,future_work,dataset,partly,wrongly_not_found,,paper states further feature selection and analysis needed (p.9-10)
+paper_071,limitations,dataset,partly,correctly_not_found,,paper has no limitations section of its own
+paper_071,methodology,dataset,partly,correct,,nProbe 43 features and label method match p.4-5
+paper_071,research_problem,dataset,correct,correct,,standard feature set gap and extraction cost match p.1-2
+paper_071,results,dataset,partly,wrong,,FAR of 3.90 is prediction time; NF-BoT-IoT-v2 FAR is 0.26 percent
+paper_072,contribution,experimental,partly,correct,,E-GraphSAGE edge and topology contribution matches p.1
+paper_072,datasets,experimental,correct,partly,,four datasets correct but omits 10 percent random subset of ToN-IoT
+paper_072,experimental_setup,experimental,partly,wrongly_not_found,,70/30 split and 10 percent ToN-IoT subsample stated in Section V
+paper_072,future_work,experimental,correct,correct,,neighbourhood sampling and GNNExplainer future work match p.8
+paper_072,limitations,experimental,partly,wrongly_not_found,,paper notes 10 percent ToN-IoT subsample and planned run-time improvement
+paper_072,methodology,experimental,partly,wrongly_not_found,,methodology given: two layers 128 units ReLU dropout 0.2 Adam
+paper_072,research_problem,experimental,correct,correct,,limitations of current IoT NIDS and edge plus topology match p.1
+paper_072,results,experimental,partly,correct,,binary results for all four datasets match Table II p.7
+paper_075,contribution,experimental,partly,correct,,aim and four contributions via practitioner opinions match p.2
+paper_075,datasets,experimental,wrong,wrong,,lists tools Argus Zeek nProbe FlowMeter as datasets
+paper_075,experimental_setup,experimental,partly,wrongly_not_found,,setup stated: five datasets 80:20 split five-fold CV hardware platforms
+paper_075,future_work,experimental,partly,correct,,future work should embrace guidelines and resources matches p.14
+paper_075,limitations,experimental,wrong,correct,,questionnaire negative answers and bias limitation match p.13
+paper_075,methodology,experimental,partly,wrongly_not_found,,methodology includes 80:20 splits 5-fold CV and repetitions
+paper_075,research_problem,experimental,correct,correct,,practitioner skepticism and single-metric and CICIDS17 issues match p.1-2
+paper_075,results,experimental,partly,wrongly_not_found,,results reported such as 92 percent uncertain answers
+paper_076,contribution,experimental,correct,correct,,continual anomaly detectors and federated learning contribution matches p.1
+paper_076,datasets,experimental,correct,correct,,CIC-IDS2017 and CSE-CIC-IDS2018 with 64/16/20 split match p.12
+paper_076,experimental_setup,experimental,correct,correct,,grid search Table 3 and CNN LSTM with Adam match p.12-13
+paper_076,future_work,experimental,correct,correct,,unsupervised version of framework is future work on p.23
+paper_076,limitations,experimental,correct,wrongly_not_found,,paper discusses LSTM training cost and inter-agent statistical attack challenges
+paper_076,methodology,experimental,correct,wrong,,federated architecture claim cited p.9 but text is on p.10
+paper_076,research_problem,experimental,partly,correct,,online adaptability shortcomings of DL IDS match p.1
+paper_076,results,experimental,correct,wrongly_not_found,,results stated in Table 4 and text such as above 95 percent detection
+paper_077,contribution,dataset,correct,wrongly_not_found,,contributions listed on p.2 including CICIoT2023 dataset
+paper_077,datasets,dataset,correct,correct,,548 GB split into 10 MB chunks matches p.13
+paper_077,experimental_setup,dataset,wrongly_not_found,wrongly_not_found,,setup stated: 80/20 split StandardScaler five ML methods
+paper_077,future_work,dataset,correct,correct,,future works listed across p.19 p.20 and p.22 match
+paper_077,limitations,dataset,correctly_not_found,correct,,Benign Recon spoofing degradation stated on p.20
+paper_077,methodology,dataset,partly,wrong,,Pandas merge step is on p.14 not cited p.13; otherwise accurate
+paper_077,research_problem,dataset,partly,wrongly_not_found,,intro states need for dataset of attacks from malicious IoT devices
+paper_077,results,dataset,partly,wrongly_not_found,,results in Table 6 and multiclass accuracies are stated
+paper_078,contribution,experimental,correct,correct,,NDAE and stacked NDAE plus RF contributions match p2
+paper_078,datasets,experimental,correct,correct,,10 percent KDD subset record counts match text
+paper_078,experimental_setup,experimental,partly,partly,check,10-fold CV number correct but omits TensorFlow GPU setup and test results
+paper_078,future_work,experimental,correct,correct,,zero-day and real backbone traffic future work matches p9
+paper_078,limitations,experimental,partly,wrongly_not_found,,paper acknowledges imperfection and weak R2L U2R handling
+paper_078,methodology,experimental,correct,correct,,stacked NDAEs three hidden layers RF cross-validation matches p5-6
+paper_078,research_problem,experimental,partly,wrong,check,training-data claim is on p1 not cited p4
+paper_078,results,experimental,partly,correct,,85.42 accuracy 87.37 F-score 100 precision and 97.85 KDD values match
+paper_090,contribution,experimental,correct,correct,,use cases crypto technologies and architectures contribution matches
+paper_090,datasets,experimental,correctly_not_found,correctly_not_found,,no dataset in position paper
+paper_090,experimental_setup,experimental,correctly_not_found,correctly_not_found,,no experiments in position paper
+paper_090,future_work,experimental,correct,correct,,experimental evaluation as future work matches p6
+paper_090,limitations,experimental,wrong,wrongly_not_found,,challenges sections 4.3 4.4 and 5.5 state limitations
+paper_090,methodology,experimental,partly,correct,,SMC PIR and ISAC consortium claims all present
+paper_090,research_problem,experimental,correct,correct,,collaboration privacy and anonymization weakness stated
+paper_090,results,experimental,correctly_not_found,correctly_not_found,,position paper with no results
+paper_097,contribution,experimental,correct,correct,,ID-CVAE labels in decoder and single-model training match
+paper_097,datasets,experimental,correct,correct,,NSL-KDD 116 features five labels match p5
+paper_097,experimental_setup,experimental,partly,wrongly_not_found,,NSL-KDD split 116 features comparators and training setup stated
+paper_097,future_work,experimental,correct,correct,,ladder and structured VAE future work matches p15
+paper_097,limitations,experimental,correct,correctly_not_found,,no explicit limitations section in the paper
+paper_097,methodology,experimental,partly,correct,,Gaussian encoder Bernoulli decoder ELBO and label input match
+paper_097,research_problem,experimental,partly,wrong,,signature-based and unsupervised claims are on p2 not cited p1
+paper_097,results,experimental,correct,wrongly_not_found,,NSL-KDD results reported in Tables 1-2 and Figure 5
+paper_112,contribution,experimental,partly,wrongly_not_found,,abstract states the proposed XGBoost model contribution
+paper_112,datasets,experimental,correct,correct,,NSL-KDD benchmark rationale and 44.8 MB memory figure match
+paper_112,experimental_setup,experimental,partly,correct,,41 features plus label numeric conversion and metrics match
+paper_112,future_work,experimental,partly,correct,,future research on intrusion models matches p20
+paper_112,limitations,experimental,wrong,wrongly_not_found,,paper notes NSL-KDD may not represent real networks
+paper_112,methodology,experimental,partly,wrong,,Anaconda use is not stated anywhere in the paper
+paper_112,research_problem,experimental,wrong,wrongly_not_found,,motivation section states the IDS research problem
+paper_112,results,experimental,partly,correct,,98.98 at test size 0.33 seed 7 and 98.70 metrics at 8 splits match
+paper_125,contribution,experimental,correct,correct,,trend comparison and flow rule blocking contribution matches p2
+paper_125,datasets,experimental,correctly_not_found,correctly_not_found,,no named dataset only hping3 generated traffic
+paper_125,experimental_setup,experimental,partly,wrongly_not_found,,setup is described with Mininet Ryu Snort hping3 and NAT
+paper_125,future_work,experimental,wrongly_not_found,correct,,forget ex-malicious devices ML and SDN federation future work matches p15
+paper_125,limitations,experimental,partly,correct,,controller congestion from IDS events stated p15
+paper_125,methodology,experimental,correct,partly,,method accurate but stray DATASEETS not-found text appended
+paper_125,research_problem,experimental,correct,correct,,IoT vulnerabilities and DDoS problem match p1
+paper_125,results,experimental,partly,correct,check,scenario mitigation times RTT and loss match Tables 4-6
+paper_129,contribution,experimental,correct,correct,,
+paper_129,datasets,experimental,partly,wrongly_not_found,,paper states Kaggle dataset with 43 attributes
+paper_129,experimental_setup,experimental,partly,wrongly_not_found,,paper describes Colab GPU setup and Kaggle data
+paper_129,future_work,experimental,correct,correct,,
+paper_129,limitations,experimental,correct,correctly_not_found,,paper has no limitations section
+paper_129,methodology,experimental,correct,partly,,omits one-hot encoding and standard scaling preprocessing steps
+paper_129,research_problem,experimental,partly,wrong,,swaps hardware and software IDS maintenance issue
+paper_129,results,experimental,partly,wrongly_not_found,,paper reports classifier results
+paper_141,contribution,survey,correct,correct,,
+paper_141,datasets,survey,na,na,,
+paper_141,experimental_setup,survey,na,na,,
+paper_141,future_work,survey,wrongly_not_found,correct,,
+paper_141,limitations,survey,correctly_not_found,correctly_not_found,,
+paper_141,methodology,survey,na,na,,
+paper_141,research_problem,survey,wrong,correct,,
+paper_141,results,survey,na,na,,
+paper_144,contribution,experimental,correct,correct,,
+paper_144,datasets,experimental,partly,partly,,omits Train_Test edge network evaluation dataset
+paper_144,experimental_setup,experimental,wrong,wrongly_not_found,,four-fold CV and scikit-learn setup stated
+paper_144,future_work,experimental,correct,correct,,
+paper_144,limitations,experimental,wrong,correct,,
+paper_144,methodology,experimental,partly,wrongly_not_found,,methodology is in sections 3 and 4
+paper_144,research_problem,experimental,partly,correct,,
+paper_144,results,experimental,partly,partly,,edge network numbers accurate but truncated mid-sentence
+paper_160,contribution,experimental,correct,correct,,
+paper_160,datasets,experimental,partly,partly,,omits second dataset DS2 and split
+paper_160,experimental_setup,experimental,correct,correct,,
+paper_160,future_work,experimental,correct,correct,,
+paper_160,limitations,experimental,partly,correct,,
+paper_160,methodology,experimental,wrong,correct,,
+paper_160,research_problem,experimental,correct,correct,,
+paper_160,results,experimental,partly,correct,,
+paper_181,contribution,experimental,partly,wrong,check,second claim cited p.4 but appears on p.3
+paper_181,datasets,experimental,correct,wrong,,60/25/15 split is on p.7 not cited p.6
+paper_181,experimental_setup,experimental,partly,wrongly_not_found,,setup in section 4.1 with Colab and Table 1
+paper_181,future_work,experimental,correct,correct,,
+paper_181,limitations,experimental,correct,correct,,
+paper_181,methodology,experimental,correct,correct,,
+paper_181,research_problem,experimental,correct,correct,,
+paper_181,results,experimental,correct,wrong,,numbers correct but cited p.9 not p.10 and dataset not named
