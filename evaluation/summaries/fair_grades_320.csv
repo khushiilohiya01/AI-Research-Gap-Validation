@@ -1,0 +1,321 @@
+paper_id,field,method,grade,note,hybridA_source,hybridB_source
+paper_022,research_problem,rule,correct,latent resemblance and low reconstruction error match,,rule
+paper_022,research_problem,llm,correct,anomaly learning and threshold issues match intro,llm,rule
+paper_022,contribution,rule,correct,conclusion claims match,,rule
+paper_022,contribution,llm,correct,hybrid AE and latent IF structure matches,rule,rule
+paper_022,methodology,rule,correct,AE 16-dim latent and IF ensemble match,,rule
+paper_022,methodology,llm,correct,16-dim latent and MSE match,llm,rule
+paper_022,datasets,rule,partly,dataset name only; no records or split,,rule
+paper_022,datasets,llm,wrong,paper uses standard scaling not robust scaling,llm,rule
+paper_022,experimental_setup,rule,correct,NSL-KDD pipeline and macro F1 definition match,,rule
+paper_022,experimental_setup,llm,correct,split metrics and Youden threshold match,llm,rule
+paper_022,results,rule,partly,cites Table 1 F1 0.952 but omits headline macro F1 0.9551,,rule
+paper_022,results,llm,correct,accuracy macro F1 and ROC-AUC match p.8 and p.10,llm,rule
+paper_022,limitations,rule,correct,single dataset and latent overlooking limitation match,,rule
+paper_022,limitations,llm,wrongly_not_found,paper states single dataset weakness on p.11,rule,rule
+paper_022,future_work,rule,partly,only one of four future work items given,,llm
+paper_022,future_work,llm,correct,four future work items listed tersely,llm,llm
+paper_023,research_problem,rule,correct,generalization problem of reconstruction approaches matches,,rule
+paper_023,research_problem,llm,correct,supervised and AE generalization problems match,rule,rule
+paper_023,contribution,rule,correct,image representation and unsupervised AE; text duplicated,,rule
+paper_023,contribution,llm,correct,contributions list matches,rule,rule
+paper_023,methodology,rule,correct,AE rationale and IC representation match,,rule
+paper_023,methodology,llm,correct,encoder decoder and VAE details match,llm,rule
+paper_023,datasets,rule,partly,dataset name only; no details,,rule
+paper_023,datasets,llm,correct,UGR16 calibration test and attack classes match,llm,rule
+paper_023,experimental_setup,rule,correct,upsampling and grid search match,,rule
+paper_023,experimental_setup,llm,wrong,test set counts attributed to validation set,rule,rule
+paper_023,results,rule,correct,UGR16 recall 0.9951 and 0.9947 match,,rule
+paper_023,results,llm,wrongly_not_found,paper reports recall 0.9951 and 0.9947 on UGR16,rule,rule
+paper_023,limitations,rule,correct,matches paper limitation on 1-second chunks,,rule
+paper_023,limitations,llm,correct,limitation matches p.5 conclusion,llm,rule
+paper_023,future_work,rule,correct,temporal information future work matches,,llm
+paper_023,future_work,llm,correct,temporal information future work matches,llm,llm
+paper_038,research_problem,rule,correct,matches survey text on temporal IDS limitations,,rule
+paper_038,research_problem,llm,correct,matches survey text on zero-day and timely protection,llm,rule
+paper_038,contribution,rule,correct,review scope of CNN LSTM NIDS matches,,rule
+paper_038,contribution,llm,wrong,survey paper described as proposing a system,llm,rule
+paper_038,methodology,rule,na,,,rule
+paper_038,methodology,llm,na,,llm,rule
+paper_038,datasets,rule,na,,,rule
+paper_038,datasets,llm,na,,rule,rule
+paper_038,experimental_setup,rule,na,,,rule
+paper_038,experimental_setup,llm,na,,rule,rule
+paper_038,results,rule,na,,,rule
+paper_038,results,llm,na,,llm,rule
+paper_038,limitations,rule,correctly_not_found,survey states no own limitations,,rule
+paper_038,limitations,llm,correctly_not_found,survey states no own limitations,rule,rule
+paper_038,future_work,rule,correct,challenges and future directions match abstract and sec 4,,llm
+paper_038,future_work,llm,correct,attention residual AutoML and lightweight directions match,llm,llm
+paper_048,research_problem,rule,correct,complexity and signature insufficiency match,,rule
+paper_048,research_problem,llm,correct,signature mechanisms insufficient claim matches,llm,rule
+paper_048,contribution,rule,correct,abstract paraphrase matches,,rule
+paper_048,contribution,llm,correct,hybrid CNN-RNN for zero-day attacks matches,llm,rule
+paper_048,methodology,rule,correct,method and metrics match abstract,,rule
+paper_048,methodology,llm,correct,CNN-RNN spatial and temporal description matches,llm,rule
+paper_048,datasets,rule,correctly_not_found,dataset not named in paper,,rule
+paper_048,datasets,llm,correctly_not_found,benchmark datasets not named in paper,rule,rule
+paper_048,experimental_setup,rule,correct,stratified split and k-fold match p.5,,rule
+paper_048,experimental_setup,llm,correct,stratified k-fold and metrics with baselines match,llm,rule
+paper_048,results,rule,wrong,FAR 1.6 attributed to proposed model; dataset unnamed; table layout does not show it,,rule
+paper_048,results,llm,wrongly_not_found,paper reports Table 1 results,llm,rule
+paper_048,limitations,rule,correctly_not_found,no limitations section in paper,,rule
+paper_048,limitations,llm,correctly_not_found,no limitations stated in paper,rule,rule
+paper_048,future_work,rule,correctly_not_found,paper has no future work section,,llm
+paper_048,future_work,llm,correctly_not_found,no future work stated in paper,rule,llm
+paper_049,research_problem,rule,correct,signature IDS limitation matches intro,,rule
+paper_049,research_problem,llm,correct,signature IDS limitation matches p.2,llm,rule
+paper_049,contribution,rule,correct,CNN-LSTM on CICIoT2023 framework claim matches,,rule
+paper_049,contribution,llm,correct,accuracy 95 percent on CICIoT2023 stated,llm,rule
+paper_049,methodology,rule,correct,preprocessing pipeline matches,,rule
+paper_049,methodology,llm,correct,preprocessing steps and RFE match p.5,llm,rule
+paper_049,datasets,rule,partly,dataset name only; no details,,rule
+paper_049,datasets,llm,wrongly_not_found,paper names CICIoT2023 as dataset,rule,rule
+paper_049,experimental_setup,rule,correct,K-fold MCC scaling and Colab setup match,,rule
+paper_049,experimental_setup,llm,wrongly_not_found,Colab GPU TensorFlow and k-fold setup are stated,rule,rule
+paper_049,results,rule,correct,abstract metrics on CICIoT2023 match,,rule
+paper_049,results,llm,wrong,values are fold 5 not averages across folds,llm,rule
+paper_049,limitations,rule,correctly_not_found,no own limitations stated,,rule
+paper_049,limitations,llm,correctly_not_found,no own limitations stated,rule,rule
+paper_049,future_work,rule,correct,real-time and scalability future work matches,,llm
+paper_049,future_work,llm,correct,lightweight edge interpretability imbalance and online learning match,llm,llm
+paper_071,research_problem,rule,correct,lack of standard feature set is the stated key problem,,rule
+paper_071,research_problem,llm,correct,research problem matches introduction p.1-2,llm,rule
+paper_071,contribution,rule,correct,12 and 43 feature variants and four benchmarks match,,rule
+paper_071,contribution,llm,correct,two NetFlow variants and merged universal dataset stated,llm,rule
+paper_071,methodology,rule,partly,describes aims from abstract; omits nProbe extraction and labelling method,,rule
+paper_071,methodology,llm,correct,nProbe 43 features and labelling described accurately,llm,rule
+paper_071,datasets,rule,partly,omits proposed v2 datasets and NF-UQ-NIDS-v2,,rule
+paper_071,datasets,llm,correct,four source datasets and merged NF-UQ-NIDS-v2 stated,llm,rule
+paper_071,experimental_setup,rule,partly,split and five-fold CV correct; omits Extra Trees and min-max scaling,,rule
+paper_071,experimental_setup,llm,wrongly_not_found,Section 4 states Extra Trees 70/30 split and min-max scaling,rule,rule
+paper_071,results,rule,wrong,100 percent DR is original BoT-IoT; proposed weighted DR 99.99; 1.00 F1 is benign class,,rule
+paper_071,results,llm,wrong,FAR of 3.90 us mislabels prediction time; FAR for NF-BoT-IoT-v2 is 0.26 percent,llm,rule
+paper_071,limitations,rule,correct,limitations and prediction times match Table 12 text,,rule
+paper_071,limitations,llm,wrongly_not_found,paper states unreliable detection for several attack types as limitations,rule,rule
+paper_071,future_work,rule,correct,further analysis needed for missing key features stated,,llm
+paper_071,future_work,llm,wrongly_not_found,paper calls for further feature selection and analysis (p.9-10),rule,llm
+paper_072,research_problem,rule,correct,botnet port scan DNS amplification need global view,,rule
+paper_072,research_problem,llm,correct,limitations of IoT NIDS addressed by edge and topology stated,llm,rule
+paper_072,contribution,rule,correct,key contribution of E-GraphSAGE matches,,rule
+paper_072,contribution,llm,correct,edge features and topology for malicious flow detection,llm,rule
+paper_072,methodology,rule,correct,edge features and topology GNN approach as stated,,rule
+paper_072,methodology,llm,wrongly_not_found,methodology sections describe E-GraphSAGE model and graph construction,rule,rule
+paper_072,datasets,rule,correct,four dataset names match,,rule
+paper_072,datasets,llm,correct,four datasets listed match,llm,rule
+paper_072,experimental_setup,rule,partly,70/30 split correct; omits ToN-IoT 10 percent subsample,,rule
+paper_072,experimental_setup,llm,wrongly_not_found,Section VI gives two layers 128 units dropout 0.2 Adam,rule,rule
+paper_072,results,rule,wrong,100.00 percent DR not in paper; Table II gives 99.99; Table III has F1 only,,rule
+paper_072,results,llm,correct,all four datasets binary metrics match Table II,llm,rule
+paper_072,limitations,rule,partly,numbers match Tables IV and V; omits paper explanation about generic NetFlow features,,rule
+paper_072,limitations,llm,wrongly_not_found,paper discusses NetFlow BoT-IoT shortfall and runtime limitation,rule,rule
+paper_072,future_work,rule,correct,runtime improvement via sampling stated,,llm
+paper_072,future_work,llm,correct,neighbourhood sampling and GNNExplainer future work stated,llm,llm
+paper_075,research_problem,rule,correct,hardware dependence and transfer uncertainty match abstract,,rule
+paper_075,research_problem,llm,correct,skepticism single metrics and CICIDS17 flaws match p.1-2,llm,rule
+paper_075,contribution,rule,correct,four contributions each tied to an RQ matches,,rule
+paper_075,contribution,llm,correct,aim and four RQ contributions match p.2,llm,rule
+paper_075,methodology,rule,correct,pragmatic assessment notion matches,,rule
+paper_075,methodology,llm,wrongly_not_found,Sections 4 and 6 state the pragmatic assessment methodology,rule,rule
+paper_075,datasets,rule,wrong,KDD Cup 99 not used; paper datasets are CTU13 NB15 UF-NB15 CICIDS17 GTCS,,rule
+paper_075,datasets,llm,wrong,Argus Zeek nProbe FlowMeter are tools not datasets; paper uses five datasets,llm,rule
+paper_075,experimental_setup,rule,correct,CPU spec experiment and 80:20 split match Section 4.4,,rule
+paper_075,experimental_setup,llm,wrongly_not_found,Section 6.1 describes testbed datasets algorithms and split,rule,rule
+paper_075,results,rule,partly,argument matches; key figures not clearly stated and loosely tied to tables,,rule
+paper_075,results,llm,wrongly_not_found,Section 6.2 and Tables 7-17 report results,rule,rule
+paper_075,limitations,rule,wrong,practitioner survey finding not a limitation of the paper,,rule
+paper_075,limitations,llm,wrong,paper says questionnaire designed to minimize bias; no negative-answer bias claim,llm,rule
+paper_075,future_work,rule,correct,endorsement of guidelines matches,,llm
+paper_075,future_work,llm,correct,endorses future evaluations with guidelines,llm,llm
+paper_076,research_problem,rule,correct,DL IDS challenges and distributed architecture need match intro,,rule
+paper_076,research_problem,llm,correct,online adaptability shortcomings match p.1,llm,rule
+paper_076,contribution,rule,correct,contributions listed match p.2,,rule
+paper_076,contribution,llm,correct,multi-agent framework with continual detectors and federated learning,llm,rule
+paper_076,methodology,rule,correct,continual learning and multi-agent architecture description matches,,rule
+paper_076,methodology,llm,correct,multi-agent federated framework matches p.7 and p.9,llm,rule
+paper_076,datasets,rule,correct,CIC-IDS2017 and CSE-CIC-IDS2018 match,,rule
+paper_076,datasets,llm,correct,64/16/20 split on CIC-IDS2017 and CSE-CIC-IDS2018 stated p.12,llm,rule
+paper_076,experimental_setup,rule,correct,grid search continual setup and 500-flow sets match,,rule
+paper_076,experimental_setup,llm,correct,grid search and CNN LSTM Adam setup match,llm,rule
+paper_076,results,rule,correct,95 percent average DR and zero-day figures match,,rule
+paper_076,results,llm,wrongly_not_found,Tables 4-7 and text report detection rate results,rule,rule
+paper_076,limitations,rule,correct,LSTM weakness on benign-like attacks stated p.20,,rule
+paper_076,limitations,llm,wrongly_not_found,paper notes challenges with statistical attacks and LSTM initial training cost,rule,rule
+paper_076,future_work,rule,correct,adversarial evaluation and attack knowledge sharing and unsupervised version,,llm
+paper_076,future_work,llm,correct,unsupervised version stated as future work,llm,llm
+paper_077,research_problem,rule,correct,abstract states gap on extensive topology with real devices,,rule
+paper_077,research_problem,llm,wrongly_not_found,p.2 states attacks not considered and non-IoT attackers,rule,rule
+paper_077,contribution,rule,correct,contributions match,,rule
+paper_077,contribution,llm,wrongly_not_found,contributions list on p.2 states three contributions,rule,rule
+paper_077,methodology,rule,correct,33 attacks and 105 devices match,,rule
+paper_077,methodology,llm,correct,pcap Wireshark TCPDUMP DPKT Pandas pipeline matches p.13,llm,rule
+paper_077,datasets,rule,correct,dataset name CICIoT2023 correct,,rule
+paper_077,datasets,llm,correct,548 GB and 10 MB chunks match p.13,llm,rule
+paper_077,experimental_setup,rule,partly,omits 80/20 split StandardScaler and five models,,rule
+paper_077,experimental_setup,llm,wrongly_not_found,Section 5 states 80/20 split and StandardScaler,rule,rule
+paper_077,results,rule,partly,RF figures from garbled Table 6; class setting not stated,,rule
+paper_077,results,llm,wrongly_not_found,Table 6 and Figure 10 report results,rule,rule
+paper_077,limitations,rule,wrongly_not_found,paper states weak classes for web and brute force attacks,,rule
+paper_077,limitations,llm,correct,degradation for Benign Recon spoofing p.20 matches,llm,rule
+paper_077,future_work,rule,correct,future works list matches conclusion,,llm
+paper_077,future_work,llm,correct,future directions match conclusion and p.19-20,llm,llm
+paper_078,research_problem,rule,partly,fragment of intro; research problem not framed clearly,,rule
+paper_078,research_problem,llm,wrong,training data claim is on p1 not cited p4,rule,rule
+paper_078,contribution,rule,correct,NDAE and RF contributions p2,,rule
+paper_078,contribution,llm,correct,NDAE and RF contributions p2,llm,rule
+paper_078,methodology,rule,correct,NDAE encoder only design matches section 4.1,,rule
+paper_078,methodology,llm,correct,two NDAEs three layers RF tuned by cross validation,llm,rule
+paper_078,datasets,rule,correct,KDD Cup 99 and NSL-KDD both used,,rule
+paper_078,datasets,llm,correct,KDD 10 percent subset record counts on p6,llm,rule
+paper_078,experimental_setup,rule,correct,TensorFlow and 10-fold on NSL-KDD; repetitive,,rule
+paper_078,experimental_setup,llm,wrong,value 0.995999 is on p6 not cited p5,rule,rule
+paper_078,results,rule,partly,numbers match 5-class tables but no dataset named,,rule
+paper_078,results,llm,correct,5-class NSL-KDD and KDD figures match tables,llm,rule
+paper_078,limitations,rule,partly,generic room for improvement without specific weaknesses,,rule
+paper_078,limitations,llm,wrongly_not_found,limitations stated p6 and p8,rule,rule
+paper_078,future_work,rule,correct,zero-day future work p8 to p9,,llm
+paper_078,future_work,llm,correct,zero-day and real backbone traffic p9,llm,llm
+paper_090,research_problem,rule,correct,matches intro and contribution p1,,rule
+paper_090,research_problem,llm,correct,collaboration and anonymization problems p1 to p2,llm,rule
+paper_090,contribution,rule,correct,same position paper contribution,,rule
+paper_090,contribution,llm,correct,privacy use cases and cryptography p1 to p2,llm,rule
+paper_090,methodology,rule,correct,position paper use cases and architectures,,rule
+paper_090,methodology,llm,correct,SMC PIR and ISAC points match pp4 to 6,llm,rule
+paper_090,datasets,rule,correctly_not_found,position paper uses no dataset,,rule
+paper_090,datasets,llm,correctly_not_found,position paper has no dataset,rule,rule
+paper_090,experimental_setup,rule,correctly_not_found,position paper with no experimental setup,,rule
+paper_090,experimental_setup,llm,correctly_not_found,position paper has no experimental setup,rule,rule
+paper_090,results,rule,correctly_not_found,position paper has no results,,rule
+paper_090,results,llm,correctly_not_found,position paper has no results,llm,rule
+paper_090,limitations,rule,partly,mostly example recommendations; limitation only loosely present,,rule
+paper_090,limitations,llm,wrongly_not_found,lack of experimental validation stated as challenge,rule,rule
+paper_090,future_work,rule,correct,matches conclusion p6,,llm
+paper_090,future_work,llm,correct,matches conclusion p6,llm,llm
+paper_097,research_problem,rule,correct,feature reconstruction and unbalanced data problem,,rule
+paper_097,research_problem,llm,correct,IoT IDS need and label integration p1,llm,rule
+paper_097,contribution,rule,correct,CVAE with labels in decoder for IoT,,rule
+paper_097,contribution,llm,correct,ID-CVAE labels in decoder p1 and p2,llm,rule
+paper_097,methodology,rule,correct,encoder decoder and ELBO description matches p5 to p7,,rule
+paper_097,methodology,llm,wrong,labels-in-decoder and 116 features cited p5 but on p2 and p4,llm,rule
+paper_097,datasets,rule,correct,NSL-KDD only dataset used,,rule
+paper_097,datasets,llm,wrong,116 features and five labels cited p5 but on p4,llm,rule
+paper_097,experimental_setup,rule,partly,training notes accurate but no architecture or dataset detail,,rule
+paper_097,experimental_setup,llm,wrongly_not_found,setup described on p4 and p14,rule,rule
+paper_097,results,rule,partly,unlabeled reconstruction metrics mixed with classification no split,,rule
+paper_097,results,llm,wrongly_not_found,ID-CVAE accuracy 0.8010 and F1 0.7908 in Table 2,rule,rule
+paper_097,limitations,rule,wrong,rare flag values and zero F1 not stated in text,,rule
+paper_097,limitations,llm,correctly_not_found,no explicit limitations section in paper,rule,rule
+paper_097,future_work,rule,correct,ladder and structured VAE p15,,llm
+paper_097,future_work,llm,correct,ladder and structured VAE p15,llm,llm
+paper_112,research_problem,rule,correct,5G virtualization security motivation p1,,rule
+paper_112,research_problem,llm,wrongly_not_found,research motivation stated on p4,rule,rule
+paper_112,contribution,rule,correct,XGBoost suitable for strong classification model p2 and p4,,rule
+paper_112,contribution,llm,wrongly_not_found,contribution stated p2 and p4,rule,rule
+paper_112,methodology,rule,partly,minimal methodology without split or parameters,,rule
+paper_112,methodology,llm,correct,XGBoost on concatenated NSL-KDD metrics p6,llm,rule
+paper_112,datasets,rule,correct,NSL-KDD only dataset used,,rule
+paper_112,datasets,llm,correct,NSL-KDD concatenation features and 44.8 MB,llm,rule
+paper_112,experimental_setup,rule,partly,omits specific XGBoost parameter values,,rule
+paper_112,experimental_setup,llm,partly,omits XGBoost parameters and split details,llm,rule
+paper_112,results,rule,correct,98.70 percent accuracy on p18,,rule
+paper_112,results,llm,correct,figures and test size seed match p14,llm,rule
+paper_112,limitations,rule,partly,room for improvement stated but misses NSL-KDD realism limit,,rule
+paper_112,limitations,llm,wrongly_not_found,dataset realism and XGBoost tuning limits stated p11 and p20,rule,rule
+paper_112,future_work,rule,correct,matches conclusion p20,,llm
+paper_112,future_work,llm,correct,conclusion p20,llm,llm
+paper_125,research_problem,rule,correct,matches abstract p1,,rule
+paper_125,research_problem,llm,correct,IoT and DDoS problem p1,llm,rule
+paper_125,contribution,rule,correct,reactive attack impairment at origin p1,,rule
+paper_125,contribution,llm,correct,detect and block via flow rules p2,llm,rule
+paper_125,methodology,rule,correct,IDS within SDN detection communication mitigation phases,,rule
+paper_125,methodology,llm,correct,stray DATASEETS line is accurate since no dataset used,llm,rule
+paper_125,datasets,rule,correctly_not_found,testbed with generated traffic and no dataset,,rule
+paper_125,datasets,llm,correctly_not_found,no dataset in testbed paper,rule,rule
+paper_125,experimental_setup,rule,correct,Ryu Snort Mininet links match p4 to p5,,rule
+paper_125,experimental_setup,llm,wrongly_not_found,testbed setup described across pp4 to 8,rule,rule
+paper_125,results,rule,partly,qualitative only; no mitigation numbers,,rule
+paper_125,results,llm,correct,scenario means match Tables 4 to 6 and Table 7,rule,rule
+paper_125,limitations,rule,partly,table dump; only room for improvement and forget feature,,rule
+paper_125,limitations,llm,partly,lesson stated on p15 but it is not a listed limitation,llm,rule
+paper_125,future_work,rule,wrongly_not_found,future work stated on p15,,llm
+paper_125,future_work,llm,correct,future work items p15,llm,llm
+paper_129,research_problem,rule,correct,matches pages 1-2,,rule
+paper_129,research_problem,llm,correct,matches page 2,llm,rule
+paper_129,contribution,rule,correct,matches abstract and introduction,,rule
+paper_129,contribution,llm,correct,matches pages 1-2,llm,rule
+paper_129,methodology,rule,correct,preprocessing and model steps match pages 7-8,,rule
+paper_129,methodology,llm,correct,matches pages 7-8,llm,rule
+paper_129,datasets,rule,correct,Kaggle source and dimensionality need match,,rule
+paper_129,datasets,llm,wrongly_not_found,paper says dataset collected from Kaggle,rule,rule
+paper_129,experimental_setup,rule,correct,Colab GPU and scaler match,,rule
+paper_129,experimental_setup,llm,wrongly_not_found,paper describes Google Colab GPU setup and Kaggle data,rule,rule
+paper_129,results,rule,correct,sensitivity accuracy and specificity values match text,,rule
+paper_129,results,llm,wrongly_not_found,paper reports classifier accuracy results in text and figures,rule,rule
+paper_129,limitations,rule,correct,training time limitation supported by Table 1,,rule
+paper_129,limitations,llm,correctly_not_found,no explicit limitations section in paper,rule,rule
+paper_129,future_work,rule,correct,honeypot future direction matches conclusion,,llm
+paper_129,future_work,llm,correct,honeypots future work on page 14,llm,llm
+paper_141,research_problem,rule,correct,matches page 2 review description,,rule
+paper_141,research_problem,llm,correct,matches page 2,llm,rule
+paper_141,contribution,rule,correct,matches abstract,,rule
+paper_141,contribution,llm,correct,matches page 2,llm,rule
+paper_141,methodology,rule,na,,,rule
+paper_141,methodology,llm,na,,rule,rule
+paper_141,datasets,rule,na,,,rule
+paper_141,datasets,llm,na,,rule,rule
+paper_141,experimental_setup,rule,na,,,rule
+paper_141,experimental_setup,llm,na,,rule,rule
+paper_141,results,rule,na,,,rule
+paper_141,results,llm,na,,llm,rule
+paper_141,limitations,rule,correctly_not_found,survey does not state its own limitations,,rule
+paper_141,limitations,llm,correctly_not_found,survey states no limitations section of its own,rule,rule
+paper_141,future_work,rule,wrongly_not_found,paper states future directions such as newer malware datasets and evasion robustness,,llm
+paper_141,future_work,llm,correct,matches page 24 text,llm,llm
+paper_144,research_problem,rule,correct,matches page 2 with citation 7,,rule
+paper_144,research_problem,llm,correct,matches page 2,llm,rule
+paper_144,contribution,rule,correct,matches introduction page 2,,rule
+paper_144,contribution,llm,correct,matches page 2,llm,rule
+paper_144,methodology,rule,correct,IoMT edge network description matches sections 5-6,,rule
+paper_144,methodology,llm,wrongly_not_found,methodology is described (AIDS design Gaussian NB RBF SVM),rule,rule
+paper_144,datasets,rule,partly,dataset name only with no subset or usage detail,,rule
+paper_144,datasets,llm,partly,omits the TON_IoT Train_Test edge network subset,llm,rule
+paper_144,experimental_setup,rule,wrong,describes related-work LWSNDR and tcpdump testbeds as this paper's setup,,rule
+paper_144,experimental_setup,llm,wrongly_not_found,paper states setup (Python 3.8.2 scikit-learn 80-20 split 4-fold CV),rule,rule
+paper_144,results,rule,wrong,KNN and DT values mixed up against Table 10,,rule
+paper_144,results,llm,partly,DT to SVM Train_Test values correct but all_powertrace results truncated,llm,rule
+paper_144,limitations,rule,correct,matches page 23,,rule
+paper_144,limitations,llm,correct,matches page 23,llm,rule
+paper_144,future_work,rule,correct,matches page 23,,llm
+paper_144,future_work,llm,correct,future work matches page 23,llm,llm
+paper_160,research_problem,rule,correct,matches introduction page 1,,rule
+paper_160,research_problem,llm,correct,matches pages 1-2,llm,rule
+paper_160,contribution,rule,correct,matches stated contributions,,rule
+paper_160,contribution,llm,correct,matches contributions on pages 1-2,llm,rule
+paper_160,methodology,rule,correct,matches section 3,,rule
+paper_160,methodology,llm,correct,AUC on page 15 and t-SNE on page 16,llm,rule
+paper_160,datasets,rule,partly,terse list with no description of DS1 or DS2,,rule
+paper_160,datasets,llm,wrong,DS1 has 33 features and 25 were selected for experiments,llm,rule
+paper_160,experimental_setup,rule,correct,setup details match section 5,,rule
+paper_160,experimental_setup,llm,partly,setup right but omits 70-30 split epochs and LSTM configuration,llm,rule
+paper_160,results,rule,correct,figures and text match pages 11-14,,rule
+paper_160,results,llm,correct,matches page 13,llm,rule
+paper_160,limitations,rule,correct,limitations match page 18,,rule
+paper_160,limitations,llm,correct,matches page 18,llm,rule
+paper_160,future_work,rule,correct,adversarial validation future work matches pages 18-19,,llm
+paper_160,future_work,llm,correct,adversarial future work on pages 18-19,llm,llm
+paper_181,research_problem,rule,correct,matches introduction pages 2-3,,rule
+paper_181,research_problem,llm,correct,accurate to intro pages 2-3,llm,rule
+paper_181,contribution,rule,partly,core contribution right but padded with future work and literature text,,rule
+paper_181,contribution,llm,wrong,cited page 4 does not contain the experimental setup (page 9),rule,rule
+paper_181,methodology,rule,correct,methodology matches sections 3.1 and 3.4,,rule
+paper_181,methodology,llm,correct,matches page 8,llm,rule
+paper_181,datasets,rule,partly,dataset name only and omits Feb 14 subset focus,,rule
+paper_181,datasets,llm,wrong,split correct but cited page 6 and text is on page 7,llm,rule
+paper_181,experimental_setup,rule,partly,setup details right but includes stray future work sentence and no dataset,,rule
+paper_181,experimental_setup,llm,wrongly_not_found,paper states Colab Python 3.11 T4 GPU and training hyperparameters,rule,rule
+paper_181,results,rule,correct,validation and test numbers match pages 9-10,,rule
+paper_181,results,llm,wrong,loss and accuracy correct but cited page 9 (text on page 10) and no dataset named,llm,rule
+paper_181,limitations,rule,correct,matches page 13,,rule
+paper_181,limitations,llm,correct,matches page 13,llm,rule
+paper_181,future_work,rule,correct,future work matches page 13,,llm
+paper_181,future_work,llm,correct,matches page 13,llm,llm

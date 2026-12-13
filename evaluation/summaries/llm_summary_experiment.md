@@ -68,3 +68,55 @@ Grader notes show two causes:
 - `llm_summary_experiment.py`: the pipeline (reads the app's database and passage index, does not write to it).
 - `llm_summaries.json`: the 20 LLM summaries with fields, flags, cited and sent pages, and timings.
 - `llm_grades_20_papers.csv`: all 160 fields with the rule-based grade, the LLM grade, and the grader note.
+
+## Fair re-grade (one blind round, 320 fields)
+
+The first comparison above graded the rule-based fields in an earlier round, with different graders and a different calibration. It is superseded by this section. In this round, all 320 fields (20 papers x 8 fields x 2 methods) were shuffled into one list with the method hidden, and graded in one round with the same rubric (16 survey N/A fields set by rule, 304 graded). Grader groups were split by paper (5 papers each), so the method was hidden within each group too. Grades are in `fair_grades_320.csv`.
+
+Hybrid A: use the LLM field, unless the LLM said "Not found in the paper." or the field is flagged "check" (then the rule-based field). Uses LLM text for 103 fields, rule-based for 57.
+Hybrid B: per field type, the method with the higher score in this re-grade (score = correct + correctly not found + 0.5 partly - wrong - wrongly not found). Chosen: rule-based for seven field types, LLM for future work. Hybrid B is selected on the same grades it is scored on, so its numbers are optimistic.
+
+### Overall (160 graded + 8 N/A per method, 20 papers)
+
+| grade | rule-based | LLM | Hybrid A | Hybrid B |
+|---|---|---|---|---|
+| correct | 102 | 86 | 107 | 104 |
+| partly | 29 | 5 | 21 | 28 |
+| wrong | 8 | 15 | 13 | 8 |
+| wrongly "Not found" | 3 | 34 | 1 | 2 |
+| correctly "Not found" | 10 | 12 | 10 | 10 |
+| N/A (survey) | 8 | 8 | 8 | 8 |
+
+### Per field type (correct / partly / wrong / wrongly NF / correctly NF)
+
+| field | rule-based | LLM | Hybrid A | Hybrid B |
+|---|---|---|---|---|
+| research problem | 19 / 1 / 0 / 0 / 0 | 17 / 0 / 1 / 2 / 0 | 19 / 1 / 0 / 0 / 0 | 19 / 1 / 0 / 0 / 0 |
+| contribution | 19 / 1 / 0 / 0 / 0 | 16 / 0 / 2 / 2 / 0 | 18 / 1 / 1 / 0 / 0 | 19 / 1 / 0 / 0 / 0 |
+| methodology (2 N/A) | 16 / 2 / 0 / 0 / 0 | 14 / 0 / 1 / 3 / 0 | 17 / 0 / 1 / 0 / 0 | 16 / 2 / 0 / 0 / 0 |
+| datasets (2 N/A) | 7 / 7 / 1 / 0 / 3 | 7 / 1 / 5 / 2 / 3 | 8 / 2 / 5 / 0 / 3 | 7 / 7 / 1 / 0 / 3 |
+| experimental setup (2 N/A) | 10 / 6 / 1 / 0 / 1 | 3 / 2 / 2 / 10 / 1 | 9 / 7 / 1 / 0 / 1 | 10 / 6 / 1 / 0 / 1 |
+| results (2 N/A) | 7 / 6 / 4 / 0 / 1 | 6 / 1 / 3 / 7 / 1 | 8 / 5 / 3 / 1 / 1 | 7 / 6 / 4 / 0 / 1 |
+| limitations | 8 / 5 / 2 / 1 / 4 | 5 / 1 / 1 / 7 / 6 | 9 / 5 / 2 / 0 / 4 | 8 / 5 / 2 / 1 / 4 |
+| future work | 16 / 1 / 0 / 2 / 1 | 18 / 0 / 0 / 1 / 1 | 19 / 0 / 0 / 0 / 1 | 18 / 0 / 0 / 1 / 1 |
+
+### Time to generate LLM summaries for 164 papers
+
+Per-paper LLM time from the 20-paper run: about 293 s for all four calls (mean per call: a 85 s, b 103 s, c 61 s, d 44 s).
+- LLM for all fields (Hybrid A, or the LLM alone): about 293 s x 164 = 13.4 hours. This is an overnight run at the upper end.
+- Hybrid B only needs call d (future work): about 44 s x 164 = 2.0 hours.
+- The rule-based build needs no model and runs in seconds.
+
+### Recommendation
+
+Keep the rule-based summaries.
+
+- The fair re-grade reverses the first comparison: rule-based has more correct fields than the LLM (102 vs 86), and the LLM has far more "wrongly not found" (34 vs 3) and more wrong (15 vs 8).
+- Hybrid A gains 5 correct, but it also adds 5 wrong fields and loses 8 partly-correct ones. That is a trade of partly for wrong, not a clear improvement. It also needs 13.4 hours of LLM work per run.
+- Hybrid B is 2 correct fields above rule-based, all from future work (18 vs 16 correct). On 20 papers that is within noise, and the selection is optimistic. It adds a model dependency and about 2 hours per run for a tiny gain.
+
+If the team wants an LLM for future work later, test it on a larger sample first.
+
+### Grader calibration changed between rounds
+
+Rule-based grades moved from 67 correct and 60 partly in the first round to 102 correct and 29 partly in this round. The grading pass changes the picture, so single-round comparisons across grading rounds are not reliable. The fair re-grade is the only comparison here where both methods were graded in the same round.
