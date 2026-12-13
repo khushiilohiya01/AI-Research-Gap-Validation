@@ -3,6 +3,7 @@ Run the paper-chatbot evaluation questions through the real chatbot (the local L
 
     python scripts/evaluate_chatbot.py
     python scripts/evaluate_chatbot.py --only q05,q06   (re-ask some questions, keep the other rows)
+    python scripts/evaluate_chatbot.py --questions evaluation/chatbot/test_questions.csv --output evaluation/chatbot/test_results.csv
 
 Reads evaluation/chatbot/questions.csv, asks each question in a fresh chat session about its
 paper (through the same API the web page uses) and writes evaluation/chatbot/results.csv with the
@@ -32,9 +33,12 @@ RESULTS = ROOT / "evaluation" / "chatbot" / "results.csv"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    parser.add_argument("--only", help="comma-separated question ids to re-ask; other rows of results.csv are kept")
+    parser.add_argument("--only", help="comma-separated question ids to re-ask; other rows of the output file are kept")
+    parser.add_argument("--questions", type=Path, default=QUESTIONS, help="questions CSV (default: questions.csv)")
+    parser.add_argument("--output", type=Path, default=RESULTS, help="results CSV (default: results.csv)")
     args = parser.parse_args()
-    rows = list(csv.DictReader(QUESTIONS.open(encoding="utf-8")))
+    questions_path, results_path = args.questions, args.output
+    rows = list(csv.DictReader(questions_path.open(encoding="utf-8")))
     only = {q.strip() for q in args.only.split(",")} if args.only else None
     if only:
         unknown = only - {r["id"] for r in rows}
@@ -69,14 +73,14 @@ def main() -> None:
                 "refused": refused, "no_limitations_reply": no_limitations, "time_seconds": seconds,
             })
             print(f"{row['id']} {seconds}s passed={checks.get('passed')} refused={refused} | {answer[:110]}", flush=True)
-    if only and RESULTS.exists():
+    if only and results_path.exists():
         # keep the earlier rows, replace the re-asked ones, in question order
         new = {r["id"]: r for r in out}
-        order = [r["id"] for r in csv.DictReader(QUESTIONS.open(encoding="utf-8"))]
-        old = {r["id"]: r for r in csv.DictReader(RESULTS.open(encoding="utf-8"))}
+        order = [r["id"] for r in csv.DictReader(questions_path.open(encoding="utf-8"))]
+        old = {r["id"]: r for r in csv.DictReader(results_path.open(encoding="utf-8"))}
         merged = {**old, **new}
         out = [merged[i] for i in order if i in merged]
-    with RESULTS.open("w", newline="", encoding="utf-8") as f:
+    with results_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0]))
         w.writeheader()
         w.writerows(out)
@@ -92,7 +96,7 @@ def main() -> None:
     print(f"\n{len(out)} questions; checks failed: {failed}; refused: {refused}; errors: {errors}")
     if times:
         print(f"average {statistics.mean(times):.1f}s, slowest {max(times):.1f}s")
-    print(f"Saved {RESULTS.relative_to(ROOT)}")
+    print(f"Saved {results_path.resolve().relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
